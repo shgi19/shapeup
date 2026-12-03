@@ -527,37 +527,55 @@ function speak(text,cb){
 }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
 let rec=null,listening=false;
-function listen(onResult){
+/* שפות לניסיון, לפי הסדר: ארגנטינה, ואם הדפדפן לא מכיר — ספרדית כללית */
+const SR_LANGS=["es-AR","es-ES","es"];
+function listen(onResult,langIdx){
   if(!SR){toast("הדפדפן הזה לא יודע להקשיב למיקרופון. בכרום ובספארי באייפון זה עובד.");return}
-  if(listening){try{rec.stop()}catch(e){}return}
+  if(listening&&langIdx===undefined){try{rec.stop()}catch(e){}return}
   try{speechSynthesis.cancel()}catch(e){}
-  rec=new SR();rec.lang="es-AR";rec.interimResults=false;rec.maxAlternatives=3;
+  const lang=SR_LANGS[langIdx||0];
+  rec=new SR();rec.lang=lang;rec.interimResults=true;rec.maxAlternatives=3;
   /* בגרסה 2.0 טבעת הקול פתחה את המיקרופון פעם שנייה (getUserMedia) בזמן ההקשבה,
      ובאייפון זה הפיל את ההקשבה בשקט ("לא שומע אותי", 03/12). עכשיו הטבעת
-     מגיבה רק לאירועים של ההקשבה עצמה, בלי לגעת במיקרופון. */
+     מגיבה רק לאירועים של ההקשבה עצמה, בלי לגעת במיקרופון.
+     interimResults=true: תוצאות ביניים מופיעות על הכפתור תוך כדי דיבור, וזה גם
+     המצב שבו ספארי באייפון מדווח הכי אמין. */
   listening=true;markMic();
   let got=false;const t0=Date.now();
-  DIAG.push({t:new Date().toLocaleTimeString("he-IL"),lang:"es-AR",ev:[]});const d=DIAG[DIAG.length-1];
+  DIAG.push({t:new Date().toLocaleTimeString("he-IL"),lang,ev:[]});const d=DIAG[DIAG.length-1];
   const ev=(n)=>{d.ev.push(n+"@"+((Date.now()-t0)/1000).toFixed(1))};
+  /* שומר: אם תוך 4 שניות המיקרופון לא נפתח בכלל — זו בעיית הרשאה/מכשיר, לא דיבור */
+  const wd=setTimeout(()=>{if(listening&&!d.ev.some(x=>x.startsWith("audio"))){ev("no-audio-4s");toast("המיקרופון לא נפתח. בדוק שהאתר מאושר למיקרופון בהגדרות הדפדפן")}},4000);
   rec.onaudiostart=()=>{ev("audio");markMic("audio")};
   rec.onsoundstart=()=>{ev("sound");markMic("sound")};
   rec.onspeechstart=()=>{ev("speech");markMic("sound")};
   rec.onspeechend=()=>{ev("speechend");markMic("audio")};
   rec.onnomatch=()=>{ev("nomatch")};
-  rec.onresult=e=>{got=true;const alts=[...e.results[0]].map(r=>r.transcript);d.result=alts[0];ev("result");onResult(alts)};
-  rec.onerror=e=>{listening=false;markMic();d.error=e.error;ev("error:"+e.error);
+  rec.onresult=e=>{
+    let fin=null,interim="";
+    for(const res of e.results){if(res.isFinal)fin=res;else interim+=res[0].transcript}
+    if(fin){got=true;const alts=[...fin].map(r=>r.transcript);d.result=alts[0];ev("result");onResult(alts)}
+    else if(interim){d.interim=interim;ev("interim");markMic("sound",interim)}
+  };
+  rec.onerror=e=>{clearTimeout(wd);listening=false;markMic();d.error=e.error;ev("error:"+e.error);
+    const next=(langIdx||0)+1;
+    if(e.error==="language-not-supported"&&next<SR_LANGS.length){ev("retry:"+SR_LANGS[next]);listen(onResult,next);return}
     if(e.error==="not-allowed")toast("צריך לאשר לדפדפן להשתמש במיקרופון");
     else if(e.error==="no-speech")toast("לא שמעתי כלום. נסה שוב, קרוב יותר למיקרופון");
     else if(e.error==="network")toast("ההקשבה צריכה אינטרנט, והדפדפן לא הצליח להתחבר");
     else if(e.error==="language-not-supported")toast("הדפדפן הזה לא יודע להקשיב לספרדית");
     else if(e.error!=="aborted")toast("ההקשבה נכשלה: "+e.error)};
-  rec.onend=()=>{listening=false;markMic();ev("end");if(!got&&!d.error)toast("ההקשבה נגמרה בלי תוצאה. לחץ ⚙️ ← אבחון מיקרופון")};
-  try{rec.start();ev("start")}catch(e){listening=false;markMic();d.error="start:"+e.message;toast("לא הצלחתי להפעיל את המיקרופון")}
+  const me=rec;
+  rec.onend=()=>{clearTimeout(wd);if(rec!==me)return;/* הוחלף בניסיון עם שפה אחרת */listening=false;markMic();ev("end");
+    /* ספארי לפעמים סוגר בלי isFinal — אם יש תוצאת ביניים, היא התוצאה */
+    if(!got&&!d.error&&d.interim){got=true;d.result=d.interim;ev("interim-as-final");onResult([d.interim]);return}
+    if(!got&&!d.error)toast("ההקשבה נגמרה בלי תוצאה. לחץ ⚙️ ← אבחון מיקרופון")};
+  try{rec.start();ev("start")}catch(e){clearTimeout(wd);listening=false;markMic();d.error="start:"+e.message;toast("לא הצלחתי להפעיל את המיקרופון")}
 }
 const DIAG=[];
 /* standalone = נפתח מהאייקון במסך הבית של האייפון. שם ההקשבה לא עובדת בגרסאות iOS ישנות */
 const STANDALONE=!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
-function markMic(state){document.querySelectorAll(".mic").forEach(b=>{b.classList.toggle("listening",listening);b.classList.toggle("sound",listening&&state==="sound");b.querySelector(".micl").textContent=listening?(state==="sound"?"שומע!":"מקשיב…"):"דבר"})}
+function markMic(state,interim){document.querySelectorAll(".mic").forEach(b=>{b.classList.toggle("listening",listening);b.classList.toggle("sound",listening&&state==="sound");const l=b.querySelector(".micl");if(l)l.textContent=listening?(interim?interim.slice(-28):state==="sound"?"שומע!":"מקשיב…"):"דבר"})}
 
 /* ============================================================================
    5. רינדור
