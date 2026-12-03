@@ -222,10 +222,12 @@ select{font:inherit;font-size:15px;min-height:40px;border-radius:10px;border:1px
 .practice{animation:enter .32s cubic-bezier(.2,.8,.2,1)}
 .heard{animation:pop .25s ease}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
-/* טבעת הקול סביב כפתור המיקרופון */
+/* טבעת הקול סביב כפתור המיקרופון: מקשיב = דופק לאט, שומע קול = דופק מהר וגדול */
 .mic{position:relative;overflow:visible}
-.mic .vis{position:absolute;inset-inline-start:50%;top:50%;width:220px;height:220px;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
-[dir="rtl"] .mic .vis{transform:translate(50%,-50%)}
+.mic.listening::after{content:"";position:absolute;inset:-6px;border-radius:20px;border:3px solid rgba(216,30,74,.55);animation:ring 1.4s ease-out infinite;pointer-events:none}
+.mic.sound::after{border-color:rgba(255,255,255,.9);animation:ring .5s ease-out infinite}
+.mic.sound{background:var(--good)}
+@keyframes ring{0%{transform:scale(1);opacity:1}100%{transform:scale(1.25);opacity:0}}
 </style>
 </head>
 <body>
@@ -530,17 +532,32 @@ function listen(onResult){
   if(listening){try{rec.stop()}catch(e){}return}
   try{speechSynthesis.cancel()}catch(e){}
   rec=new SR();rec.lang="es-AR";rec.interimResults=false;rec.maxAlternatives=3;
-  listening=true;markMic();startVis(document.querySelector(".mic"));
-  let got=false;
-  rec.onresult=e=>{got=true;const alts=[...e.results[0]].map(r=>r.transcript);onResult(alts)};
-  rec.onerror=e=>{listening=false;markMic();stopVis();
+  /* בגרסה 2.0 טבעת הקול פתחה את המיקרופון פעם שנייה (getUserMedia) בזמן ההקשבה,
+     ובאייפון זה הפיל את ההקשבה בשקט ("לא שומע אותי", 03/12). עכשיו הטבעת
+     מגיבה רק לאירועים של ההקשבה עצמה, בלי לגעת במיקרופון. */
+  listening=true;markMic();
+  let got=false;const t0=Date.now();
+  DIAG.push({t:new Date().toLocaleTimeString("he-IL"),lang:"es-AR",ev:[]});const d=DIAG[DIAG.length-1];
+  const ev=(n)=>{d.ev.push(n+"@"+((Date.now()-t0)/1000).toFixed(1))};
+  rec.onaudiostart=()=>{ev("audio");markMic("audio")};
+  rec.onsoundstart=()=>{ev("sound");markMic("sound")};
+  rec.onspeechstart=()=>{ev("speech");markMic("sound")};
+  rec.onspeechend=()=>{ev("speechend");markMic("audio")};
+  rec.onnomatch=()=>{ev("nomatch")};
+  rec.onresult=e=>{got=true;const alts=[...e.results[0]].map(r=>r.transcript);d.result=alts[0];ev("result");onResult(alts)};
+  rec.onerror=e=>{listening=false;markMic();d.error=e.error;ev("error:"+e.error);
     if(e.error==="not-allowed")toast("צריך לאשר לדפדפן להשתמש במיקרופון");
     else if(e.error==="no-speech")toast("לא שמעתי כלום. נסה שוב, קרוב יותר למיקרופון");
+    else if(e.error==="network")toast("ההקשבה צריכה אינטרנט, והדפדפן לא הצליח להתחבר");
+    else if(e.error==="language-not-supported")toast("הדפדפן הזה לא יודע להקשיב לספרדית");
     else if(e.error!=="aborted")toast("ההקשבה נכשלה: "+e.error)};
-  rec.onend=()=>{listening=false;markMic();stopVis()};
-  try{rec.start()}catch(e){listening=false;markMic();stopVis();toast("לא הצלחתי להפעיל את המיקרופון")}
+  rec.onend=()=>{listening=false;markMic();ev("end");if(!got&&!d.error)toast("ההקשבה נגמרה בלי תוצאה. לחץ ⚙️ ← אבחון מיקרופון")};
+  try{rec.start();ev("start")}catch(e){listening=false;markMic();d.error="start:"+e.message;toast("לא הצלחתי להפעיל את המיקרופון")}
 }
-function markMic(){document.querySelectorAll(".mic").forEach(b=>{b.classList.toggle("listening",listening);b.querySelector(".micl").textContent=listening?"מקשיב…":"דבר"})}
+const DIAG=[];
+/* standalone = נפתח מהאייקון במסך הבית של האייפון. שם ההקשבה לא עובדת בגרסאות iOS ישנות */
+const STANDALONE=!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
+function markMic(state){document.querySelectorAll(".mic").forEach(b=>{b.classList.toggle("listening",listening);b.classList.toggle("sound",listening&&state==="sound");b.querySelector(".micl").textContent=listening?(state==="sound"?"שומע!":"מקשיב…"):"דבר"})}
 
 /* ============================================================================
    5. רינדור
@@ -666,6 +683,14 @@ views.settings=()=>{
   h+='<div class="setrow"><button class="btn" data-test-voice>🔊 לבדוק את הקול</button></div>';
   h+='</div>';
   h+='<div class="hint" style="margin-top:14px">'+(v&&/AR/i.test(v.lang)?"✓ יש קול ארגנטינאי במכשיר הזה.":"⚠️ אין קול ארגנטינאי במכשיר הזה — ההקראה תהיה בספרדית של מדינה אחרת (ll תישמע 'י' ולא 'ש'). באייפון אפשר להוריד קול ארגנטינאי: Settings → Accessibility → Spoken Content → Voices → Spanish → Argentina.")+'</div>';
+  /* אבחון מיקרופון — מה שרואים כאן הוא מה שצריך לשלוח לי כשמשהו לא עובד */
+  const last=DIAG[DIAG.length-1];
+  h+='<div class="card" style="margin-top:14px"><b>אבחון מיקרופון</b><div class="hint" dir="ltr" style="text-align:left;font-size:13px">'+
+     'SR: '+(SR?"yes":"NO")+' · standalone: '+(STANDALONE?"yes":"no")+' · https: '+(location.protocol==="https:"?"yes":"no")+'<br>'+esc(navigator.userAgent.slice(0,90))+'</div>'+
+     (last?'<div class="hint" dir="ltr" style="text-align:left;font-size:13px">last '+esc(last.t)+': '+esc(last.ev.join(" → "))+(last.result?' · heard: "'+esc(last.result)+'"':'')+(last.error?' · ERROR '+esc(last.error):'')+'</div>':'<div class="hint">עוד לא ניסית להקליט</div>')+
+     (STANDALONE?'<div class="hint" style="color:var(--bad-txt)">⚠️ פתוח מהאייקון שבמסך הבית. אם ההקשבה לא עובדת — פתח את אותו קישור בספארי עצמו.</div>':'')+
+     '<div class="hint">באייפון ההקשבה צריכה ש-Siri & Dictation יהיו דלוקים: Settings → General → Keyboard → Enable Dictation.</div>'+
+     '<button class="btn" data-mic-test style="margin-top:10px">🎤 בדיקה: תגיד "hola"</button><div id="mictest" class="hint"></div></div>';
   h+='<div class="card" style="margin-top:14px"><b>נתונים</b><div class="hint">ההתקדמות נשמרת על המכשיר הזה בלבד. '+Object.keys(D.cards).length+' משפטים התחלת, '+totalPracticed()+' תרגולים בסך הכול.</div><button class="btn ghost" data-reset style="margin-top:10px;color:var(--bad-txt)">למחוק את כל ההתקדמות</button></div>';
   return h;
 };
@@ -720,6 +745,9 @@ function bind(){
   const tv=$("[data-test-voice]");if(tv)tv.onclick=()=>speak("Hola, ¿cómo andás? Me llamo Diego y soy de Buenos Aires.");
   $$("[data-seg='scene'] button").forEach(b=>b.onclick=()=>{D.settings.scene=b.dataset.val==="1";persist();if(D.settings.scene)startScene();else stopScene();render()});
   bindTilt();
+  const mt=$("[data-mic-test]");if(mt)mt.onclick=()=>{mt.classList.add("mic");if(!mt.querySelector(".micl")){const s=document.createElement("small");s.className="micl";s.textContent="";mt.appendChild(s)}
+    listen(alts=>{const o=$("#mictest");if(o)o.textContent="✓ שמעתי: "+alts.join(" / ")});
+    setTimeout(()=>{const o=$("#mictest"),l=DIAG[DIAG.length-1];if(o&&!l.result)o.textContent="מה קרה: "+l.ev.join(" → ")+(l.error?" · "+l.error:"")},9000)};
   const rsd=$("[data-reset]");if(rsd)rsd.onclick=()=>{if(confirm("למחוק את כל ההתקדמות ("+Object.keys(D.cards).length+" משפטים, "+totalPracticed()+" תרגולים)? אי אפשר לבטל.")){D=JSON.parse(JSON.stringify(DEF));persist();toast("נמחק");render()}};
 }
 let toastT=null;
@@ -932,26 +960,8 @@ function buildScene(){
   document.documentElement.setAttribute("data-scene",SCENE.phase);
   SCENE.raf=requestAnimationFrame(frame);
 }
-/* טבעת הקול סביב המיקרופון — מציירת את עוצמת הקול בזמן שמקשיבים */
-const VIS={ctx:null,an:null,stream:null,raf:0};
-function startVis(btn){
-  if(!navigator.mediaDevices||!btn)return;
-  const c=document.createElement("canvas");c.className="vis";c.width=c.height=220;btn.appendChild(c);
-  navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{
-    VIS.stream=st;const AC=window.AudioContext||window.webkitAudioContext;VIS.ctx=new AC();const src=VIS.ctx.createMediaStreamSource(st);VIS.an=VIS.ctx.createAnalyser();VIS.an.fftSize=64;src.connect(VIS.an);
-    const data=new Uint8Array(VIS.an.frequencyBinCount),x=c.getContext("2d");
-    const draw=()=>{if(!listening){return}VIS.raf=requestAnimationFrame(draw);VIS.an.getByteFrequencyData(data);x.clearRect(0,0,220,220);
-      const n=data.length;for(let i=0;i<n;i++){const v=data[i]/255,a=i/n*Math.PI*2-Math.PI/2,r0=78,r1=r0+6+v*32;x.strokeStyle="rgba(255,255,255,"+(0.35+v*0.65)+")";x.lineWidth=5;x.lineCap="round";x.beginPath();x.moveTo(110+Math.cos(a)*r0,110+Math.sin(a)*r0);x.lineTo(110+Math.cos(a)*r1,110+Math.sin(a)*r1);x.stroke()}};
-    draw();
-  }).catch(()=>{c.remove()});
-}
-function stopVis(){
-  cancelAnimationFrame(VIS.raf);
-  try{VIS.stream&&VIS.stream.getTracks().forEach(t=>t.stop())}catch(e){}
-  try{VIS.ctx&&VIS.ctx.close()}catch(e){}
-  VIS.stream=null;VIS.ctx=null;VIS.an=null;
-  document.querySelectorAll(".vis").forEach(c=>c.remove());
-}
+/* טבעת הקול סביב המיקרופון היא עכשיו CSS בלבד (.mic.listening / .mic.sound) —
+   ראה ההערה ב-listen(). גרסה שתפסה את המיקרופון הוסרה ב-2.1. */
 /* הטיה תלת־ממדית של כרטיסי השיעורים לפי מקום האצבע */
 function bindTilt(){
   root.querySelectorAll(".unit,.tilt").forEach(el=>{
