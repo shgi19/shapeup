@@ -585,7 +585,7 @@ function markMic(state,interim){document.querySelectorAll(".mic").forEach(b=>{b.
    ============================================================================ */
 const TABS=[["today","🏠","היום"],["units","🗣️","שיעורים"],["story","📖","סיפור"],["words","🧉","מילים"],["rules","📐","כללים"]];
 /* איזו לשונית מודגשת כשמסך־משנה פתוח */
-const TAB_OF={practice:"units",drive:"units",listen:"today",settings:"today",dlg:"story",quiz:"words",slang:"words"};
+const TAB_OF={place:"today",practice:"units",drive:"units",listen:"today",settings:"today",dlg:"story",quiz:"words",slang:"words"};
 const root=document.getElementById("app");
 function render(){
   const v=views[ui.tab]||views.today;
@@ -704,6 +704,7 @@ views.settings=()=>{
   h+='<div class="setrow"><div>מהירות הקראה<div class="hint" style="margin:0">'+Math.round(D.settings.rate*100)+'%</div></div><input type="range" min="0.6" max="1.1" step="0.05" value="'+D.settings.rate+'" data-rate aria-label="מהירות"></div>';
   h+='<div class="setrow"><div>איך זה נשמע באותיות עבריות</div><div class="seg" data-seg="showPr"><button data-val="1" aria-selected="'+(D.settings.showPr)+'">מוצג</button><button data-val="0" aria-selected="'+(!D.settings.showPr)+'">מוסתר</button></div></div>';
   h+='<div class="setrow"><div>רקע תלת־ממדי<div class="hint" style="margin:0">'+(D.settings.scene===false?"כבוי":SCENE.on?"בואנוס איירס, לפי השעה":SCENE.failed?"לא נטען — צריך רשת בפתיחה הראשונה":wantScene()?"נטען…":"המכשיר הזה לא תומך")+'</div></div><div class="seg" data-seg="scene"><button data-val="1" aria-selected="'+(D.settings.scene!==false)+'">דלוק</button><button data-val="0" aria-selected="'+(D.settings.scene===false)+'">כבוי</button></div></div>';
+  h+='<div class="setrow"><div>רמת התחלה<div class="hint" style="margin:0">'+(D.placed?'נקבעה במבחן: רמה '+D.placed:'לא נעשה מבחן רמה')+' · הרמה כרגע: '+level()+'</div></div><button class="btn" data-place-again>מבחן רמה</button></div>';
   h+='<div class="setrow"><div>יעד שבועי<div class="hint" style="margin:0">ימים של תרגול בשבוע</div></div><div class="seg" data-seg="weekGoal">'+[3,5,7].map(n=>'<button data-val="'+n+'" aria-selected="'+((D.settings.weekGoal||5)===n)+'">'+n+'</button>').join("")+'</div></div>';
   h+='<div class="setrow"><div>במצב נסיעה, להראות את המשפט גם כשתורך</div><div class="seg" data-seg="driveText"><button data-val="1" aria-selected="'+(!!D.settings.driveText)+'">כן</button><button data-val="0" aria-selected="'+(!D.settings.driveText)+'">לא</button></div></div>';
   h+='<div class="setrow"><div>ערכת צבע</div><div class="seg" data-seg="theme"><button data-val="auto" aria-selected="'+(curTheme==="auto")+'">מכשיר</button><button data-val="light" aria-selected="'+(curTheme==="light")+'">בהיר</button><button data-val="dark" aria-selected="'+(curTheme==="dark")+'">כהה</button></div></div>';
@@ -775,6 +776,7 @@ function bind(){
   $$("[data-seg='scene'] button").forEach(b=>b.onclick=()=>{D.settings.scene=b.dataset.val==="1";persist();if(D.settings.scene)startScene();else stopScene();render()});
   bindTilt();
   bind3();
+  bindPlace();
   $$("[data-listen-unit]").forEach(b=>b.onclick=()=>{const u=UNITS.find(x=>x.id===b.dataset.listenUnit);listenStart(u.phrases.map(p=>Object.assign({unit:u.id},p)).sort(()=>Math.random()-0.5).slice(0,5))});
   /* בדיקת מיקרופון: קודם מודדים אם בכלל מגיע קול מהמכשיר (3 שניות), ורק אחר כך
      מנסים זיהוי. ב-03/12 התברר שהמיקרופון במחשב של שחף "מושתק" ברמת המערכת —
@@ -1279,11 +1281,11 @@ views.words=()=>{
   h+='<div class="card"><div class="row"><div class="grow"><b>רמה '+l+'</b> · '+open.length+' מילים פתוחות</div><span class="pill gold">'+mastered()+' משפטים נשלטים</span></div>'+
      (nx?'<div class="prog" style="height:8px;border-radius:4px;background:var(--card2);margin-top:10px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(100*mastered()/nx)+'%;background:var(--accent)"></i></div><div class="hint">רמה '+(l+1)+' נפתחת ב-'+nx+' משפטים נשלטים (משפט "נשלט" = סימנת אותו קל/בסדר מספיק פעמים שהוא חוזר רק אחרי 3 ימים ומעלה)</div>':'<div class="hint">הגעת לרמה הגבוהה. כשתגיד לי מילים שאבא אומר — נוסיף רמה 5.</div>')+
      '<button class="btn primary wide big" data-quiz style="margin-top:14px" '+(open.length<4?"disabled":"")+'>🧠 מבחן: '+(due.length?due.length+" מילים מחכות":"סיבוב של 8")+'</button></div>';
-  [1,2,3,4].forEach(lv=>{const ws=VOCAB.filter(w=>w.lvl===lv);const locked=lv>l;
+  for(let lv=1;lv<=MAX_LEVEL;lv++){const ws=VOCAB.filter(w=>w.lvl===lv);const locked=lv>l;
     h+='<h2>רמה '+lv+(locked?' 🔒':'')+'</h2>';
-    if(locked){h+='<div class="hint">'+ws.length+' מילים. ייפתחו ב-'+LEVELS[lv-1]+' משפטים נשלטים.</div>';return}
+    if(locked){h+='<div class="hint">'+ws.length+' מילים. ייפתחו ב-'+LEVELS[lv-1]+' משפטים נשלטים.</div>';continue}
     h+=ws.map(w=>{const c=D.vocab[w.es];return '<div class="card slang"><div class="row"><div class="es w grow" lang="es">'+esc(w.es)+'</div>'+(c?'<span class="pill '+(c.iv>=3?"good":"")+'">'+(c.iv>=3?"✓ יודע":"בלמידה")+'</span>':'')+'<button class="iconbtn" data-speak="'+esc(w.es)+'" aria-label="השמע">🔊</button></div><div class="m">'+esc(w.he)+(D.settings.showPr?' <span class="pr" style="font-size:14px">'+prHtml(w.pr)+'</span>':'')+'</div><div class="ex"><span class="es" lang="es">'+esc(w.ex)+'</span>'+esc(w.exhe)+'</div>'+(w.note?'<div class="hint">💡 '+esc(w.note)+'</div>':'')+'</div>'}).join("");
-  });
+  }
   return h;
 };
 views.quiz=()=>{
@@ -1388,10 +1390,114 @@ function bind3(){
 }
 
 /* ============================================================================
+   10. גרסה 3.1 — שש רמות ומבחן רמה
+   ----------------------------------------------------------------------------
+   שחף (03/12): "שכל אחד יוכל להתחיל מהרמה שלו, שמי שיודע קצת ספרדית לא יתחיל
+   מהתחלה". מבחן קצר בפתיחה הראשונה (אפשר לדלג), עולה ברמות עד שנתקעים.
+   מה שמתחת לרמה שנקבעה נחשב "ידוע": יחזור רק כחזרה קלה בעוד שבוע, לא כחדש.
+   ============================================================================ */
+VOCAB.push(
+ {lvl:5,es:"¿qué onda?",he:"מה קורה? / מה העניינים?",pr:"קה *אונ*-דה",ex:"¿Qué onda con tu laburo?",exhe:"מה העניינים עם העבודה?"},
+ {lvl:5,es:"me parece",he:"נראה לי",pr:"מה פא-*רֶ*-סה",ex:"Me parece que llueve.",exhe:"נראה לי שיורד גשם."},
+ {lvl:5,es:"tener ganas",he:"לחשוק / בא לי",pr:"טה-*נר* *גא*-נאס",ex:"No tengo ganas de salir.",exhe:"לא בא לי לצאת."},
+ {lvl:5,es:"quedar",he:"להיות ממוקם / להישאר / לקבוע",pr:"קה-*דאר*",ex:"¿Dónde queda? Quedamos a las 8.",exhe:"איפה זה? נקבע ל-8."},
+ {lvl:5,es:"la mitad",he:"חצי",pr:"לה מי-*טאד*",ex:"Pagamos la mitad cada uno.",exhe:"כל אחד משלם חצי."},
+ {lvl:5,es:"de vez en cuando",he:"מדי פעם",pr:"דה בס אן *קואן*-דו",ex:"Lo llamo de vez en cuando.",exhe:"אני מתקשר אליו מדי פעם."},
+ {lvl:5,es:"hace falta",he:"חסר / צריך",pr:"*א*-סה *פאל*-טה",ex:"Hace falta pan.",exhe:"חסר לחם."},
+ {lvl:5,es:"me cuesta",he:"קשה לי",pr:"מה *קוּאֶס*-טה",ex:"Me cuesta hablar rápido.",exhe:"קשה לי לדבר מהר."},
+ {lvl:5,es:"en serio",he:"ברצינות",pr:"אן *סֶ*-ריו",ex:"¿En serio? No te creo.",exhe:"ברצינות? לא מאמין לך."},
+ {lvl:5,es:"igual",he:"בכל מקרה / אותו דבר",pr:"אי-*גואל*",ex:"Igual vamos.",exhe:"בכל מקרה הולכים."},
+ {lvl:5,es:"por suerte",he:"למזלי",pr:"פור *סוּאֶר*-טה",ex:"Por suerte no llovió.",exhe:"למזלנו לא ירד גשם."},
+ {lvl:5,es:"ojalá",he:"הלוואי",pr:"או-חא-*לא*",ex:"Ojalá venga mi viejo.",exhe:"הלוואי שאבא יבוא."},
+ {lvl:5,es:"ponerse",he:"להפוך ל- / להתחיל (ponerse nervioso)",pr:"פו-*נר*-סה",ex:"Me puse nervioso.",exhe:"נלחצתי."},
+ {lvl:5,es:"extrañar",he:"להתגעגע",pr:"אקס-טרא-*ניאר*",ex:"Te extraño un montón.",exhe:"אני מתגעגע אליך המון."},
+ {lvl:5,es:"apurate",he:"תזדרז",pr:"א-פו-*רא*-טה",ex:"¡Apurate que llegamos tarde!",exhe:"תזדרז, אנחנו מאחרים!"},
+ {lvl:6,es:"sin embargo",he:"עם זאת",pr:"סין אמ-*באר*-גו",ex:"Es caro; sin embargo, vale la pena.",exhe:"זה יקר, עם זאת שווה."},
+ {lvl:6,es:"vale la pena",he:"שווה את זה",pr:"*בא*-לה לה *פֶ*-נה",ex:"El viaje vale la pena.",exhe:"הנסיעה שווה את זה."},
+ {lvl:6,es:"a lo mejor",he:"אולי",pr:"א לו מה-*חור*",ex:"A lo mejor vuelvo en marzo.",exhe:"אולי אחזור במרץ."},
+ {lvl:6,es:"darse cuenta",he:"לשים לב / להבין",pr:"*דאר*-סה *קוּאֶנ*-טה",ex:"Me di cuenta tarde.",exhe:"הבנתי מאוחר."},
+ {lvl:6,es:"acostumbrarse",he:"להתרגל",pr:"א-קוס-טומ-*בראר*-סה",ex:"Me acostumbré al mate.",exhe:"התרגלתי למאטה."},
+ {lvl:6,es:"en cuanto",he:"ברגע ש-",pr:"אן *קואן*-טו",ex:"En cuanto llegue, te aviso.",exhe:"ברגע שאגיע, אודיע לך."},
+ {lvl:6,es:"aunque",he:"למרות ש-",pr:"*אאונ*-קה",ex:"Aunque llueva, vamos.",exhe:"גם אם ירד גשם, הולכים."},
+ {lvl:6,es:"o sea",he:"כלומר",pr:"או *סֶ*-אה",ex:"O sea, no viene.",exhe:"כלומר, הוא לא בא."},
+ {lvl:6,es:"la verdad que",he:"האמת ש-",pr:"לה בר-*דאד* קה",ex:"La verdad que estoy cansado.",exhe:"האמת שאני עייף."},
+ {lvl:6,es:"ni idea",he:"אין לי מושג",pr:"ני אי-*דֶ*-אה",ex:"—¿Dónde está? —Ni idea.",exhe:"—איפה הוא? —אין לי מושג."},
+ {lvl:6,es:"hacerse el",he:"לעשות את עצמו",pr:"א-*סר*-סה אל",ex:"No te hagas el distraído.",exhe:"אל תעשה את עצמך מפוזר."},
+ {lvl:6,es:"estar al pedo",he:"להתבטל (סלנג, לא גס מדי)",pr:"אס-*טאר* אל *פֶ*-דו",ex:"Hoy estoy al pedo.",exhe:"היום אני מתבטל.",note:"בין חברים ומשפחה. לא עם הפקיד במכס."},
+ {lvl:6,es:"a la larga",he:"בטווח הארוך",pr:"א לה *לאר*-גה",ex:"A la larga, conviene.",exhe:"בטווח הארוך זה משתלם."},
+ {lvl:6,es:"conviene",he:"כדאי / משתלם",pr:"קון-*ביֶ*-נה",ex:"Conviene ir temprano.",exhe:"כדאי ללכת מוקדם."},
+ {lvl:6,es:"che, decime",he:"תגיד לי (פתיחה לשאלה)",pr:"צ'ה, דה-*סי*-מה",ex:"Che, decime, ¿cómo llego?",exhe:"תגיד לי, איך אני מגיע?"}
+);
+LEVELS.push(70);   /* [0,8,20,35,50,70] = ספי הכניסה לרמות 1–6 */
+const MAX_LEVEL=6;
+/* כל שיעור שייך לרמה: מי שהוצב ברמה גבוהה יותר מתחיל מהשיעורים שמעליה */
+const UNIT_LVL={hola:1,papa:2,yo:2,cafe:3,calle:3,react:4};
+function level(){const m=mastered();let l=1;LEVELS.forEach((t,i)=>{if(m>=t)l=i+1});return Math.max(Math.min(l,MAX_LEVEL),D.placed||1)}
+function nextLevelAt(){const l=level();return l>=MAX_LEVEL?null:LEVELS[l]}
+/* משפטים חדשים: קודם מהרמה שלך ומעלה; מה שמתחת כבר סומן כ"ידוע" */
+function newCards(){const l=D.placed||1;const open=ALL.filter(p=>!D.cards[p.id]);return open.filter(p=>(UNIT_LVL[p.unit]||1)>=l).concat(open.filter(p=>(UNIT_LVL[p.unit]||1)<l))}
+
+/* --- מבחן רמה: 3 שאלות לרמה, עולים כל עוד לפחות 2 מתוך 3 נכונות --- */
+const PLACE={on:false,lvl:1,q:null,asked:[],correct:0,wrong:0,history:[],result:null};
+function placeQuestion(){
+  const pool=VOCAB.filter(w=>w.lvl===PLACE.lvl&&!PLACE.asked.includes(w.es)).sort(()=>Math.random()-0.5);
+  const w=pool[0];if(!w)return null;PLACE.asked.push(w.es);
+  const d=VOCAB.filter(x=>x.es!==w.es&&Math.abs(x.lvl-w.lvl)<=1).sort(()=>Math.random()-0.5).slice(0,3);
+  return {w,opts:[w,...d].sort(()=>Math.random()-0.5),picked:null};
+}
+function placeStart(){PLACE.on=true;PLACE.lvl=1;PLACE.asked=[];PLACE.correct=0;PLACE.wrong=0;PLACE.history=[];PLACE.result=null;PLACE.q=placeQuestion();ui.tab="place";render()}
+function placeAnswer(i){
+  const q=PLACE.q;if(q.picked!==null)return;q.picked=i;const ok=q.opts[i].es===q.w.es;if(ok)PLACE.correct++;else PLACE.wrong++;
+  render();
+  setTimeout(()=>{
+    if(PLACE.correct+PLACE.wrong>=3){ /* סיימנו רמה */
+      PLACE.history.push({lvl:PLACE.lvl,correct:PLACE.correct});
+      if(PLACE.correct>=2&&PLACE.lvl<MAX_LEVEL){PLACE.lvl++;PLACE.correct=0;PLACE.wrong=0}
+      else{placeFinish();return}
+    }
+    PLACE.q=placeQuestion();if(!PLACE.q){placeFinish();return}render();
+  },ok?500:1400);
+}
+function placeFinish(){
+  /* הרמה = הגבוהה ביותר שעברת (2 מתוך 3). לא עברת את 1 = מתחילים מההתחלה */
+  const passed=PLACE.history.filter(h=>h.correct>=2).map(h=>h.lvl);
+  const lvl=passed.length?Math.max(...passed):1;
+  applyPlacement(lvl);PLACE.result=lvl;PLACE.on=false;render();
+}
+function applyPlacement(lvl){
+  D.placed=lvl;const t=todayStr(),due=addDays(t,7);
+  /* מה שמתחת לרמה — "ידוע": חוזר כחזרה קלה בעוד שבוע, לא כחדש. לא דורסים כרטיס שכבר תורגל */
+  VOCAB.filter(w=>w.lvl<lvl).forEach(w=>{if(!D.vocab[w.es])D.vocab[w.es]={iv:7,due,n:0,placed:true}});
+  ALL.filter(p=>(UNIT_LVL[p.unit]||1)<lvl).forEach(p=>{if(!D.cards[p.id])D.cards[p.id]={iv:7,due,n:0,best:0,placed:true}});
+  delete D.path[t];   /* המסלול של היום נבנה מחדש לפי הרמה */
+  persist();
+}
+views.place=()=>{
+  if(PLACE.result){const l=PLACE.result;
+    return '<div class="card hero" style="margin-top:40px"><div class="big num">'+l+'</div><div class="lbl">הרמה שלך מתוך '+MAX_LEVEL+'</div><div class="hint" style="margin-top:10px">'+(l===1?"מתחילים מההתחלה — ממש בסדר, ככה כולם מתחילים.":"מה שמתחת לרמה "+l+" סומן כידוע ויחזור רק כחזרה קלה. מתחילים מ"+(l>=4?"ההגבות והסיפור":"השיעורים של רמה "+l)+".")+'</div><button class="btn primary wide big" data-place-done style="margin-top:18px">▶ יאללה</button></div>'}
+  const q=PLACE.q;if(!q)return '<div class="card"><div class="empty">…</div></div>';
+  let h='<div class="topbar"><span></span><span class="pill">מבחן רמה · רמה '+PLACE.lvl+'</span><button class="btn ghost" data-place-skip style="min-height:40px">לדלג</button></div>';
+  h+='<div class="card practice"><div class="hint" style="margin:0 0 6px">שאלה '+(PLACE.correct+PLACE.wrong+1)+'/3 ברמה '+PLACE.lvl+' · '+PLACE.asked.length+' בסך הכול</div>';
+  h+='<p class="es" lang="es" style="font-size:32px">'+esc(q.w.es)+'</p><button class="btn" data-place-play style="margin-bottom:12px">🔊 השמע</button><div class="hint" style="margin:0 0 10px">מה זה אומר?</div>';
+  h+=q.opts.map((o,i)=>{const st=q.picked===null?"":(o.es===q.w.es?"good":(i===q.picked?"bad":""));return '<button class="btn wide" data-place-pick="'+i+'" style="margin-bottom:8px;min-height:52px;'+(st==="good"?"background:var(--good-bg);color:var(--good-txt)":st==="bad"?"background:var(--bad-bg);color:var(--bad-txt)":"")+'" '+(q.picked!==null?"disabled":"")+'>'+(st==="good"?"✓ ":st==="bad"?"✗ ":"")+esc(o.he)+'</button>'}).join("");
+  h+='<div class="hint" style="margin-top:10px">עולים רמה אחרי 2 נכונות מתוך 3. לא יודע? תנחש — זה רק כדי למצוא מאיפה להתחיל.</div></div>';
+  return h;
+};
+function bindPlace(){
+  const $=(s)=>root.querySelector(s), $$=(s)=>[...root.querySelectorAll(s)];
+  $$("[data-place-pick]").forEach(b=>b.onclick=()=>placeAnswer(+b.dataset.placePick));
+  const pp=$("[data-place-play]");if(pp)pp.onclick=()=>speak(PLACE.q.w.es);
+  const ps=$("[data-place-skip]");if(ps)ps.onclick=()=>{applyPlacement(1);PLACE.on=false;PLACE.result=null;ui.tab="today";render()};
+  const pd=$("[data-place-done]");if(pd)pd.onclick=()=>{PLACE.result=null;ui.tab="today";render()};
+  const pr=$("[data-place-again]");if(pr)pr.onclick=()=>placeStart();
+}
+
+/* ============================================================================
    7. אתחול
    ============================================================================ */
 applyTheme();
-render();
+/* פתיחה ראשונה (אין כרטיסים ואין רמה) — מבחן רמה. אפשר לדלג. */
+if(D.placed===undefined&&!Object.keys(D.cards).length)placeStart();else render();
 startScene();
 </script>
 </body>
