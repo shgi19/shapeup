@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hablá">
+<meta name="application-name" content="Hablá">
+<meta name="theme-color" content="#EEF4FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
+<title>Hablá — ספרדית ארגנטינאית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap">
+<style>
+/* ============================================================================
+   Hablá — ספרדית ארגנטינאית לשחף
+   ----------------------------------------------------------------------------
+   העיקרון: המשפט בספרדית הוא הדבר הגדול במסך. כל השאר משרת אותו.
+   צבע אחד: תכלת של הדגל הארגנטינאי, מועמק כדי שלבן עליו יהיה קריא.
+   זהב רק לרצף הימים. ירוק = נכון, אדום־ורוד = לשפר. תמיד עם מילה לצד הצבע.
+   שלושה מצבים לערכת הצבע: בהיר, כהה, ולפי המכשיר (בלי סימון על השורש).
+   ============================================================================ */
+:root{
+  --bg:#EEF4FA;
+  --glow1:rgba(31,111,178,0.10);
+  --glow2:rgba(242,177,52,0.10);
+  --card:#FFFFFF;
+  --card2:#F2F6FB;
+  --brd:rgba(10,20,40,0.08);
+  --ink:#0B1220;
+  --ink2:rgba(11,18,32,0.66);
+  --ink3:rgba(11,18,32,0.5);
+  --sep:rgba(11,18,32,0.08);
+  --accent:#1F6FB2;          /* לבן על זה: 4.6:1 */
+  --accent2:#165A92;
+  --accent-txt:#15548A;
+  --gold:#C98A0E;
+  --gold-bg:rgba(242,177,52,0.18);
+  --good:#0E8A5A; --good-txt:#0B6F48; --good-bg:rgba(14,138,90,0.12);
+  --bad:#D81E4A;  --bad-txt:#B3143A;  --bad-bg:rgba(216,30,74,0.10);
+  --shadow:0 10px 30px rgba(11,18,32,0.08);
+  --r:20px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1220; --glow1:rgba(116,172,223,0.12); --glow2:rgba(242,177,52,0.06);
+    --card:#141C2B; --card2:#1B2536; --brd:rgba(255,255,255,0.08);
+    --ink:#F2F6FB; --ink2:rgba(242,246,251,0.7); --ink3:rgba(242,246,251,0.55);
+    --sep:rgba(255,255,255,0.08);
+    --accent:#4A94D6; --accent2:#2F7CC2; --accent-txt:#8FC1EE;
+    --gold:#F2B134; --gold-bg:rgba(242,177,52,0.16);
+    --good:#2FB37F; --good-txt:#7EE0B6; --good-bg:rgba(47,179,127,0.16);
+    --bad:#F0597C; --bad-txt:#FF9DB4; --bad-bg:rgba(240,89,124,0.16);
+    --shadow:0 10px 30px rgba(0,0,0,0.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1220; --glow1:rgba(116,172,223,0.12); --glow2:rgba(242,177,52,0.06);
+  --card:#141C2B; --card2:#1B2536; --brd:rgba(255,255,255,0.08);
+  --ink:#F2F6FB; --ink2:rgba(242,246,251,0.7); --ink3:rgba(242,246,251,0.55);
+  --sep:rgba(255,255,255,0.08);
+  --accent:#4A94D6; --accent2:#2F7CC2; --accent-txt:#8FC1EE;
+  --gold:#F2B134; --gold-bg:rgba(242,177,52,0.16);
+  --good:#2FB37F; --good-txt:#7EE0B6; --good-bg:rgba(47,179,127,0.16);
+  --bad:#F0597C; --bad-txt:#FF9DB4; --bad-bg:rgba(240,89,124,0.16);
+  --shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Heebo",-apple-system,"Segoe UI",system-ui,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(900px 600px at 10% -10%, var(--glow1), transparent 62%),
+    radial-gradient(800px 500px at 95% 0%, var(--glow2), transparent 58%),
+    var(--bg);
+  background-attachment:fixed;
+  min-height:100vh;
+  line-height:1.45;
+}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:28px;font-weight:900;margin:8px 0 2px;letter-spacing:-0.01em}
+h2{font-size:20px;font-weight:700;margin:22px 0 10px}
+.sub{color:var(--ink2);margin:0 0 14px}
+.es{direction:ltr;unicode-bidi:isolate;text-align:left;font-weight:700}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.card+.card{margin-top:12px}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--card2);color:var(--ink2)}
+.pill.gold{background:var(--gold-bg);color:var(--gold)}
+.pill.good{background:var(--good-bg);color:var(--good-txt)}
+.pill.bad{background:var(--bad-bg);color:var(--bad-txt)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;font-weight:700;font-size:16px;background:var(--card2);color:var(--ink);transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:active{background:var(--accent2)}
+.btn.ghost{background:transparent;border:1px solid var(--brd)}
+.btn.wide{width:100%}
+.btn.big{min-height:60px;font-size:18px}
+.btn[disabled]{opacity:.5;cursor:default}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.iconbtn{min-width:44px;min-height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;background:var(--card);border:1px solid var(--brd)}
+/* רשימת שיעורים */
+.unit{display:flex;align-items:center;gap:14px;width:100%;text-align:start;padding:16px;border-radius:var(--r);background:var(--card);border:1px solid var(--brd);box-shadow:var(--shadow)}
+.unit+.unit{margin-top:10px}
+.unit .emo{font-size:30px;width:44px;text-align:center}
+.unit .t{font-weight:700;font-size:17px}
+.unit .d{color:var(--ink2);font-size:14px}
+.unit .prog{height:6px;border-radius:3px;background:var(--card2);margin-top:8px;overflow:hidden}
+.unit .prog i{display:block;height:100%;background:var(--accent);border-radius:3px}
+/* כרטיס תרגול */
+.practice>.es{font-size:30px;line-height:1.25;margin:6px 0 10px;letter-spacing:-0.01em}
+.pr{direction:rtl;color:var(--accent-txt);font-size:18px;margin:0 0 6px}
+.pr u{text-decoration:none;font-weight:900;border-bottom:2px solid var(--accent)}
+.practice>.he{font-size:18px;color:var(--ink2);margin:0}
+.practice .note{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--gold-bg);color:var(--ink);font-size:14px}
+.practice .note b{color:var(--gold)}
+.ctrls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.ctrls .btn{min-height:64px;font-size:17px;flex-direction:column;gap:2px}
+.ctrls .btn small{font-weight:500;font-size:12px;opacity:.75}
+.mic.listening{background:var(--bad);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(216,30,74,.4)}50%{box-shadow:0 0 0 12px rgba(216,30,74,0)}}
+.heard{margin-top:14px;padding:14px;border-radius:14px;background:var(--card2)}
+.heard .lbl{font-size:13px;color:var(--ink3);margin-bottom:4px}
+.heard .words{direction:ltr;text-align:left;font-size:20px;font-weight:700;line-height:1.5}
+.heard .words .ok{color:var(--good-txt)}
+.heard .words .miss{color:var(--bad-txt);text-decoration:underline dotted}
+.heard .score{margin-top:8px;font-weight:700}
+.rate{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.rate .btn{min-height:52px}
+.rate .btn.hard{background:var(--bad-bg);color:var(--bad-txt)}
+.rate .btn.ok{background:var(--card2)}
+.rate .btn.easy{background:var(--good-bg);color:var(--good-txt)}
+.navrow{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--ink2);font-size:14px}
+.navrow .btn{min-height:44px;padding:0 14px}
+/* שיחה */
+.chat{display:flex;flex-direction:column;gap:10px}
+.bub{max-width:88%;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--brd)}
+.bub.them{align-self:flex-start;border-start-start-radius:6px}
+.bub.me{align-self:flex-end;background:var(--accent);color:#fff;border-start-end-radius:6px}
+.bub .who{font-size:12px;opacity:.7;margin-bottom:2px}
+.bub .es{font-size:19px}
+.bub .he{font-size:14px;opacity:.85;margin-top:3px}
+.bub.me .pr u{border-bottom-color:#fff}
+.bub .pr{font-size:14px;opacity:.9;margin-top:3px}
+.bub .pr u{text-decoration:none;font-weight:900;border-bottom:2px solid var(--accent)}
+.bub.future{opacity:.0;height:0;padding:0;margin:0;border:0;overflow:hidden}
+.yourturn{margin-top:14px;padding:16px;border-radius:var(--r);background:var(--card);border:2px dashed var(--accent)}
+.yourturn .lbl{font-weight:700;color:var(--accent-txt);margin-bottom:6px}
+/* סלנג */
+.slang{padding:14px 16px}
+.slang .w{font-size:24px}
+.slang .m{font-size:17px;margin:2px 0 6px}
+.slang .ex{color:var(--ink2);font-size:15px}
+.slang .ex .es{font-weight:600;display:block}
+.slang .warn{margin-top:8px;font-size:14px;color:var(--bad-txt)}
+.search{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--brd);background:var(--card);padding:0 14px;font:inherit;font-size:16px;color:var(--ink);margin-bottom:12px}
+/* כללים */
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{padding:10px 8px;border-bottom:1px solid var(--sep);text-align:start;vertical-align:top}
+th{color:var(--ink3);font-weight:600;font-size:13px}
+.rule{padding:14px 16px}
+.rule .h{font-weight:700;font-size:17px}
+.rule .ex{margin-top:6px;color:var(--ink2)}
+/* היום */
+.hero{padding:22px;text-align:center}
+.hero .big{font-size:56px;font-weight:900;line-height:1;letter-spacing:-0.02em}
+.hero .lbl{color:var(--ink2);margin-top:4px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.stat{padding:12px;text-align:center;background:var(--card);border:1px solid var(--brd);border-radius:16px}
+.stat .v{font-size:24px;font-weight:900}
+.stat .l{font-size:12px;color:var(--ink2)}
+.empty{text-align:center;color:var(--ink2);padding:30px 10px}
+/* הגדרות */
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--sep)}
+.setrow:last-child{border-bottom:0}
+.seg{display:inline-flex;background:var(--card2);border-radius:12px;padding:3px}
+.seg button{min-height:38px;padding:0 12px;border-radius:10px;font-weight:700;font-size:14px;color:var(--ink2)}
+.seg button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+input[type=range]{width:140px}
+select{font:inherit;font-size:15px;min-height:40px;border-radius:10px;border:1px solid var(--brd);background:var(--card);color:var(--ink);padding:0 8px;max-width:200px}
+/* סרגל תחתון */
+.tabbar{position:fixed;inset-inline:0;bottom:0;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--brd);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);z-index:5}
+.tabbar button{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--ink3);border-radius:12px}
+.tabbar button span{font-size:22px}
+.tabbar button[aria-selected="true"]{color:var(--accent-txt);font-weight:700}
+.toast{position:fixed;inset-inline:16px;bottom:calc(100px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;text-align:center;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;z-index:9;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.banner{padding:12px 14px;border-radius:14px;background:var(--bad-bg);color:var(--bad-txt);font-weight:600;margin-bottom:12px}
+.hint{font-size:14px;color:var(--ink2);margin-top:10px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* ---- הסצנה התלת־ממדית ----
+   הקנבס יושב מאחורי הכול. כשהוא קיים, הכרטיסים הופכים לזכוכית (יש מה לטשטש),
+   ודף הבית מקבל "חלון" שקוף שדרכו רואים את העיר והמילים המרחפות. */
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+#app{position:relative;z-index:1}
+:root[data-scene] .card{background:var(--glass);-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px)}
+:root[data-scene] .unit{background:var(--glass);-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px)}
+:root[data-scene] .tabbar{background:var(--glass)}
+:root[data-scene] .stat{background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+:root{--glass:rgba(255,255,255,0.84);--hero-ink:#0B1220;--hero-ink2:rgba(11,18,32,0.72)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass:rgba(20,28,43,0.80)}}
+:root[data-theme="dark"]{--glass:rgba(20,28,43,0.80)}
+:root[data-scene="night"]{--hero-ink:#FFFFFF;--hero-ink2:rgba(255,255,255,0.8)}
+:root[data-scene] .hero.sky{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hero.sky{background:transparent;border:0;box-shadow:none;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;color:var(--hero-ink);text-shadow:0 2px 18px rgba(0,0,0,0.25);padding-bottom:6px}
+.hero.sky .big{font-size:84px}
+.hero.sky .lbl{color:var(--hero-ink2);font-weight:600}
+.hero.sky .tap{font-size:13px;color:var(--hero-ink2);margin-top:10px;opacity:.85}
+:root:not([data-scene]) .hero.sky .tap{display:none}
+:root:not([data-scene]) .hero.sky{min-height:0;background:var(--card);border:1px solid var(--brd);box-shadow:var(--shadow);padding:22px}
+:root:not([data-scene]) .hero.sky .big{font-size:56px}
+/* כרטיסים שמגיבים למגע בתלת־ממד */
+.unit,.tilt{transition:transform .25s ease,box-shadow .25s ease;transform-style:preserve-3d;will-change:transform}
+.unit:active{transition:transform .08s}
+@keyframes enter{from{opacity:0;transform:perspective(900px) rotateY(-14deg) translateX(30px) scale(.97)}to{opacity:1;transform:none}}
+.practice{animation:enter .32s cubic-bezier(.2,.8,.2,1)}
+.heard{animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+/* טבעת הקול סביב כפתור המיקרופון */
+.mic{position:relative;overflow:visible}
+.mic .vis{position:absolute;inset-inline-start:50%;top:50%;width:220px;height:220px;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+[dir="rtl"] .mic .vis{transform:translate(50%,-50%)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="tabbar" id="tabbar" aria-label="ניווט"></nav>
+<div class="toast" id="toast" aria-live="polite"></div>
+<script>
+/* ============================================================================
+   1. תוכן — ספרדית של בואנוס איירס (ריו דה לה פלאטה)
+   ----------------------------------------------------------------------------
+   es = המשפט. he = התרגום. pr = איך זה נשמע באותיות עבריות, הברות מופרדות
+   במקף, ההברה המוטעמת בין כוכביות (*דא*-לה). note = למה זה ארגנטינאי.
+   ההגייה כאן היא של בואנוס איירס: ll ו-y נשמעות "ש", c/z לפני e/i = "ס",
+   j = "ח", v = "ב". המילים הן אלה שאבא של שחף אומר, לא ספרדית של ספר.
+   ============================================================================ */
+const UNITS=[
+{id:"hola",emo:"👋",title:"לפתוח שיחה",desc:"שלום, מה קורה, ביי — כמו שאומרים בבואנוס איירס",phrases:[
+ {id:"h1",es:"¡Hola! ¿Cómo andás?",he:"היי! מה קורה?",pr:"*או*-לה, *קו*-מו אן-*דאס*",note:"בארגנטינה שואלים <b>¿Cómo andás?</b> ולא ¿Cómo estás? — מילולית 'איך אתה הולך'."},
+ {id:"h2",es:"¿Todo bien?",he:"הכול טוב?",pr:"*טו*-דו ביין"},
+ {id:"h3",es:"Todo bien, ¿y vos?",he:"הכול טוב, ואתה?",pr:"*טו*-דו ביין, אי בוס",note:"<b>vos</b> = 'אתה'. בארגנטינה לא אומרים tú בכלל."},
+ {id:"h4",es:"¿Qué hacés?",he:"מה אתה עושה? / מה קורה?",pr:"קה א-*סס*",note:"ה-h שקטה. בספרד זה ¿Qué haces? — ההטעמה עוברת לסוף: ha-CÉS."},
+ {id:"h5",es:"Buen día.",he:"בוקר טוב.",pr:"בוּאן *די*-אה",note:"ארגנטינאים אומרים <b>Buen día</b> ביחיד, לא Buenos días."},
+ {id:"h6",es:"Más o menos.",he:"ככה־ככה.",pr:"מאס או *מֶ*-נוס"},
+ {id:"h7",es:"Bárbaro.",he:"מעולה.",pr:"*בר*-בא-רו",note:"המילה האהובה על ארגנטינאים ל'מעולה'. ההטעמה בהתחלה."},
+ {id:"h8",es:"Che, ¿qué contás?",he:"אחי, מה חדש?",pr:"צ'ה, קה קון-*טאס*",note:"<b>Che</b> = 'היי' / 'אחי'. המילה הכי ארגנטינאית שיש."},
+ {id:"h9",es:"Dale.",he:"סבבה / יאללה.",pr:"*דא*-לה",note:"עונים עם זה על הכול: 'בוא?' — Dale. 'נתראה?' — Dale."},
+ {id:"h10",es:"Chau, nos vemos.",he:"ביי, נתראה.",pr:"צ'או, נוס *בֶ*-מוס"},
+]},
+{id:"papa",emo:"❤️",title:"עם אבא",desc:"שיחת טלפון, מאטה, אסאדו, ולבקש עזרה בספרדית",phrases:[
+ {id:"p1",es:"Hola, pa. ¿Cómo estás?",he:"היי אבא, מה שלומך?",pr:"*או*-לה פא, *קו*-מו אס-*טאס*",note:"<b>pa</b> = קיצור חיבה ל-papá."},
+ {id:"p2",es:"Te extraño.",he:"אני מתגעגע אליך.",pr:"טה אקס-*טרא*-ניו"},
+ {id:"p3",es:"¿Cómo está la familia?",he:"מה שלום המשפחה?",pr:"*קו*-מו אס-*טא* לה פא-*מי*-ליה"},
+ {id:"p4",es:"Contame de cuando eras chico.",he:"ספר לי על כשהיית קטן.",pr:"קונ-*טא*-מה דה *קואן*-דו *אֶ*-ראס *צ'י*-קו",note:"<b>Contame</b> ולא Cuéntame — ציווי בסגנון vos: ההטעמה על ה-a."},
+ {id:"p5",es:"¿Querés tomar unos mates?",he:"רוצה לשתות מאטה?",pr:"קֶ-*רֶס* טו-*מאר* *או*-נוס *מא*-טֶס",note:"<b>Querés</b> ולא quieres. אין את ה-ie באמצע, ההטעמה בסוף."},
+ {id:"p6",es:"Te quiero mucho, viejo.",he:"אוהב אותך מאוד, אבא.",pr:"טה *קיֶ*-רו *מו*-צ'ו, *ביֶ*-חו",note:"<b>viejo</b> מילולית 'זקן', אבל ככה קוראים לאבא בחיבה. לאמא: vieja."},
+ {id:"p7",es:"¿Me ayudás con el castellano?",he:"תעזור לי עם הספרדית?",pr:"מה א-יו-*דאס* קון אל קאס-טה-*שא*-נו",note:"בארגנטינה לשפה קוראים <b>castellano</b>, לא español. שים לב: ll = 'ש'."},
+ {id:"p8",es:"¿Cómo se dice esto en castellano?",he:"איך אומרים את זה בספרדית?",pr:"*קו*-מו סה *די*-סה *אס*-טו אן קאס-טה-*שא*-נו"},
+ {id:"p9",es:"Repetí, por favor. Más despacio.",he:"תחזור בבקשה. יותר לאט.",pr:"רה-פה-*טי*, פור פא-*בור*. מאס דס-*פא*-סיו",note:"<b>Repetí</b> — ציווי vos, ההטעמה בסוף."},
+ {id:"p10",es:"No entendí.",he:"לא הבנתי.",pr:"נו אן-טן-*די*"},
+ {id:"p11",es:"¿Hacemos un asado el domingo?",he:"עושים אסאדו ביום ראשון?",pr:"א-*סֶ*-מוס און א-*סא*-דו אל דו-*מינ*-גו"},
+ {id:"p12",es:"Mandale un beso a la abuela.",he:"תמסור נשיקה לסבתא.",pr:"מאנ-*דא*-לה און *בֶ*-סו א לה א-*בוּאֶ*-לה"},
+ {id:"p13",es:"¿Cómo anda tu laburo?",he:"איך העבודה?",pr:"*קו*-מו *אנ*-דה טו לא-*בו*-רו",note:"<b>laburo</b> = עבודה, סלנג מאיטלקית. המילה הרגילה: trabajo."},
+ {id:"p14",es:"Gracias por todo, pa.",he:"תודה על הכול, אבא.",pr:"*גרא*-סיאס פור *טו*-דו, פא"},
+]},
+{id:"yo",emo:"⚡",title:"על עצמי",desc:"מי אני, מה אני עושה, ולמה הספרדית שלי ככה",phrases:[
+ {id:"y1",es:"Me llamo Shahaf.",he:"קוראים לי שחף.",pr:"מה *שא*-מו שחף",note:"<b>llamo</b> נשמע 'שאמו' — זה הסימן הכי ברור לארגנטינאי."},
+ {id:"y2",es:"Soy israelí, pero mi papá es argentino.",he:"אני ישראלי, אבל אבא שלי ארגנטינאי.",pr:"סוי איס-רא-אה-*לי*, *פֶ*-רו מי פא-*פא* אס אר-חן-*טי*-נו"},
+ {id:"y3",es:"Entiendo bastante, pero me cuesta hablar.",he:"אני מבין לא רע, אבל קשה לי לדבר.",pr:"אן-*טיֶנ*-דו באס-*טאן*-טה, *פֶ*-רו מה *קוּאֶס*-טה א-*בלאר*",note:"המשפט שפותח כל שיחה ומוריד לחץ. אחריו כולם מדברים לאט יותר."},
+ {id:"y4",es:"Estoy aprendiendo castellano.",he:"אני לומד ספרדית.",pr:"אס-*טוי* א-פרן-*דיֶנ*-דו קאס-טה-*שא*-נו"},
+ {id:"y5",es:"Soy electricista. Tengo mi propia empresa.",he:"אני חשמלאי. יש לי עסק משלי.",pr:"סוי א-לק-טרי-*סיס*-טה. *טנ*-גו מי *פרו*-פיה אמ-*פרֶ*-סה"},
+ {id:"y6",es:"Laburo en instalaciones eléctricas.",he:"אני עובד בהתקנות חשמל.",pr:"לא-*בו*-רו אן אינס-טא-לא-*סיו*-נס א-*לק*-טרי-קאס"},
+ {id:"y7",es:"Tengo un hijo de cinco años.",he:"יש לי בן בן חמש.",pr:"*טנ*-גו און *אי*-חו דה *סינ*-קו *א*-ניוס"},
+ {id:"y8",es:"Vivo cerca de Tel Aviv.",he:"אני גר ליד תל אביב.",pr:"*בי*-בו *סר*-קה דה טל א-*ביב*"},
+ {id:"y9",es:"Entreno en el gimnasio casi todos los días.",he:"אני מתאמן בחדר כושר כמעט כל יום.",pr:"אן-*טרֶ*-נו אן אל חים-*נא*-סיו *קא*-סי *טו*-דוס לוס *די*-אס"},
+ {id:"y10",es:"¿Sos de Boca o de River?",he:"אתה של בוקה או של ריבר?",pr:"סוס דה *בו*-קה או דה *רי*-בר",note:"<b>sos</b> = 'אתה' (eres בספרד). השאלה הזאת פותחת כל שיחה עם ארגנטינאי."},
+]},
+{id:"cafe",emo:"☕",title:"בבית קפה",desc:"להזמין, לשאול כמה זה, ולשלם",phrases:[
+ {id:"c1",es:"Un café con leche y dos medialunas, por favor.",he:"קפה עם חלב ושני קרואסונים, בבקשה.",pr:"און קא-*פֶ* קון *לֶ*-צ'ה אי דוס מה-דיה-*לו*-נאס, פור פא-*בור*",note:"<b>medialunas</b> = הקרואסונים הקטנים והמתוקים של ארגנטינה."},
+ {id:"c2",es:"¿Tenés algo sin azúcar?",he:"יש לך משהו בלי סוכר?",pr:"טֶ-*נס* *אל*-גו סין א-*סו*-קאר",note:"<b>Tenés</b> ולא tienes."},
+ {id:"c3",es:"Una botella de agua sin gas.",he:"בקבוק מים בלי גז.",pr:"*או*-נה בו-*טֶ*-שה דה *א*-גואה סין גאס",note:"botella — שוב ll = 'ש': בו-טֶ-שה."},
+ {id:"c4",es:"Está riquísimo.",he:"טעים בטירוף.",pr:"אס-*טא* רי-*קי*-סי-מו"},
+ {id:"c5",es:"¿Cuánto sale?",he:"כמה זה עולה?",pr:"*קוּאן*-טו *סא*-לה",note:"בארגנטינה <b>sale</b> ולא cuesta."},
+ {id:"c6",es:"¿Me traés la cuenta?",he:"תביא לי את החשבון?",pr:"מה טרא-*אס* לה *קוּאֶנ*-טה"},
+ {id:"c7",es:"¿Puedo pagar con tarjeta?",he:"אפשר לשלם בכרטיס?",pr:"*פוּאֶ*-דו פא-*גאר* קון טאר-*חֶ*-טה"},
+ {id:"c8",es:"Para llevar, por favor.",he:"לקחת, בבקשה.",pr:"*פא*-רה שה-*באר*, פור פא-*בור*"},
+ {id:"c9",es:"Gracias, muy amable.",he:"תודה, אדיב מאוד.",pr:"*גרא*-סיאס, מוי א-*מא*-בלה"},
+]},
+{id:"calle",emo:"🚕",title:"ברחוב",desc:"כיוונים, מונית, אוטובוס וכסף",phrases:[
+ {id:"s1",es:"Disculpá, ¿dónde queda la parada del bondi?",he:"סליחה, איפה תחנת האוטובוס?",pr:"דיס-קול-*פא*, *דונ*-דה *קֶ*-דה לה פא-*רא*-דה דל *בונ*-די",note:"<b>bondi</b> = אוטובוס בסלנג. המילה הרגילה: colectivo. <b>Disculpá</b> — ציווי vos."},
+ {id:"s2",es:"¿Me llevás a esta dirección?",he:"תיקח אותי לכתובת הזאת?",pr:"מה שה-*באס* א *אס*-טה די-רק-*סיון*"},
+ {id:"s3",es:"Acá está bien, gracias.",he:"פה זה בסדר, תודה.",pr:"א-*קא* אס-*טא* ביין, *גרא*-סיאס",note:"<b>acá</b> = 'פה'. בספרד אומרים aquí."},
+ {id:"s4",es:"¿Está lejos?",he:"זה רחוק?",pr:"אס-*טא* *לֶ*-חוס"},
+ {id:"s5",es:"Doblá a la derecha.",he:"תפנה ימינה.",pr:"דו-*בלא* א לה דה-*רֶ*-צ'ה",note:"<b>doblar</b> = לפנות (בארגנטינה). שמאלה: a la izquierda."},
+ {id:"s6",es:"Seguí derecho dos cuadras.",he:"תמשיך ישר שני בלוקים.",pr:"סה-*גי* דה-*רֶ*-צ'ו דוס *קוּאַ*-דראס",note:"<b>cuadra</b> = בלוק של רחוב. ככה מודדים מרחק בבואנוס איירס."},
+ {id:"s7",es:"¿Dónde puedo cargar la SUBE?",he:"איפה אפשר להטעין את כרטיס האוטובוס?",pr:"*דונ*-דה *פוּאֶ*-דו קאר-*גאר* לה *סו*-בה",note:"<b>SUBE</b> = הרב־קו של בואנוס איירס."},
+ {id:"s8",es:"Necesito plata. ¿Hay un cajero cerca?",he:"אני צריך כסף. יש כספומט קרוב?",pr:"נה-סה-*סי*-טו *פלא*-טה. אי און קא-*חֶ*-רו *סר*-קה",note:"<b>plata</b> = כסף (מילולית 'כסף' המתכת). cajero = כספומט."},
+]},
+{id:"react",emo:"🔥",title:"להגיב כמו ארגנטינאי",desc:"המילים הקטנות שעושות את ההבדל בשיחה",phrases:[
+ {id:"r1",es:"¡Qué bueno!",he:"איזה יופי!",pr:"קה *בוּאֶ*-נו"},
+ {id:"r2",es:"¡No te puedo creer!",he:"לא מאמין!",pr:"נו טה *פוּאֶ*-דו קרה-*אר*"},
+ {id:"r3",es:"Ni ahí.",he:"אין מצב / ממש לא.",pr:"ני א-*אי*",note:"מילולית 'אפילו לא שם'. סלנג ארגנטינאי טהור."},
+ {id:"r4",es:"Posta.",he:"באמת / אמיתי.",pr:"*פוס*-טה",note:"'¿Posta?' = 'באמת?'. 'Posta.' = 'אמיתי, אני לא צוחק'."},
+ {id:"r5",es:"¡Qué quilombo!",he:"איזה בלגן!",pr:"קה קי-*לומ*-בו",note:"<b>quilombo</b> = בלגן. מילה יומיומית, לא גסה."},
+ {id:"r6",es:"Re lindo.",he:"ממש יפה.",pr:"רה *לין*-דו",note:"<b>re</b> = 'ממש / מאוד'. שמים לפני כל דבר: re bueno, re caro, re cansado."},
+ {id:"r7",es:"¡Mirá vos!",he:"וואו, תראה את זה!",pr:"מי-*רא* בוס",note:"ביטוי הפתעה. מילולית 'תראה אתה'."},
+ {id:"r8",es:"Tranqui.",he:"רגוע, בשקט.",pr:"*טראנ*-קי"},
+ {id:"r9",es:"Obvio.",he:"ברור.",pr:"*אוב*-ביו"},
+ {id:"r10",es:"Me da igual.",he:"לא משנה לי.",pr:"מה דה אי-*גואל*"},
+ {id:"r11",es:"Tiene buena onda.",he:"הוא נחמד / יש לו אנרגיה טובה.",pr:"*טיֶ*-נה *בוּאֶ*-נה *אונ*-דה",note:"<b>onda</b> = 'גל', 'וייב'. mala onda = לא נחמד. ¿Qué onda? = מה קורה?"},
+ {id:"r12",es:"Al toque.",he:"מיד, תכף.",pr:"אל *טו*-קה"},
+]},
+];
+
+/* שיחות מודרכות — האפליקציה מדברת את הצד השני, שחף אומר את השורות שלו */
+const DIALOGUES=[
+{id:"d1",emo:"📞",title:"טלפון עם אבא",desc:"שיחה רגילה: מה קורה, הילד, אסאדו ביום ראשון",them:"אבא",lines:[
+ {who:"them",es:"Hola, hijo. ¿Cómo andás?",he:"היי בן, מה קורה?"},
+ {who:"me",es:"Hola, pa. Todo bien, ¿y vos?",he:"היי אבא. הכול טוב, ואתה?",pr:"*או*-לה פא. *טו*-דו ביין, אי בוס"},
+ {who:"them",es:"Bien, bien. ¿Qué contás? ¿Mucho laburo?",he:"טוב, טוב. מה חדש? הרבה עבודה?"},
+ {who:"me",es:"Sí, un montón. Pero está todo bien.",he:"כן, המון. אבל הכול בסדר.",pr:"סי, און מונ-*טון*. *פֶ*-רו אס-*טא* *טו*-דו ביין"},
+ {who:"them",es:"¿Y el nene? ¿Cómo está?",he:"והקטן? מה שלומו?"},
+ {who:"me",es:"Re bien. Está jugando todo el día.",he:"ממש טוב. משחק כל היום.",pr:"רה ביין. אס-*טא* חו-*גאנ*-דו *טו*-דו אל *די*-אה"},
+ {who:"them",es:"Che, ¿venís el domingo? Hago un asado.",he:"אחי, בא ביום ראשון? אני עושה אסאדו."},
+ {who:"me",es:"Dale, obvio. ¿Llevo algo?",he:"יאללה, ברור. להביא משהו?",pr:"*דא*-לה, *אוב*-ביו. *שֶ*-בו *אל*-גו"},
+ {who:"them",es:"Nada. Traé al nene nomás.",he:"כלום. רק תביא את הקטן."},
+ {who:"me",es:"Bárbaro. Nos vemos el domingo. Te quiero, viejo.",he:"מעולה. נתראה ביום ראשון. אוהב אותך, אבא.",pr:"*בר*-בא-רו. נוס *בֶ*-מוס אל דו-*מינ*-גו. טה *קיֶ*-רו, *ביֶ*-חו"},
+]},
+{id:"d2",emo:"☕",title:"בבית קפה",desc:"להזמין, לשאול, לשלם",them:"המלצר",lines:[
+ {who:"them",es:"Hola, ¿qué vas a tomar?",he:"היי, מה תשתה?"},
+ {who:"me",es:"Un café con leche y dos medialunas, por favor.",he:"קפה עם חלב ושני קרואסונים, בבקשה.",pr:"און קא-*פֶ* קון *לֶ*-צ'ה אי דוס מה-דיה-*לו*-נאס, פור פא-*בור*"},
+ {who:"them",es:"¿Algo más?",he:"עוד משהו?"},
+ {who:"me",es:"Sí, una botella de agua sin gas.",he:"כן, בקבוק מים בלי גז.",pr:"סי, *או*-נה בו-*טֶ*-שה דה *א*-גואה סין גאס"},
+ {who:"them",es:"Al toque.",he:"תכף."},
+ {who:"me",es:"Disculpá, ¿me traés la cuenta?",he:"סליחה, תביא לי את החשבון?",pr:"דיס-קול-*פא*, מה טרא-*אס* לה *קוּאֶנ*-טה"},
+ {who:"them",es:"Acá tenés. ¿Efectivo o tarjeta?",he:"הנה. מזומן או כרטיס?"},
+ {who:"me",es:"Con tarjeta, por favor.",he:"בכרטיס, בבקשה.",pr:"קון טאר-*חֶ*-טה, פור פא-*בור*"},
+ {who:"them",es:"Listo. ¡Que andes bien!",he:"סבבה. שיהיה לך טוב!"},
+ {who:"me",es:"Gracias, muy amable. Chau.",he:"תודה, אדיב מאוד. ביי.",pr:"*גרא*-סיאס, מוי א-*מא*-בלה. צ'או"},
+]},
+{id:"d3",emo:"🤝",title:"מכיר מישהו חדש",desc:"מאיפה אתה, מה אתה עושה, ושאלת הכדורגל",them:"חבר של אבא",lines:[
+ {who:"them",es:"Hola, ¿de dónde sos?",he:"היי, מאיפה אתה?"},
+ {who:"me",es:"Soy israelí, pero mi papá es argentino.",he:"אני ישראלי, אבל אבא שלי ארגנטינאי.",pr:"סוי איס-רא-אה-*לי*, *פֶ*-רו מי פא-*פא* אס אר-חן-*טי*-נו"},
+ {who:"them",es:"¡Mirá vos! ¿Y hablás castellano?",he:"וואו! ואתה מדבר ספרדית?"},
+ {who:"me",es:"Entiendo bastante, pero me cuesta hablar. Estoy aprendiendo.",he:"אני מבין לא רע, אבל קשה לי לדבר. אני לומד.",pr:"אן-*טיֶנ*-דו באס-*טאן*-טה, *פֶ*-רו מה *קוּאֶס*-טה א-*בלאר*. אס-*טוי* א-פרן-*דיֶנ*-דו"},
+ {who:"them",es:"Hablás re bien. ¿Y de qué laburás?",he:"אתה מדבר ממש טוב. ובמה אתה עובד?"},
+ {who:"me",es:"Soy electricista. Tengo mi propia empresa.",he:"אני חשמלאי. יש לי עסק משלי.",pr:"סוי א-לק-טרי-*סיס*-טה. *טנ*-גו מי *פרו*-פיה אמ-*פרֶ*-סה"},
+ {who:"them",es:"¡Qué bueno! Y decime, ¿sos de Boca o de River?",he:"איזה יופי! ותגיד לי, אתה של בוקה או ריבר?"},
+ {who:"me",es:"Todavía no sé. ¿Vos de cuál sos?",he:"עוד לא יודע. אתה של מי?",pr:"טו-דה-*בי*-אה נו סה. בוס דה *קוּאל* סוס"},
+]},
+];
+
+/* סלנג — מה שלא כתוב במילון הרגיל */
+const SLANG=[
+ {w:"che",m:"היי / אחי — פנייה לכל אחד",ex:"Che, ¿venís?",exhe:"אחי, אתה בא?"},
+ {w:"vos",m:"אתה / את. במקום tú — תמיד",ex:"¿Y vos qué pensás?",exhe:"ואתה מה חושב?"},
+ {w:"dale",m:"סבבה / יאללה / קדימה",ex:"—¿Vamos? —Dale.",exhe:"—הולכים? —יאללה."},
+ {w:"bárbaro",m:"מעולה, אדיר",ex:"¡Bárbaro, nos vemos!",exhe:"מעולה, נתראה!"},
+ {w:"re",m:"ממש / מאוד — לפני כל מילה",ex:"Está re caro.",exhe:"זה ממש יקר."},
+ {w:"laburo / laburar",m:"עבודה / לעבוד",ex:"Tengo mucho laburo.",exhe:"יש לי הרבה עבודה."},
+ {w:"plata",m:"כסף",ex:"No tengo plata.",exhe:"אין לי כסף."},
+ {w:"guita",m:"כסף (סלנג רחוב יותר)",ex:"Cuesta una guita.",exhe:"זה עולה הון."},
+ {w:"bondi",m:"אוטובוס (הרגיל: colectivo)",ex:"Tomo el bondi.",exhe:"אני לוקח את האוטובוס."},
+ {w:"quilombo",m:"בלגן, בעיה",ex:"¡Qué quilombo el tránsito!",exhe:"איזה בלגן הפקקים!"},
+ {w:"boludo / boluda",m:"אחי / טמבל. בין חברים קרובים — חיבה. לזר — עלבון",ex:"Che, boludo, ¿qué hacés?",exhe:"אחי, מה קורה?",warn:"רק עם חברים קרובים שכבר אומרים לך ככה. לא לאבא, לא לזרים."},
+ {w:"pibe / piba",m:"ילד, בחור צעיר / בחורה",ex:"Los pibes están jugando.",exhe:"הילדים משחקים."},
+ {w:"nene / nena",m:"ילד קטן / ילדה",ex:"¿Cómo está el nene?",exhe:"מה שלום הקטן?"},
+ {w:"flaco / flaca",m:"'רזה' — פנייה חברית לכל אחד",ex:"Che, flaco, ¿tenés hora?",exhe:"אחי, יש לך שעה?"},
+ {w:"chabón",m:"בחור, גבר",ex:"Ese chabón es electricista.",exhe:"הבחור ההוא חשמלאי."},
+ {w:"mina",m:"בחורה, אישה (סלנג)",ex:"Es una mina re copada.",exhe:"היא בחורה ממש מגניבה.",warn:"סלנג. בפנייה ישירה או עם המשפחה — mujer או chica."},
+ {w:"copado",m:"מגניב, נחמד",ex:"Tu viejo es re copado.",exhe:"אבא שלך ממש מגניב."},
+ {w:"posta",m:"באמת, אמיתי",ex:"¿Posta? ¡No te puedo creer!",exhe:"באמת? לא מאמין!"},
+ {w:"ni ahí",m:"אין מצב, ממש לא",ex:"—¿Te gusta? —Ni ahí.",exhe:"—אתה אוהב את זה? —אין מצב."},
+ {w:"onda",m:"וייב, אנרגיה. buena onda = נחמד. ¿Qué onda? = מה קורה?",ex:"¿Qué onda, todo bien?",exhe:"מה קורה, הכול טוב?"},
+ {w:"morfar",m:"לאכול (סלנג)",ex:"¿Vamos a morfar algo?",exhe:"הולכים לאכול משהו?"},
+ {w:"birra",m:"בירה",ex:"Una birra bien fría.",exhe:"בירה קרה."},
+ {w:"fiaca",m:"עצלות, אין כוח",ex:"Tengo una fiaca…",exhe:"אין לי כוח לכלום…"},
+ {w:"boliche",m:"מועדון לילה (לא כדורת!)",ex:"Fuimos a un boliche.",exhe:"הלכנו למועדון."},
+ {w:"remís",m:"מונית פרטית מוזמנת",ex:"Pedí un remís.",exhe:"הזמנתי מונית."},
+ {w:"facturas",m:"מאפים מתוקים (לא חשבוניות!)",ex:"Compré facturas para el mate.",exhe:"קניתי מאפים למאטה."},
+ {w:"medialuna",m:"קרואסון קטן ומתוק",ex:"Dos medialunas, por favor.",exhe:"שני קרואסונים, בבקשה."},
+ {w:"mate",m:"המשקה. bombilla = הקשית, yerba = העלים",ex:"¿Tomamos unos mates?",exhe:"שותים מאטה?"},
+ {w:"asado",m:"הברביקיו הארגנטינאי. גם האירוע עצמו",ex:"El domingo hay asado.",exhe:"ביום ראשון יש אסאדו."},
+ {w:"viejo / vieja",m:"אבא / אמא, בחיבה",ex:"Mi viejo es de Buenos Aires.",exhe:"אבא שלי מבואנוס איירס."},
+ {w:"al toque",m:"מיד, תכף",ex:"Llego al toque.",exhe:"אני מגיע תכף."},
+ {w:"un montón",m:"המון",ex:"Me gusta un montón.",exhe:"אני מאוד אוהב את זה."},
+ {w:"de más",m:"מדהים, מעולה",ex:"La comida estaba de más.",exhe:"האוכל היה מדהים."},
+ {w:"zarpado",m:"מטורף (במובן טוב)",ex:"¡Qué zarpado ese gol!",exhe:"איזה גול מטורף!"},
+ {w:"cheto / cheta",m:"פלצן, יוקרתי",ex:"Un barrio re cheto.",exhe:"שכונה ממש יוקרתית."},
+ {w:"trucho",m:"מזויף, לא אמיתי",ex:"Ese cable es trucho.",exhe:"הכבל הזה מזויף."},
+ {w:"acá / allá",m:"פה / שם (במקום aquí / allí)",ex:"Vení acá.",exhe:"בוא הנה."},
+ {w:"ahora / ahorita",m:"עכשיו. ahorita = עוד רגע (ולא בטוח שבקרוב)",ex:"Ahora voy.",exhe:"אני כבר בא."},
+ {w:"nomás",m:"רק / סתם, בסוף משפט",ex:"Pasá nomás.",exhe:"תעבור, בכיף."},
+ {w:"mozo",m:"מלצר (בספרד: camarero)",ex:"¡Mozo! La cuenta, por favor.",exhe:"מלצר! חשבון בבקשה."},
+ {w:"cuadra",m:"בלוק של רחוב",ex:"Está a tres cuadras.",exhe:"זה במרחק שלושה בלוקים."},
+ {w:"castellano",m:"ככה קוראים לספרדית בארגנטינה",ex:"Hablo un poco de castellano.",exhe:"אני מדבר קצת ספרדית."},
+];
+
+/* הכללים — vos וההגייה */
+const VOS=[
+ ["אתה (הוא / היא)","tú","vos"],
+ ["אתה הוא","eres","sos"],
+ ["יש לך","tienes","tenés"],
+ ["אתה רוצה","quieres","querés"],
+ ["אתה יכול","puedes","podés"],
+ ["אתה יודע","sabes","sabés"],
+ ["אתה מדבר","hablas","hablás"],
+ ["אתה בא","vienes","venís"],
+ ["אתה אומר","dices","decís"],
+ ["איתך","contigo","con vos"],
+ ["בשבילך","para ti","para vos"],
+];
+const VOS_IMP=[
+ ["תדבר","habla","hablá"],["תאכל","come","comé"],["בוא","ven","vení"],["תגיד","di","decí"],
+ ["תראה","mira","mirá"],["תשים","pon","poné"],["ספר לי","cuéntame","contame"],["תחזור על זה","repite","repetí"],
+];
+const SOUNDS=[
+ {h:"ll ו-y נשמעות 'ש'",ex:"yo = שו · calle = קא-שֶה · llamo = שא-מו · lluvia = שו-ביה",why:"זה הסימן המובהק של בואנוס איירס. בספרד ובמקסיקו זה 'י'."},
+ {h:"c לפני e/i, וגם z — תמיד 'ס'",ex:"gracias = גרא-סיאס · cerca = סר-קה · zapato = סא-פא-טו",why:"בספרד זה 'ת' לועזית (th). בכל אמריקה הלטינית — ס."},
+ {h:"j, ו-g לפני e/i — 'ח'",ex:"trabajo = טרא-בא-חו · hijo = אי-חו · gente = חנ-טה"},
+ {h:"v נשמעת כמו b",ex:"vos = בוס · vivo = בי-בו · nos vemos = נוס בֶ-מוס"},
+ {h:"h שקטה לגמרי",ex:"hola = או-לה · hacés = א-סס · hijo = אי-חו"},
+ {h:"ñ = 'ני'",ex:"años = א-ניוס · extraño = אקס-טרא-ניו"},
+ {h:"s בסוף הברה — ארגנטינאים כמעט בולעים אותה",ex:"¿Cómo estás? נשמע 'קומו אהטאס'. buenos días = 'בואנוה דיאה'",why:"לא חובה לעשות את זה — אבל כשאבא עושה, ככה תזהה."},
+ {h:"vos — ההטעמה בסוף המילה",ex:"tenÉS, querÉS, hablÁS, veNÍS — לא TIEnes, QUIEres"},
+];
+
+/* ============================================================================
+   2. אחסון ומצב
+   ============================================================================ */
+const K="habla.v1";
+const SEEN_K="habla.theme";
+function load(k,fb){try{const r=localStorage.getItem(k);return r?JSON.parse(r):fb}catch(e){return fb}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+const DEF={cards:{},days:{},settings:{rate:0.85,showPr:true,voice:"",autoPlay:true}};
+let D=Object.assign({},DEF,load(K,{}));
+D.cards=D.cards||{};D.days=D.days||{};D.settings=Object.assign({},DEF.settings,D.settings||{});
+let saveWarned=false;
+function persist(){
+  if(save(K,D)) return true;
+  if(!saveWarned){saveWarned=true;toast("לא הצלחתי לשמור את ההתקדמות. אולי הדפדפן בגלישה פרטית?");}
+  return false;
+}
+let curTheme=(()=>{try{return localStorage.getItem(SEEN_K)||"auto"}catch(e){return "auto"}})();
+function applyTheme(){const h=document.documentElement;if(curTheme==="auto")h.removeAttribute("data-theme");else h.setAttribute("data-theme",curTheme)}
+function setTheme(t){curTheme=t;try{localStorage.setItem(SEEN_K,t)}catch(e){}applyTheme();render()}
+/* ה"segment" של ערכת הצבע ושל הרקע חולקים את אותו מאזין; כאן רק הסינון */
+
+const ui={tab:"today",unit:null,idx:0,heard:null,dlg:null,dlgStep:0,dlgHeard:null,q:"",search:""};
+
+/* ============================================================================
+   3. מנועים — טהורים, בלי DOM
+   ============================================================================ */
+const ALL=UNITS.flatMap(u=>u.phrases.map(p=>Object.assign({unit:u.id},p)));
+function byId(id){return ALL.find(p=>p.id===id)}
+function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function addDays(s,n){const [y,m,d]=s.split("-").map(Number);const dt=new Date(y,m-1,d+n);return todayStr(dt)}
+
+/* חזרה מרווחת פשוטה: קשה = שוב היום; בסדר = פי 2; קל = פי 3. */
+function rateCard(id,grade){
+  const c=D.cards[id]||{iv:0,due:todayStr(),n:0,best:0};
+  const t=todayStr();
+  if(grade==="hard"){c.iv=0;c.due=t}
+  else if(grade==="ok"){c.iv=Math.max(1,c.iv*2);c.due=addDays(t,c.iv)}
+  else {c.iv=Math.max(3,c.iv*3);c.due=addDays(t,c.iv)}
+  c.n=(c.n||0)+1;c.last=t;
+  D.cards[id]=c;
+  D.days[t]=(D.days[t]||0)+1;
+  persist();
+  return c;
+}
+function dueCards(){const t=todayStr();return ALL.filter(p=>{const c=D.cards[p.id];return c&&c.due<=t})}
+function newCards(){return ALL.filter(p=>!D.cards[p.id])}
+function unitProgress(u){const n=u.phrases.filter(p=>D.cards[p.id]).length;return {n,total:u.phrases.length,pct:Math.round(100*n/u.phrases.length)}}
+function streak(){
+  let s=0,d=todayStr();
+  if(!D.days[d]){d=addDays(d,-1);if(!D.days[d])return 0}
+  while(D.days[d]){s++;d=addDays(d,-1)}
+  return s;
+}
+function totalPracticed(){return Object.values(D.days).reduce((a,b)=>a+b,0)}
+
+/* השוואת מה שנאמר למה שהיה צריך — מילה־מילה, בלי ניקוד, סימני פיסוק ואותיות גדולות */
+function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[¿?¡!.,;:…"'\-]/g," ").replace(/\s+/g," ").trim()}
+function compare(target,heard){
+  const a=norm(target).split(" ").filter(Boolean), b=norm(heard).split(" ").filter(Boolean);
+  /* LCS — כדי שמילה חסרה באמצע לא תפיל את כל ההמשך */
+  const m=a.length,n=b.length,L=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const hit=new Array(m).fill(false);let i=0,j=0;
+  while(i<m&&j<n){if(a[i]===b[j]){hit[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  const matched=hit.filter(Boolean).length;
+  return {words:a,hit,matched,total:m,pct:m?Math.round(100*matched/m):0};
+}
+function prHtml(pr){return esc(pr||"").replace(/\*([^*]+)\*/g,"<u>$1</u>")}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+/* ============================================================================
+   4. קול — הקראה (speechSynthesis) והקשבה (SpeechRecognition)
+   ============================================================================ */
+let voices=[];
+function loadVoices(){try{voices=(speechSynthesis.getVoices()||[]).filter(v=>/^es/i.test(v.lang))}catch(e){voices=[]}}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=()=>{loadVoices();if(ui.tab==="settings")render()}}
+/* בחירת קול: מה ששחף בחר; אחרת ארגנטינאי; אחרת כל ספרדית של אמריקה; אחרת כל ספרדית */
+function pickVoice(){
+  if(D.settings.voice){const v=voices.find(v=>v.name===D.settings.voice);if(v)return v}
+  return voices.find(v=>/es[-_]AR/i.test(v.lang))||voices.find(v=>/es[-_](MX|US|419|CO|CL|UY)/i.test(v.lang))||voices[0]||null;
+}
+function speak(text,cb){
+  if(!("speechSynthesis" in window)){toast("הדפדפן הזה לא יודע להקריא. בספארי באייפון ובכרום זה עובד.");return}
+  if(!voices.length){loadVoices();if(!voices.length&&!speak.warned){speak.warned=true;toast("אין במכשיר הזה קול ספרדי. במחשב: לפתוח ב-Edge. באייפון: ספארי.")}}
+  try{speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang="es-AR";
+    u.rate=D.settings.rate;u.onend=()=>cb&&cb();u.onerror=()=>cb&&cb();
+    speechSynthesis.speak(u);
+  }catch(e){toast("ההקראה נכשלה")}
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+let rec=null,listening=false;
+function listen(onResult){
+  if(!SR){toast("הדפדפן הזה לא יודע להקשיב למיקרופון. בכרום ובספארי באייפון זה עובד.");return}
+  if(listening){try{rec.stop()}catch(e){}return}
+  try{speechSynthesis.cancel()}catch(e){}
+  rec=new SR();rec.lang="es-AR";rec.interimResults=false;rec.maxAlternatives=3;
+  listening=true;markMic();startVis(document.querySelector(".mic"));
+  let got=false;
+  rec.onresult=e=>{got=true;const alts=[...e.results[0]].map(r=>r.transcript);onResult(alts)};
+  rec.onerror=e=>{listening=false;markMic();stopVis();
+    if(e.error==="not-allowed")toast("צריך לאשר לדפדפן להשתמש במיקרופון");
+    else if(e.error==="no-speech")toast("לא שמעתי כלום. נסה שוב, קרוב יותר למיקרופון");
+    else if(e.error!=="aborted")toast("ההקשבה נכשלה: "+e.error)};
+  rec.onend=()=>{listening=false;markMic();stopVis()};
+  try{rec.start()}catch(e){listening=false;markMic();stopVis();toast("לא הצלחתי להפעיל את המיקרופון")}
+}
+function markMic(){document.querySelectorAll(".mic").forEach(b=>{b.classList.toggle("listening",listening);b.querySelector(".micl").textContent=listening?"מקשיב…":"דבר"})}
+
+/* ============================================================================
+   5. רינדור
+   ============================================================================ */
+const TABS=[["today","🏠","היום"],["units","🗣️","שיעורים"],["dlg","💬","שיחות"],["slang","🧉","סלנג"],["rules","📐","כללים"]];
+const root=document.getElementById("app");
+function render(){
+  const v=views[ui.tab]||views.today;
+  root.innerHTML='<div class="wrap">'+v()+'</div>';
+  document.getElementById("tabbar").innerHTML=TABS.map(([id,ic,l])=>'<button data-tab="'+id+'" aria-selected="'+(ui.tab===id||(ui.tab==="practice"&&id==="units")||(ui.tab==="settings"&&id==="today"))+'"><span>'+ic+'</span>'+l+'</button>').join("");
+  window.scrollTo(0,0);
+  bind();
+}
+function hdr(title,sub,back){
+  return '<div class="topbar">'+(back?'<button class="iconbtn" data-back aria-label="חזרה">→</button>':'<span></span>')+
+    '<button class="iconbtn" data-settings aria-label="הגדרות">⚙️</button></div>'+
+    '<h1>'+title+'</h1>'+(sub?'<p class="sub">'+sub+'</p>':'');
+}
+const views={};
+views.today=()=>{
+  const due=dueCards(),nw=newCards(),s=streak(),t=todayStr(),todayN=D.days[t]||0;
+  const next=due.length?due:nw;
+  let h=hdr("Hablá","ספרדית ארגנטינאית — לדבר, לא לשנן");
+  h+='<div class="card hero sky"><div class="big num">'+s+'</div><div class="lbl">'+(s===1?"יום ברצף":"ימים ברצף")+(s>0?" ☀️":"")+'</div><div class="tap">לחץ על מילה שמרחפת כדי לשמוע אותה</div></div>';
+  h+='<div class="stats"><div class="stat"><div class="v num">'+todayN+'</div><div class="l">משפטים היום</div></div>'+
+     '<div class="stat"><div class="v num">'+due.length+'</div><div class="l">מחכים לחזרה</div></div>'+
+     '<div class="stat"><div class="v num">'+Object.keys(D.cards).length+'/'+ALL.length+'</div><div class="l">משפטים שהתחלת</div></div></div>';
+  if(next.length){
+    h+='<div class="card" style="margin-top:12px"><div class="row"><div class="grow"><b>'+(due.length?"חזרה על מה שלמדת":"משפטים חדשים")+'</b><div class="hint" style="margin-top:2px">'+(due.length?due.length+" משפטים מחכים לך היום":"מתחילים מהשיעור הראשון")+'</div></div></div>'+
+       '<button class="btn primary wide big" data-start-queue style="margin-top:14px">▶ להתחיל לדבר</button></div>';
+  } else {
+    h+='<div class="card" style="margin-top:12px"><div class="empty">✅ סיימת את כל המשפטים להיום. מחר יחכו חזרות.</div></div>';
+  }
+  h+='<div class="card" style="margin-top:12px"><b>איך מתרגלים</b><div class="hint">1. לוחצים 🔊 ושומעים. 2. לוחצים 🎤 ואומרים את המשפט בקול. 3. רואים מה נקלט, ומסמנים אם היה קל או קשה. מה שקשה יחזור מחר, מה שקל — בעוד כמה ימים.</div></div>';
+  return h;
+};
+views.units=()=>{
+  let h=hdr("שיעורים","כל שיעור הוא מצב מהחיים. מתחילים מלמעלה.");
+  h+=UNITS.map(u=>{const p=unitProgress(u);return '<button class="unit" data-unit="'+u.id+'"><div class="emo">'+u.emo+'</div><div class="grow"><div class="t">'+u.title+'</div><div class="d">'+u.desc+'</div><div class="prog"><i style="width:'+p.pct+'%"></i></div></div><span class="pill num">'+p.n+'/'+p.total+'</span></button>'}).join("");
+  return h;
+};
+views.practice=()=>{
+  const list=ui.q;const p=list[ui.idx];
+  if(!p)return hdr("סיימת!","",true)+'<div class="card"><div class="empty">🎉 עברת על כל המשפטים בסבב הזה.</div><button class="btn primary wide" data-back>חזרה</button></div>';
+  const u=UNITS.find(x=>x.id===p.unit);const c=D.cards[p.id];
+  let h='<div class="topbar"><button class="iconbtn" data-back aria-label="חזרה">→</button><span class="pill">'+u.emo+' '+u.title+'</span><button class="iconbtn" data-settings aria-label="הגדרות">⚙️</button></div>';
+  h+='<div class="card practice">';
+  h+='<div class="row"><span class="pill num">'+(ui.idx+1)+' / '+list.length+'</span>'+(c?'<span class="pill">תרגלת '+c.n+(c.n===1?" פעם":" פעמים")+'</span>':'<span class="pill gold">חדש</span>')+'</div>';
+  h+='<p class="es" lang="es">'+esc(p.es)+'</p>';
+  if(D.settings.showPr)h+='<p class="pr">'+prHtml(p.pr)+'</p>';
+  h+='<p class="he">'+esc(p.he)+'</p>';
+  if(p.note)h+='<div class="note">💡 '+p.note+'</div>';
+  h+='<div class="ctrls"><button class="btn" data-play>🔊<small>השמע</small></button><button class="btn primary mic" data-mic>🎤<small class="micl">דבר</small></button></div>';
+  if(ui.heard){
+    const r=ui.heard;
+    h+='<div class="heard"><div class="lbl">מה נקלט:</div><div class="words" lang="es">'+r.words.map((w,i)=>'<span class="'+(r.hit[i]?"ok":"miss")+'">'+esc(w)+'</span>').join(" ")+'</div>';
+    h+='<div class="score '+(r.pct>=80?"":"")+'">'+(r.pct>=80?'<span class="pill good">✓ '+r.pct+'% — מעולה</span>':r.pct>=50?'<span class="pill gold">~ '+r.pct+'% — קרוב</span>':'<span class="pill bad">✗ '+r.pct+'% — עוד פעם</span>')+
+       (r.raw?'<div class="hint">הדפדפן שמע: <span class="es" style="font-weight:500;font-size:15px">'+esc(r.raw)+'</span></div>':'')+'</div></div>';
+  }
+  h+='<div class="rate"><button class="btn hard" data-rate="hard">😅 קשה<br><small>שוב היום</small></button><button class="btn ok" data-rate="ok">🙂 בסדר</button><button class="btn easy" data-rate="easy">😎 קל</button></div>';
+  h+='</div>';
+  h+='<div class="navrow"><button class="btn ghost" data-prev '+(ui.idx===0?"disabled":"")+'>→ הקודם</button><span>אפשר גם לדלג</span><button class="btn ghost" data-next>הבא ←</button></div>';
+  return h;
+};
+views.dlg=()=>{
+  if(!ui.dlg){
+    let h=hdr("שיחות","האפליקציה מדברת את הצד השני. אתה עונה בקול.");
+    h+=DIALOGUES.map(d=>'<button class="unit" data-dlg="'+d.id+'"><div class="emo">'+d.emo+'</div><div class="grow"><div class="t">'+d.title+'</div><div class="d">'+d.desc+'</div></div><span class="pill num">'+d.lines.filter(l=>l.who==="me").length+' שורות שלך</span></button>').join("");
+    return h;
+  }
+  const d=ui.dlg,step=ui.dlgStep;
+  let h='<div class="topbar"><button class="iconbtn" data-back aria-label="חזרה">→</button><span class="pill">'+d.emo+' '+d.title+'</span><button class="iconbtn" data-settings aria-label="הגדרות">⚙️</button></div>';
+  h+='<div class="chat">';
+  d.lines.forEach((l,i)=>{
+    if(i>step)return;
+    const me=l.who==="me",done=i<step;
+    h+='<div class="bub '+(me?"me":"them")+'"><div class="who">'+(me?"אתה":d.them)+'</div><div class="es" lang="es">'+esc(l.es)+'</div>'+
+       ((me&&!done)?'':'<div class="he">'+esc(l.he)+'</div>')+
+       (!me?'<button class="btn ghost" data-say="'+i+'" style="min-height:36px;padding:0 10px;margin-top:6px;font-size:13px">🔊 שוב</button>':'')+'</div>';
+  });
+  h+='</div>';
+  const cur=d.lines[step];
+  if(!cur){
+    h+='<div class="yourturn" style="border-style:solid"><div class="lbl">🎉 סיימת את השיחה</div><div class="hint">כל שורה שאמרת נספרה בתרגול של היום.</div><button class="btn primary wide" data-dlg-restart style="margin-top:10px">עוד פעם</button></div>';
+  } else if(cur.who==="them"){
+    h+='<div class="yourturn"><div class="lbl">'+d.them+' מדבר…</div><button class="btn primary wide" data-dlg-next>המשך ←</button></div>';
+  } else {
+    h+='<div class="yourturn"><div class="lbl">תורך — תגיד:</div>'+(D.settings.showPr?'<p class="pr practice" style="margin:0 0 4px;color:var(--accent-txt)">'+prHtml(cur.pr)+'</p>':'')+'<div class="hint" style="margin:0 0 8px">'+esc(cur.he)+'</div>';
+    h+='<div class="ctrls" style="margin-top:8px"><button class="btn" data-say="'+step+'">🔊<small>איך זה נשמע</small></button><button class="btn primary mic" data-mic-dlg>🎤<small class="micl">דבר</small></button></div>';
+    if(ui.dlgHeard){const r=ui.dlgHeard;
+      h+='<div class="heard"><div class="words" lang="es">'+r.words.map((w,i)=>'<span class="'+(r.hit[i]?"ok":"miss")+'">'+esc(w)+'</span>').join(" ")+'</div><div class="score">'+(r.pct>=80?'<span class="pill good">✓ '+r.pct+'%</span>':r.pct>=50?'<span class="pill gold">~ '+r.pct+'%</span>':'<span class="pill bad">✗ '+r.pct+'% — נסה שוב</span>')+'</div></div>';}
+    h+='<button class="btn wide" data-dlg-next style="margin-top:10px">'+(ui.dlgHeard&&ui.dlgHeard.pct>=50?"המשך ←":"לדלג ←")+'</button></div>';
+  }
+  return h;
+};
+views.slang=()=>{
+  let h=hdr("סלנג","המילים שאבא אומר ושאין במילון");
+  h+='<input class="search" type="search" placeholder="חיפוש…" value="'+esc(ui.search)+'" data-search>';
+  const q=norm(ui.search);
+  const list=SLANG.filter(s=>!q||norm(s.w).includes(q)||s.m.includes(ui.search)||norm(s.ex).includes(q)||s.exhe.includes(ui.search));
+  if(!list.length)h+='<div class="empty">לא מצאתי</div>';
+  h+=list.map(s=>'<div class="card slang"><div class="row"><div class="es w grow" lang="es">'+esc(s.w)+'</div><button class="iconbtn" data-speak="'+esc(s.ex)+'" aria-label="השמע">🔊</button></div><div class="m">'+esc(s.m)+'</div><div class="ex"><span class="es" lang="es">'+esc(s.ex)+'</span>'+esc(s.exhe)+'</div>'+(s.warn?'<div class="warn">⚠️ '+esc(s.warn)+'</div>':'')+'</div>').join("");
+  return h;
+};
+views.rules=()=>{
+  let h=hdr("הכללים","שני דברים שהופכים ספרדית לארגנטינאית: vos, וה-'ש'.");
+  h+='<h2>1. vos במקום tú</h2><div class="card" style="padding:8px 14px"><table><tr><th>בעברית</th><th>ספרד</th><th>ארגנטינה</th></tr>'+VOS.map(r=>'<tr><td>'+r[0]+'</td><td><span class="es" style="font-weight:500;color:var(--ink3)">'+r[1]+'</span></td><td><span class="es" lang="es">'+r[2]+'</span></td></tr>').join("")+'</table></div>';
+  h+='<div class="hint">הכלל: לוקחים את הפועל, מורידים את ה-r מהסוף ושמים הטעמה — hablar → hablás, tener → tenés, vivir → vivís. ה-ie/ue שבאמצע נעלמים: tienes → tenés.</div>';
+  h+='<h2>ציווי (תעשה!)</h2><div class="card" style="padding:8px 14px"><table><tr><th>בעברית</th><th>ספרד</th><th>ארגנטינה</th></tr>'+VOS_IMP.map(r=>'<tr><td>'+r[0]+'</td><td><span class="es" style="font-weight:500;color:var(--ink3)">'+r[1]+'</span></td><td><span class="es" lang="es">'+r[2]+'</span></td></tr>').join("")+'</table></div>';
+  h+='<div class="hint">הכלל: מורידים את ה-r ומטעימים את הסוף. hablar → hablá, venir → vení.</div>';
+  h+='<h2>2. איך זה נשמע</h2>'+SOUNDS.map(s=>'<div class="card rule"><div class="h">'+esc(s.h)+'</div><div class="ex">'+esc(s.ex)+'</div>'+(s.why?'<div class="hint">'+esc(s.why)+'</div>':'')+'</div>').join("");
+  return h;
+};
+views.settings=()=>{
+  let h=hdr("הגדרות","",true);
+  const v=pickVoice();
+  h+='<div class="card">';
+  h+='<div class="setrow"><div>מהירות הקראה<div class="hint" style="margin:0">'+Math.round(D.settings.rate*100)+'%</div></div><input type="range" min="0.6" max="1.1" step="0.05" value="'+D.settings.rate+'" data-rate aria-label="מהירות"></div>';
+  h+='<div class="setrow"><div>איך זה נשמע באותיות עבריות</div><div class="seg" data-seg="showPr"><button data-val="1" aria-selected="'+(D.settings.showPr)+'">מוצג</button><button data-val="0" aria-selected="'+(!D.settings.showPr)+'">מוסתר</button></div></div>';
+  h+='<div class="setrow"><div>רקע תלת־ממדי<div class="hint" style="margin:0">'+(D.settings.scene===false?"כבוי":SCENE.on?"בואנוס איירס, לפי השעה":SCENE.failed?"לא נטען — צריך רשת בפתיחה הראשונה":wantScene()?"נטען…":"המכשיר הזה לא תומך")+'</div></div><div class="seg" data-seg="scene"><button data-val="1" aria-selected="'+(D.settings.scene!==false)+'">דלוק</button><button data-val="0" aria-selected="'+(D.settings.scene===false)+'">כבוי</button></div></div>';
+  h+='<div class="setrow"><div>ערכת צבע</div><div class="seg" data-seg="theme"><button data-val="auto" aria-selected="'+(curTheme==="auto")+'">מכשיר</button><button data-val="light" aria-selected="'+(curTheme==="light")+'">בהיר</button><button data-val="dark" aria-selected="'+(curTheme==="dark")+'">כהה</button></div></div>';
+  h+='<div class="setrow"><div>קול<div class="hint" style="margin:0">'+(voices.length?voices.length+' קולות ספרדיים במכשיר הזה':'לא נמצאו קולות ספרדיים')+'</div></div><select data-voice aria-label="קול"><option value="">אוטומטי'+(v?' ('+esc(v.name)+')':'')+'</option>'+voices.map(x=>'<option value="'+esc(x.name)+'" '+(D.settings.voice===x.name?"selected":"")+'>'+esc(x.name)+' — '+esc(x.lang)+'</option>').join("")+'</select></div>';
+  h+='<div class="setrow"><button class="btn" data-test-voice>🔊 לבדוק את הקול</button></div>';
+  h+='</div>';
+  h+='<div class="hint" style="margin-top:14px">'+(v&&/AR/i.test(v.lang)?"✓ יש קול ארגנטינאי במכשיר הזה.":"⚠️ אין קול ארגנטינאי במכשיר הזה — ההקראה תהיה בספרדית של מדינה אחרת (ll תישמע 'י' ולא 'ש'). באייפון אפשר להוריד קול ארגנטינאי: Settings → Accessibility → Spoken Content → Voices → Spanish → Argentina.")+'</div>';
+  h+='<div class="card" style="margin-top:14px"><b>נתונים</b><div class="hint">ההתקדמות נשמרת על המכשיר הזה בלבד. '+Object.keys(D.cards).length+' משפטים התחלת, '+totalPracticed()+' תרגולים בסך הכול.</div><button class="btn ghost" data-reset style="margin-top:10px;color:var(--bad-txt)">למחוק את כל ההתקדמות</button></div>';
+  return h;
+};
+
+/* ============================================================================
+   6. אירועים
+   ============================================================================ */
+function startQueue(list){ui.q=list;ui.idx=0;ui.heard=null;ui.tab="practice";render();if(D.settings.autoPlay)speak(list[0].es)}
+function bind(){
+  const $=(s)=>root.querySelector(s), $$=(s)=>[...root.querySelectorAll(s)];
+  document.querySelectorAll("#tabbar button[data-tab]").forEach(b=>b.onclick=()=>{ui.tab=b.dataset.tab;ui.dlg=null;ui.heard=null;render()});
+  $$("[data-settings]").forEach(b=>b.onclick=()=>{ui.prev=ui.tab;ui.tab="settings";render()});
+  $$("[data-back]").forEach(b=>b.onclick=()=>{
+    if(ui.tab==="settings"){ui.tab=ui.prev==="settings"?"today":(ui.prev||"today");render();return}
+    if(ui.tab==="practice"){ui.tab="units";ui.heard=null;render();return}
+    if(ui.tab==="dlg"){ui.dlg=null;ui.dlgHeard=null;render();return}
+    ui.tab="today";render()});
+  const sq=$("[data-start-queue]");if(sq)sq.onclick=()=>{const due=dueCards();startQueue(due.length?due:newCards().slice(0,10))};
+  $$("[data-unit]").forEach(b=>b.onclick=()=>{const u=UNITS.find(x=>x.id===b.dataset.unit);startQueue(u.phrases.map(p=>Object.assign({unit:u.id},p)))});
+  /* תרגול */
+  const p=ui.q&&ui.q[ui.idx];
+  const play=$("[data-play]");if(play&&p)play.onclick=()=>speak(p.es);
+  const mic=$("[data-mic]");if(mic&&p)mic.onclick=()=>listen(alts=>{
+    /* בוחרים מתוך ההצעות של הדפדפן את זו שהכי קרובה למשפט — הוא נותן כמה */
+    let best=null;alts.forEach(a=>{const r=compare(p.es,a);r.raw=a;if(!best||r.matched>best.matched)best=r});
+    ui.heard=best;render();
+    if(best&&best.pct>=80&&SCENE.burst)SCENE.burst(root.querySelector(".heard"));
+  });
+  $$("[data-rate]").forEach(b=>b.onclick=()=>{if(!p)return;rateCard(p.id,b.dataset.rate);
+    if(b.dataset.rate==="hard"&&ui.idx<ui.q.length-1){/* קשה — נשאיר אותו גם לסוף הסבב */ui.q.push(p)}
+    ui.idx++;ui.heard=null;render();const n=ui.q[ui.idx];if(n&&D.settings.autoPlay)speak(n.es)});
+  const nx=$("[data-next]");if(nx)nx.onclick=()=>{ui.idx++;ui.heard=null;render();const n=ui.q[ui.idx];if(n&&D.settings.autoPlay)speak(n.es)};
+  const pv=$("[data-prev]");if(pv)pv.onclick=()=>{if(ui.idx>0){ui.idx--;ui.heard=null;render()}};
+  /* שיחות */
+  $$("[data-dlg]").forEach(b=>b.onclick=()=>{ui.dlg=DIALOGUES.find(d=>d.id===b.dataset.dlg);ui.dlgStep=0;ui.dlgHeard=null;render();const l=ui.dlg.lines[0];if(l.who==="them")speak(l.es)});
+  $$("[data-say]").forEach(b=>b.onclick=()=>speak(ui.dlg.lines[+b.dataset.say].es));
+  const md=$("[data-mic-dlg]");if(md)md.onclick=()=>{const cur=ui.dlg.lines[ui.dlgStep];listen(alts=>{let best=null;alts.forEach(a=>{const r=compare(cur.es,a);r.raw=a;if(!best||r.matched>best.matched)best=r});ui.dlgHeard=best;render();if(best&&best.pct>=80&&SCENE.burst)SCENE.burst(root.querySelector(".heard"))})};
+  $$("[data-dlg-next]").forEach(b=>b.onclick=()=>{
+    const cur=ui.dlg.lines[ui.dlgStep];
+    if(cur&&cur.who==="me"){const t=todayStr();D.days[t]=(D.days[t]||0)+1;persist()}
+    ui.dlgStep++;ui.dlgHeard=null;render();
+    const n=ui.dlg.lines[ui.dlgStep];if(n&&n.who==="them")speak(n.es)});
+  const rs=$("[data-dlg-restart]");if(rs)rs.onclick=()=>{ui.dlgStep=0;ui.dlgHeard=null;render();speak(ui.dlg.lines[0].es)};
+  /* סלנג */
+  const se=$("[data-search]");if(se){se.oninput=()=>{ui.search=se.value;const pos=se.selectionStart;render();const n=$("[data-search]");n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
+  $$("[data-speak]").forEach(b=>b.onclick=()=>speak(b.dataset.speak));
+  /* הגדרות */
+  const rt=$("[data-rate]");if(rt)rt.oninput=()=>{D.settings.rate=+rt.value;persist();rt.closest(".setrow").querySelector(".hint").textContent=Math.round(D.settings.rate*100)+"%"};
+  $$("[data-seg] button").forEach(b=>b.onclick=()=>{const k=b.closest("[data-seg]").dataset.seg;
+    if(k==="theme")setTheme(b.dataset.val);else{D.settings[k]=b.dataset.val==="1";persist();render()}});
+  const vs=$("[data-voice]");if(vs)vs.onchange=()=>{D.settings.voice=vs.value;persist();render()};
+  const tv=$("[data-test-voice]");if(tv)tv.onclick=()=>speak("Hola, ¿cómo andás? Me llamo Diego y soy de Buenos Aires.");
+  $$("[data-seg='scene'] button").forEach(b=>b.onclick=()=>{D.settings.scene=b.dataset.val==="1";persist();if(D.settings.scene)startScene();else stopScene();render()});
+  bindTilt();
+  const rsd=$("[data-reset]");if(rsd)rsd.onclick=()=>{if(confirm("למחוק את כל ההתקדמות ("+Object.keys(D.cards).length+" משפטים, "+totalPracticed()+" תרגולים)? אי אפשר לבטל.")){D=JSON.parse(JSON.stringify(DEF));persist();toast("נמחק");render()}};
+}
+let toastT=null;
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3200)}
+
+/* ============================================================================
+   8. הסצנה — בואנוס איירס מאחורי האפליקציה
+   ----------------------------------------------------------------------------
+   קנבס אחד קבוע מאחורי כל המסכים: שמיים שמשתנים לפי השעה האמיתית (או לפי
+   ערכת הצבע כששחף בחר אחת), קו רקיע עם האובליסק, הנהר מלפנים, ומילים בספרדית
+   שמרחפות כמו פנסים — לחיצה על מילה משמיעה אותה. השמש גדלה עם רצף הימים.
+   אם אין רשת (three.js לא נטען), אין WebGL או שהמכשיר ביקש פחות תנועה —
+   נשארים עם הרקע השטוח. האפליקציה עצמה לא תלויה בסצנה בשום דבר.
+   ============================================================================ */
+const SCENE={on:false,loading:null,failed:false,words:[],bursts:[],ptr:{x:0,y:0},phase:"night"};
+const THREE_URL="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js";
+function wantScene(){
+  if(D.settings.scene===false)return false;
+  try{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return false}catch(e){}
+  try{const c=document.createElement("canvas");if(!(c.getContext("webgl2")||c.getContext("webgl")))return false}catch(e){return false}
+  return true;
+}
+function loadThree(){
+  if(window.THREE)return Promise.resolve();
+  if(SCENE.loading)return SCENE.loading;
+  return SCENE.loading=new Promise((res,rej)=>{const s=document.createElement("script");s.src=THREE_URL;s.onload=res;s.onerror=()=>rej(new Error("no-net"));document.head.appendChild(s)});
+}
+/* שלב היום: 0 = לילה עמוק, 1 = צהריים. נגזר מהשעה, או מערכת הצבע שנבחרה */
+function dayAmount(){
+  if(curTheme==="dark")return 0;
+  if(curTheme==="light")return 1;
+  const h=new Date().getHours()+new Date().getMinutes()/60;
+  if(h<5||h>=21)return 0;
+  if(h<8)return (h-5)/3;
+  if(h<17)return 1;
+  return 1-(h-17)/4;
+}
+function startScene(){
+  if(SCENE.on||!wantScene())return;
+  loadThree().then(buildScene).catch(()=>{SCENE.failed=true;document.documentElement.removeAttribute("data-scene")});
+}
+function stopScene(){
+  if(!SCENE.on)return;SCENE.on=false;
+  cancelAnimationFrame(SCENE.raf);
+  try{SCENE.renderer.dispose()}catch(e){}
+  const c=document.getElementById("bg");if(c)c.remove();
+  document.documentElement.removeAttribute("data-scene");
+}
+function glowTexture(size,inner,outer){
+  const c=document.createElement("canvas");c.width=c.height=size;const x=c.getContext("2d");
+  const g=x.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
+  g.addColorStop(0,inner);g.addColorStop(0.35,inner);g.addColorStop(1,outer);
+  x.fillStyle=g;x.fillRect(0,0,size,size);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+/* שמש של מאי — הדיסקה עם 32 הקרניים מהדגל */
+function sunTexture(){
+  const s=256,c=document.createElement("canvas");c.width=c.height=s;const x=c.getContext("2d");
+  const cx=s/2,cy=s/2;
+  const g=x.createRadialGradient(cx,cy,0,cx,cy,s/2);g.addColorStop(0,"rgba(255,214,120,0.9)");g.addColorStop(0.3,"rgba(255,190,80,0.45)");g.addColorStop(1,"rgba(255,170,60,0)");
+  x.fillStyle=g;x.fillRect(0,0,s,s);
+  x.fillStyle="#F6C84C";x.strokeStyle="#F6C84C";
+  for(let i=0;i<32;i++){const a=i/32*Math.PI*2,len=i%2?58:70;x.beginPath();x.moveTo(cx+Math.cos(a)*34,cy+Math.sin(a)*34);x.lineTo(cx+Math.cos(a+0.05)*len,cy+Math.sin(a+0.05)*len);x.lineTo(cx+Math.cos(a-0.05)*len,cy+Math.sin(a-0.05)*len);x.closePath();x.fill()}
+  x.beginPath();x.arc(cx,cy,32,0,Math.PI*2);x.fill();
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function windowTexture(){
+  const c=document.createElement("canvas");c.width=64;c.height=128;const x=c.getContext("2d");
+  x.fillStyle="#000";x.fillRect(0,0,64,128);
+  for(let r=0;r<16;r++)for(let col=0;col<4;col++){if(Math.random()<0.55){x.fillStyle=Math.random()<0.8?"#FFD98A":"#BFE3FF";x.fillRect(4+col*15,4+r*8,8,4)}}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
+}
+function wordTexture(word){
+  const c=document.createElement("canvas");c.width=512;c.height=160;const x=c.getContext("2d");
+  x.font="900 84px Heebo, system-ui, sans-serif";x.textAlign="center";x.textBaseline="middle";
+  x.shadowColor="rgba(10,20,40,0.55)";x.shadowBlur=22;x.fillStyle="#FFFFFF";x.fillText(word,256,84);
+  x.shadowBlur=0;x.lineWidth=3;x.strokeStyle="rgba(10,20,40,0.35)";x.strokeText(word,256,84);x.fillText(word,256,84);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function sceneWords(){
+  /* המילים שמרחפות: מה שמחכה לחזרה היום, ואם אין — מילות הסלנג הקצרות */
+  const due=dueCards().map(p=>p.es.replace(/[¿?¡!.,]/g,"").split(" ").filter(w=>w.length>2)).flat();
+  const pool=(due.length>=8?due:SLANG.map(s=>s.w.split(" / ")[0]).filter(w=>w.length<=10)).slice();
+  const out=[];while(out.length<16&&pool.length){out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
+  return out;
+}
+function buildScene(){
+  if(SCENE.on||!wantScene())return;
+  const canvas=document.createElement("canvas");canvas.id="bg";document.body.prepend(canvas);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"low-power"});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(48,1,0.1,400);cam.position.set(0,7,46);
+  /* שמיים: כיפה עם גרדיאנט שמשתנה */
+  const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sun:{value:new THREE.Vector3(0,1,0)},glow:{value:new THREE.Color()}};
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(300,24,12),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:skyU,
+    vertexShader:"varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+    fragmentShader:"uniform vec3 top,hor,sun,glow;varying vec3 vP;void main(){float h=clamp(vP.y,0.0,1.0);vec3 c=mix(hor,top,pow(h,0.55));float d=max(dot(normalize(vP),normalize(sun)),0.0);c+=glow*pow(d,24.0)*0.9+glow*pow(d,4.0)*0.18;gl_FragColor=vec4(c,1.0);}"}));
+  scene.add(sky);
+  /* כוכבים */
+  const sp=new Float32Array(700*3);for(let i=0;i<700;i++){const a=Math.random()*Math.PI*2,e=Math.random()*0.9+0.08,r=260;sp[i*3]=Math.cos(a)*Math.cos(e)*r;sp[i*3+1]=Math.sin(e)*r;sp[i*3+2]=Math.sin(a)*Math.cos(e)*r}
+  const starsG=new THREE.BufferGeometry();starsG.setAttribute("position",new THREE.BufferAttribute(sp,3));
+  const starsM=new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:0.9,depthWrite:false});
+  const stars=new THREE.Points(starsG,starsM);scene.add(stars);
+  /* שמש של מאי + הילה */
+  const sun=new THREE.Sprite(new THREE.SpriteMaterial({map:sunTexture(),transparent:true,depthWrite:false}));sun.scale.set(14,14,1);scene.add(sun);
+  const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(128,"rgba(235,240,255,1)","rgba(235,240,255,0)"),transparent:true,depthWrite:false}));moon.scale.set(7,7,1);scene.add(moon);
+  /* אור */
+  const hemi=new THREE.HemisphereLight(0x8ec5ec,0x1a1f2a,0.8);scene.add(hemi);
+  const dir=new THREE.DirectionalLight(0xffffff,1.2);dir.position.set(-30,40,20);scene.add(dir);
+  const base=new THREE.PointLight(0xffc46b,0,60,2);base.position.set(0,2,6);scene.add(base);
+  /* העיר: בניינים מוצבים, חלונות זוהרים */
+  const wt=windowTexture();
+  const bMat=new THREE.MeshStandardMaterial({color:0x2a3240,roughness:0.85,metalness:0.1,emissive:0xffffff,emissiveMap:wt,emissiveIntensity:1});
+  const N=110,city=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),bMat,N);
+  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),pos=new THREE.Vector3(),scl=new THREE.Vector3();
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+  for(let i=0;i<N;i++){
+    const row=i%3,x=-70+rnd()*140,z=-26+row*10+rnd()*5,w=2.2+rnd()*3.5,h=3+Math.pow(rnd(),1.6)*(row===2?14:22)*(1-Math.min(Math.abs(x)/90,0.5));
+    pos.set(x,h/2,z);scl.set(w,h,2.2+rnd()*2.5);m.compose(pos,q,scl);city.setMatrixAt(i,m);
+  }
+  scene.add(city);
+  /* האובליסק — לבן, מואר מלמטה */
+  const ob=new THREE.Group();
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.75,1.5,27,4,1),new THREE.MeshStandardMaterial({color:0xe9e4d8,roughness:0.7}));shaft.rotation.y=Math.PI/4;shaft.position.y=13.5;ob.add(shaft);
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(0.75,2.6,4),shaft.material);tip.rotation.y=Math.PI/4;tip.position.y=28.3;ob.add(tip);
+  const pedestal=new THREE.Mesh(new THREE.BoxGeometry(5,1.2,5),new THREE.MeshStandardMaterial({color:0x6b7280,roughness:0.9}));pedestal.position.y=0.6;ob.add(pedestal);
+  ob.position.set(-7,0,-4);scene.add(ob);   /* מעט שמאלה, כדי שהמספר הגדול לא יישב עליו */
+  /* הקרקע והנהר */
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,60),new THREE.MeshStandardMaterial({color:0x1b212c,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,0,-10);scene.add(ground);
+  const waterU={t:{value:0},col:{value:new THREE.Color(0x0f1a2b)},sky:{value:new THREE.Color(0x8ec5ec)},sunx:{value:0},glow:{value:new THREE.Color(0xffc46b)}};
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(400,60,1,1),new THREE.ShaderMaterial({uniforms:waterU,transparent:true,
+    vertexShader:"varying vec2 vU;varying vec3 vW;void main(){vU=uv;vW=(modelMatrix*vec4(position,1.0)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+    fragmentShader:"uniform float t,sunx;uniform vec3 col,sky,glow;varying vec2 vU;varying vec3 vW;void main(){float r=sin(vW.x*0.9+t*1.3)*0.5+sin(vW.z*2.1-t*1.7)*0.5;float streak=exp(-pow((vW.x-sunx)*0.09,2.0))*smoothstep(0.0,1.0,vU.y)*(0.45+0.25*r);vec3 c=mix(col,sky,0.18+0.08*r)*(0.8+0.2*vU.y);c+=glow*streak;float wins=smoothstep(0.985,1.0,sin(vW.x*3.7+r*1.5)*0.5+0.5)*smoothstep(0.3,1.0,vU.y)*0.35;c+=vec3(1.0,0.86,0.55)*wins;gl_FragColor=vec4(c,1.0);}"}));
+  water.rotation.x=-Math.PI/2;water.position.set(0,0.02,50);scene.add(water);
+  scene.fog=new THREE.Fog(0x8ec5ec,60,220);
+  /* מילים מרחפות. הרוחב שבו הן מפוזרות תלוי ביחס המסך: בטלפון זקוף המסך צר,
+     ומילה ב-x=20 פשוט לא נראית */
+  const wordX=()=>{const a=Math.min(innerWidth/innerHeight,1.8);const side=Math.random()<0.5?-1:1;return side*(1.5+Math.random()*(2.5+10*a))};
+  const words=[];const wl=sceneWords();
+  wl.forEach((w,i)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:wordTexture(w),transparent:true,depthWrite:false,opacity:0.9}));
+    const sc=1.5+Math.random()*0.9;s.scale.set(sc*3.2,sc,1);
+    /* רוב המילים בצדדים, כדי שהמספר הגדול באמצע יישאר קריא */
+    s.position.set(wordX(),2+Math.random()*24,6+Math.random()*16);
+    s.userData={w,vy:0.004+Math.random()*0.006,ph:Math.random()*6.28,sw:0.6+Math.random()*0.8};words.push(s);scene.add(s)});
+  /* קונפטי */
+  const confG=new THREE.BufferGeometry();const CN=160;const cp=new Float32Array(CN*3),cc=new Float32Array(CN*3);confG.setAttribute("position",new THREE.BufferAttribute(cp,3));confG.setAttribute("color",new THREE.BufferAttribute(cc,3));
+  const conf=new THREE.Points(confG,new THREE.PointsMaterial({size:0.55,vertexColors:true,transparent:true,opacity:0,depthWrite:false,map:glowTexture(32,"rgba(255,255,255,1)","rgba(255,255,255,0)")}));scene.add(conf);
+  const cv=new Float32Array(CN*3);let confLife=0;
+  const palette=[new THREE.Color(0x74ACDF),new THREE.Color(0xF6C84C),new THREE.Color(0xffffff),new THREE.Color(0x2F7CC2)];
+  SCENE.burst=function(el){
+    const r=el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
+    const nx=((r.left+r.width/2)/innerWidth)*2-1,ny=-((r.top+r.height/2)/innerHeight)*2+1;
+    const v=new THREE.Vector3(nx,ny,0.5).unproject(cam);const d=v.sub(cam.position).normalize();const p=cam.position.clone().add(d.multiplyScalar(14));
+    for(let i=0;i<CN;i++){cp[i*3]=p.x;cp[i*3+1]=p.y;cp[i*3+2]=p.z;const a=Math.random()*6.28,e=Math.random()*1.2+0.3,sp2=0.12+Math.random()*0.22;cv[i*3]=Math.cos(a)*Math.cos(e)*sp2;cv[i*3+1]=Math.sin(e)*sp2*1.4;cv[i*3+2]=Math.sin(a)*Math.cos(e)*sp2*0.4;const c=palette[i%4];cc[i*3]=c.r;cc[i*3+1]=c.g;cc[i*3+2]=c.b}
+    confG.attributes.position.needsUpdate=true;confG.attributes.color.needsUpdate=true;confLife=1;
+  };
+  /* לחיצה על מילה מרחפת — רק כשהלחיצה לא נפלה על כרטיס או כפתור */
+  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+  document.addEventListener("pointerdown",e=>{
+    if(e.target.closest(".card,button,input,select,a,.unit,.tabbar,.bub,.yourturn"))return;
+    ndc.set((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,cam);
+    const hit=ray.intersectObjects(words)[0];
+    if(hit){const s=hit.object;speak(s.userData.w);s.userData.pop=1;SCENE.burst({getBoundingClientRect:()=>({left:e.clientX,top:e.clientY,width:0,height:0})})}
+  },{passive:true});
+  addEventListener("pointermove",e=>{SCENE.ptr.x=(e.clientX/innerWidth)*2-1;SCENE.ptr.y=(e.clientY/innerHeight)*2-1},{passive:true});
+  function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  addEventListener("resize",resize);resize();
+  /* צבעי היום: לילה → שחר/ערב → יום */
+  const C=(h)=>new THREE.Color(h);
+  const PAL={night:{top:C(0x070C1A),hor:C(0x1C2A4A),glow:C(0x3A4A7A),fog:C(0x141C30),hemi:0.35,dir:0.15,win:1.6,stars:0.9,water:C(0x0A1222),base:3,bld:C(0x2a3240),gnd:C(0x141922)},
+             dusk:{top:C(0x2B3A6B),hor:C(0xF08A5D),glow:C(0xFFB36B),fog:C(0xB07A6E),hemi:0.7,dir:0.6,win:1.0,stars:0.25,water:C(0x1B2440),base:1.5,bld:C(0x5a5466),gnd:C(0x3a3440)},
+             day:{top:C(0x3F8FD8),hor:C(0xBFE1F7),glow:C(0xFFF2C8),fog:C(0xBFE1F7),hemi:1.1,dir:1.6,win:0.05,stars:0,water:C(0x2D6FA8),base:0,bld:C(0xB9C2CE),gnd:C(0x7d8794)}};
+  const cur={top:C(0),hor:C(0),glow:C(0),fog:C(0),water:C(0),bld:C(0),gnd:C(0)};
+  function lerpPal(a){ /* a: 0 לילה … 1 יום, דרך שקיעה באמצע */
+    const [A,B,t]=a<0.5?[PAL.night,PAL.dusk,a*2]:[PAL.dusk,PAL.day,(a-0.5)*2];
+    ["top","hor","glow","fog","water","bld","gnd"].forEach(k=>cur[k].copy(A[k]).lerp(B[k],t));
+    bMat.color.copy(cur.bld);ground.material.color.copy(cur.gnd);
+    const L=(k)=>A[k]+(B[k]-A[k])*t;
+    skyU.top.value.copy(cur.top);skyU.hor.value.copy(cur.hor);skyU.glow.value.copy(cur.glow);
+    scene.fog.color.copy(cur.fog);hemi.intensity=L("hemi");dir.intensity=L("dir");bMat.emissiveIntensity=L("win");starsM.opacity=L("stars");waterU.col.value.copy(cur.water);waterU.sky.value.copy(cur.hor);base.intensity=L("base");
+    sun.material.opacity=Math.min(1,a*1.6);moon.material.opacity=Math.max(0,1-a*2);
+    const ang=Math.PI*(0.12+0.76*a);const sx=Math.cos(ang)*120,sy=Math.sin(ang)*70+(a<0.5?-20*(0.5-a):0),sz=-150;
+    sun.position.set(sx,Math.max(sy,6),sz);skyU.sun.value.set(sx,Math.max(sy,2),sz);waterU.sunx.value=sx*0.25;
+    moon.position.set(-60,55,-170);
+    const phase=a>0.55?"day":"night";if(phase!==SCENE.phase){SCENE.phase=phase;document.documentElement.setAttribute("data-scene",phase)}
+  }
+  const t0=performance.now();let last=0;
+  function frame(now){
+    if(!SCENE.on)return;SCENE.raf=requestAnimationFrame(frame);
+    if(document.hidden)return;
+    const t=(now-t0)/1000;
+    if(now-last>2000){last=now;lerpPal(dayAmount());sun.scale.setScalar(12+Math.min(streak(),14)*0.6)}
+    waterU.t.value=t;
+    /* פרלקסה עדינה מהעכבר/אצבע ומהגלילה */
+    const sy=Math.min(scrollY,600)/600;
+    cam.position.x+=((SCENE.ptr.x*1.8)-cam.position.x)*0.04;
+    cam.position.y+=((7+SCENE.ptr.y*-0.8-sy*3)-cam.position.y)*0.04;
+    cam.lookAt(0,9-sy*2,0);
+    words.forEach(s=>{const u=s.userData;s.position.y+=u.vy;s.position.x+=Math.sin(t*u.sw+u.ph)*0.004;
+      if(u.pop){u.pop-=0.05;const k=1+Math.sin(u.pop*Math.PI)*0.35;s.scale.set(s.userData.bs?s.userData.bs.x*k:s.scale.x,s.userData.bs?s.userData.bs.y*k:s.scale.y,1);if(u.pop<=0){u.pop=0;if(u.bs)s.scale.copy(u.bs)}}
+      else if(!u.bs)u.bs=s.scale.clone();
+      if(s.position.y>30){s.position.y=1;s.position.x=wordX()}});
+    if(confLife>0){confLife-=0.012;for(let i=0;i<CN;i++){cp[i*3]+=cv[i*3];cp[i*3+1]+=cv[i*3+1];cp[i*3+2]+=cv[i*3+2];cv[i*3+1]-=0.006;cv[i*3]*=0.985;cv[i*3+2]*=0.985}confG.attributes.position.needsUpdate=true;conf.material.opacity=Math.max(0,confLife)}
+    renderer.render(scene,cam);
+  }
+  Object.assign(SCENE,{on:true,renderer,scene,cam,words});
+  lerpPal(dayAmount());
+  document.documentElement.setAttribute("data-scene",SCENE.phase);
+  SCENE.raf=requestAnimationFrame(frame);
+}
+/* טבעת הקול סביב המיקרופון — מציירת את עוצמת הקול בזמן שמקשיבים */
+const VIS={ctx:null,an:null,stream:null,raf:0};
+function startVis(btn){
+  if(!navigator.mediaDevices||!btn)return;
+  const c=document.createElement("canvas");c.className="vis";c.width=c.height=220;btn.appendChild(c);
+  navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{
+    VIS.stream=st;const AC=window.AudioContext||window.webkitAudioContext;VIS.ctx=new AC();const src=VIS.ctx.createMediaStreamSource(st);VIS.an=VIS.ctx.createAnalyser();VIS.an.fftSize=64;src.connect(VIS.an);
+    const data=new Uint8Array(VIS.an.frequencyBinCount),x=c.getContext("2d");
+    const draw=()=>{if(!listening){return}VIS.raf=requestAnimationFrame(draw);VIS.an.getByteFrequencyData(data);x.clearRect(0,0,220,220);
+      const n=data.length;for(let i=0;i<n;i++){const v=data[i]/255,a=i/n*Math.PI*2-Math.PI/2,r0=78,r1=r0+6+v*32;x.strokeStyle="rgba(255,255,255,"+(0.35+v*0.65)+")";x.lineWidth=5;x.lineCap="round";x.beginPath();x.moveTo(110+Math.cos(a)*r0,110+Math.sin(a)*r0);x.lineTo(110+Math.cos(a)*r1,110+Math.sin(a)*r1);x.stroke()}};
+    draw();
+  }).catch(()=>{c.remove()});
+}
+function stopVis(){
+  cancelAnimationFrame(VIS.raf);
+  try{VIS.stream&&VIS.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  try{VIS.ctx&&VIS.ctx.close()}catch(e){}
+  VIS.stream=null;VIS.ctx=null;VIS.an=null;
+  document.querySelectorAll(".vis").forEach(c=>c.remove());
+}
+/* הטיה תלת־ממדית של כרטיסי השיעורים לפי מקום האצבע */
+function bindTilt(){
+  root.querySelectorAll(".unit,.tilt").forEach(el=>{
+    el.onpointermove=e=>{const r=el.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-0.5,py=(e.clientY-r.top)/r.height-0.5;el.style.transform="perspective(700px) rotateX("+(-py*7)+"deg) rotateY("+(px*9)+"deg) translateZ(6px)"};
+    el.onpointerleave=el.onpointerup=()=>{el.style.transform=""};
+  });
+}
+
+/* ============================================================================
+   7. אתחול
+   ============================================================================ */
+applyTheme();
+render();
+startScene();
+</script>
+</body>
+</html>
