@@ -763,9 +763,20 @@ function bind(){
   const tv=$("[data-test-voice]");if(tv)tv.onclick=()=>speak("Hola, ¿cómo andás? Me llamo Diego y soy de Buenos Aires.");
   $$("[data-seg='scene'] button").forEach(b=>b.onclick=()=>{D.settings.scene=b.dataset.val==="1";persist();if(D.settings.scene)startScene();else stopScene();render()});
   bindTilt();
-  const mt=$("[data-mic-test]");if(mt)mt.onclick=()=>{mt.classList.add("mic");if(!mt.querySelector(".micl")){const s=document.createElement("small");s.className="micl";s.textContent="";mt.appendChild(s)}
-    listen(alts=>{const o=$("#mictest");if(o)o.textContent="✓ שמעתי: "+alts.join(" / ")});
-    setTimeout(()=>{const o=$("#mictest"),l=DIAG[DIAG.length-1];if(o&&!l.result)o.textContent="מה קרה: "+l.ev.join(" → ")+(l.error?" · "+l.error:"")},9000)};
+  /* בדיקת מיקרופון: קודם מודדים אם בכלל מגיע קול מהמכשיר (3 שניות), ורק אחר כך
+     מנסים זיהוי. ב-03/12 התברר שהמיקרופון במחשב של שחף "מושתק" ברמת המערכת —
+     וזיהוי דיבור לבד רק אומר "no-speech", בלי להסביר למה. */
+  const mt=$("[data-mic-test]");if(mt)mt.onclick=async()=>{const o=$("#mictest");if(!navigator.mediaDevices){o.textContent="הדפדפן לא נותן גישה למיקרופון";return}
+    o.textContent="מודד 3 שניות — דבר עכשיו…";
+    try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const tr=st.getAudioTracks()[0];const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(st).connect(an);const buf=new Float32Array(an.fftSize);let max=0;const t0=Date.now();
+      await new Promise(res=>{const iv=setInterval(()=>{an.getFloatTimeDomainData(buf);for(const v of buf)max=Math.max(max,Math.abs(v));if(Date.now()-t0>3000){clearInterval(iv);res()}},100)});
+      tr.stop();ac.close();
+      const dev=tr.label||"מיקרופון";
+      if(tr.muted||max<0.002){o.innerHTML='<span style="color:var(--bad-txt)">✗ לא מגיע קול מ-'+esc(dev)+' (עוצמה '+max.toFixed(3)+'). הבעיה במכשיר, לא באפליקציה: מיקרופון מושתק, בעוצמה 0, או שהדפדפן בחר מיקרופון אחר.</span>';return}
+      o.textContent="✓ "+dev+" שומע (עוצמה "+max.toFixed(2)+"). עכשיו בודק זיהוי — תגיד hola…";
+      listen(alts=>{o.textContent="✓ המיקרופון שומע, והזיהוי הבין: "+alts.join(" / ")});
+      setTimeout(()=>{const l=DIAG[DIAG.length-1];if(!l.result)o.textContent="המיקרופון שומע, אבל הזיהוי לא החזיר תוצאה: "+l.ev.join(" → ")+(l.error?" · "+l.error:"")},9000);
+    }catch(e){o.textContent="לא קיבלתי גישה למיקרופון: "+e.name+(e.name==="NotAllowedError"?" — צריך לאשר בדפדפן":"")}};
   const rsd=$("[data-reset]");if(rsd)rsd.onclick=()=>{if(confirm("למחוק את כל ההתקדמות ("+Object.keys(D.cards).length+" משפטים, "+totalPracticed()+" תרגולים)? אי אפשר לבטל.")){D=JSON.parse(JSON.stringify(DEF));persist();toast("נמחק");render()}};
 }
 let toastT=null;
