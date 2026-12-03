@@ -583,12 +583,14 @@ function markMic(state,interim){document.querySelectorAll(".mic").forEach(b=>{b.
 /* ============================================================================
    5. רינדור
    ============================================================================ */
-const TABS=[["today","🏠","היום"],["units","🗣️","שיעורים"],["dlg","💬","שיחות"],["slang","🧉","סלנג"],["rules","📐","כללים"]];
+const TABS=[["today","🏠","היום"],["units","🗣️","שיעורים"],["story","📖","סיפור"],["words","🧉","מילים"],["rules","📐","כללים"]];
+/* איזו לשונית מודגשת כשמסך־משנה פתוח */
+const TAB_OF={practice:"units",drive:"units",listen:"today",settings:"today",dlg:"story",quiz:"words",slang:"words"};
 const root=document.getElementById("app");
 function render(){
   const v=views[ui.tab]||views.today;
   root.innerHTML='<div class="wrap">'+v()+'</div>';
-  document.getElementById("tabbar").innerHTML=TABS.map(([id,ic,l])=>'<button data-tab="'+id+'" aria-selected="'+(ui.tab===id||(ui.tab==="practice"&&id==="units")||(ui.tab==="settings"&&id==="today"))+'"><span>'+ic+'</span>'+l+'</button>').join("");
+  document.getElementById("tabbar").innerHTML=TABS.map(([id,ic,l])=>'<button data-tab="'+id+'" aria-selected="'+(ui.tab===id||TAB_OF[ui.tab]===id)+'"><span>'+ic+'</span>'+l+'</button>').join("");
   window.scrollTo(0,0);
   bind();
 }
@@ -606,18 +608,21 @@ views.today=()=>{
   h+='<div class="stats"><div class="stat"><div class="v num">'+todayN+'</div><div class="l">משפטים היום</div></div>'+
      '<div class="stat"><div class="v num">'+due.length+'</div><div class="l">מחכים לחזרה</div></div>'+
      '<div class="stat"><div class="v num">'+Object.keys(D.cards).length+'/'+ALL.length+'</div><div class="l">משפטים שהתחלת</div></div></div>';
-  if(next.length){
-    h+='<div class="card" style="margin-top:12px"><div class="row"><div class="grow"><b>'+(due.length?"חזרה על מה שלמדת":"משפטים חדשים")+'</b><div class="hint" style="margin-top:2px">'+(due.length?due.length+" משפטים מחכים לך היום":"מתחילים מהשיעור הראשון")+'</div></div></div>'+
-       '<button class="btn primary wide big" data-start-queue style="margin-top:14px">▶ להתחיל לדבר</button></div>';
-  } else {
-    h+='<div class="card" style="margin-top:12px"><div class="empty">✅ סיימת את כל המשפטים להיום. מחר יחכו חזרות.</div></div>';
-  }
-  h+='<div class="card" style="margin-top:12px"><b>איך מתרגלים</b><div class="hint">1. לוחצים 🔊 ושומעים. 2. לוחצים 🎤 ואומרים את המשפט בקול. 3. רואים מה נקלט, ומסמנים אם היה קל או קשה. מה שקשה יחזור מחר, מה שקל — בעוד כמה ימים.</div></div>';
+  /* המסלול של היום — 5 דקות, בלי לבבות ובלי ליגות. יעד שבועי רך במקום רצף־כעונש. */
+  const path=todayPath(),wk=weekDays(),goal=D.settings.weekGoal||5;
+  const doneN=path.steps.filter(s=>path.done.includes(s.k)).length;
+  h+='<div class="card" style="margin-top:12px"><div class="row"><div class="grow"><b>המסלול של היום</b><div class="hint" style="margin-top:2px">כ-5 דקות · '+doneN+'/'+path.steps.length+' הושלמו</div></div><span class="pill '+(wk>=goal?"good":"gold")+'">השבוע '+wk+'/'+goal+' ימים</span></div>';
+  h+='<div class="prog" style="height:8px;border-radius:4px;background:var(--card2);margin:10px 0 12px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(100*doneN/Math.max(1,path.steps.length))+'%;background:var(--accent)"></i></div>';
+  h+=path.steps.map(s=>{const d=path.done.includes(s.k);return '<button class="btn wide" data-path="'+s.k+'" '+(s.id?'data-ep="'+s.id+'"':'')+' style="margin-bottom:8px;justify-content:flex-start;min-height:52px;'+(d?"opacity:.6":"")+'"><span style="font-size:20px">'+(d?"✅":s.emo)+'</span><span class="grow" style="text-align:start">'+s.label+'</span>'+(d?'':'<span style="opacity:.6">←</span>')+'</button>'}).join("");
+  if(doneN===path.steps.length)h+='<div class="hint" style="text-align:center">✅ סיימת להיום. מחר יחכה מסלול חדש — ואם תפספס יום, שום דבר לא נשרף.</div>';
+  h+='</div>';
+  if(next.length)h+='<div class="card" style="margin-top:12px"><div class="row"><div class="grow"><b>'+(due.length?"רוצה עוד? כל החזרות":"כל השיעור הראשון")+'</b><div class="hint" style="margin-top:2px">'+(due.length?due.length+" משפטים מחכים":"10 משפטים")+'</div></div><button class="btn primary" data-start-queue>▶ לדבר</button></div></div>';
+  h+='<div class="card" style="margin-top:12px"><div class="row"><div class="grow"><b>🚗 מצב נסיעה</b><div class="hint" style="margin-top:2px">בלי מסך: שומע, חוזר בקול, שומע שוב. לאוטו ולחדר כושר.</div></div><button class="btn" data-drive-all>▶</button></div></div>';
   return h;
 };
 views.units=()=>{
   let h=hdr("שיעורים","כל שיעור הוא מצב מהחיים. מתחילים מלמעלה.");
-  h+=UNITS.map(u=>{const p=unitProgress(u);return '<button class="unit" data-unit="'+u.id+'"><div class="emo">'+u.emo+'</div><div class="grow"><div class="t">'+u.title+'</div><div class="d">'+u.desc+'</div><div class="prog"><i style="width:'+p.pct+'%"></i></div></div><span class="pill num">'+p.n+'/'+p.total+'</span></button>'}).join("");
+  h+=UNITS.map(u=>{const p=unitProgress(u);return '<div class="unit" style="padding:0;display:block"><button class="unit" data-unit="'+u.id+'" style="border:0;box-shadow:none;background:transparent"><div class="emo">'+u.emo+'</div><div class="grow"><div class="t">'+u.title+'</div><div class="d">'+u.desc+'</div><div class="prog"><i style="width:'+p.pct+'%"></i></div></div><span class="pill num">'+p.n+'/'+p.total+'</span></button><div class="row" style="padding:0 16px 12px;gap:8px"><button class="btn ghost" data-drive-unit="'+u.id+'" style="min-height:40px;font-size:14px">🚗 נסיעה</button><button class="btn ghost" data-listen-unit="'+u.id+'" style="min-height:40px;font-size:14px">👂 שמיעה</button></div></div>'}).join("");
   return h;
 };
 views.practice=()=>{
@@ -699,6 +704,8 @@ views.settings=()=>{
   h+='<div class="setrow"><div>מהירות הקראה<div class="hint" style="margin:0">'+Math.round(D.settings.rate*100)+'%</div></div><input type="range" min="0.6" max="1.1" step="0.05" value="'+D.settings.rate+'" data-rate aria-label="מהירות"></div>';
   h+='<div class="setrow"><div>איך זה נשמע באותיות עבריות</div><div class="seg" data-seg="showPr"><button data-val="1" aria-selected="'+(D.settings.showPr)+'">מוצג</button><button data-val="0" aria-selected="'+(!D.settings.showPr)+'">מוסתר</button></div></div>';
   h+='<div class="setrow"><div>רקע תלת־ממדי<div class="hint" style="margin:0">'+(D.settings.scene===false?"כבוי":SCENE.on?"בואנוס איירס, לפי השעה":SCENE.failed?"לא נטען — צריך רשת בפתיחה הראשונה":wantScene()?"נטען…":"המכשיר הזה לא תומך")+'</div></div><div class="seg" data-seg="scene"><button data-val="1" aria-selected="'+(D.settings.scene!==false)+'">דלוק</button><button data-val="0" aria-selected="'+(D.settings.scene===false)+'">כבוי</button></div></div>';
+  h+='<div class="setrow"><div>יעד שבועי<div class="hint" style="margin:0">ימים של תרגול בשבוע</div></div><div class="seg" data-seg="weekGoal">'+[3,5,7].map(n=>'<button data-val="'+n+'" aria-selected="'+((D.settings.weekGoal||5)===n)+'">'+n+'</button>').join("")+'</div></div>';
+  h+='<div class="setrow"><div>במצב נסיעה, להראות את המשפט גם כשתורך</div><div class="seg" data-seg="driveText"><button data-val="1" aria-selected="'+(!!D.settings.driveText)+'">כן</button><button data-val="0" aria-selected="'+(!D.settings.driveText)+'">לא</button></div></div>';
   h+='<div class="setrow"><div>ערכת צבע</div><div class="seg" data-seg="theme"><button data-val="auto" aria-selected="'+(curTheme==="auto")+'">מכשיר</button><button data-val="light" aria-selected="'+(curTheme==="light")+'">בהיר</button><button data-val="dark" aria-selected="'+(curTheme==="dark")+'">כהה</button></div></div>';
   h+='<div class="setrow"><div>קול<div class="hint" style="margin:0">'+(voices.length?voices.length+' קולות ספרדיים במכשיר הזה':'לא נמצאו קולות ספרדיים')+'</div></div><select data-voice aria-label="קול"><option value="">אוטומטי'+(v?' ('+esc(v.name)+')':'')+'</option>'+voices.map(x=>'<option value="'+esc(x.name)+'" '+(D.settings.voice===x.name?"selected":"")+'>'+esc(x.name)+' — '+esc(x.lang)+'</option>').join("")+'</select></div>';
   h+='<div class="setrow"><button class="btn" data-test-voice>🔊 לבדוק את הקול</button></div>';
@@ -726,6 +733,7 @@ function bind(){
   $$("[data-settings]").forEach(b=>b.onclick=()=>{ui.prev=ui.tab;ui.tab="settings";render()});
   $$("[data-back]").forEach(b=>b.onclick=()=>{
     if(ui.tab==="settings"){ui.tab=ui.prev==="settings"?"today":(ui.prev||"today");render();return}
+    if(ui.tab==="story"&&STORY.ep){STORY.ep=null;render();return}
     if(ui.tab==="practice"){ui.tab="units";ui.heard=null;render();return}
     if(ui.tab==="dlg"){ui.dlg=null;ui.dlgHeard=null;render();return}
     ui.tab="today";render()});
@@ -746,7 +754,7 @@ function bind(){
   const nx=$("[data-next]");if(nx)nx.onclick=()=>{ui.idx++;ui.heard=null;render();const n=ui.q[ui.idx];if(n&&D.settings.autoPlay)speak(n.es)};
   const pv=$("[data-prev]");if(pv)pv.onclick=()=>{if(ui.idx>0){ui.idx--;ui.heard=null;render()}};
   /* שיחות */
-  $$("[data-dlg]").forEach(b=>b.onclick=()=>{ui.dlg=DIALOGUES.find(d=>d.id===b.dataset.dlg);ui.dlgStep=0;ui.dlgHeard=null;render();const l=ui.dlg.lines[0];if(l.who==="them")speak(l.es)});
+  $$("[data-dlg]").forEach(b=>b.onclick=()=>{ui.dlg=DIALOGUES.find(d=>d.id===b.dataset.dlg);ui.tab="dlg";ui.dlgStep=0;ui.dlgHeard=null;render();const l=ui.dlg.lines[0];if(l.who==="them")speak(l.es)});
   $$("[data-say]").forEach(b=>b.onclick=()=>speak(ui.dlg.lines[+b.dataset.say].es));
   const md=$("[data-mic-dlg]");if(md)md.onclick=()=>{const cur=ui.dlg.lines[ui.dlgStep];listen(alts=>{let best=null;alts.forEach(a=>{const r=compare(cur.es,a);r.raw=a;if(!best||r.matched>best.matched)best=r});ui.dlgHeard=best;render();if(best&&best.pct>=80&&SCENE.burst)SCENE.burst(root.querySelector(".heard"))})};
   $$("[data-dlg-next]").forEach(b=>b.onclick=()=>{
@@ -761,11 +769,13 @@ function bind(){
   /* הגדרות */
   const rt=$("[data-rate]");if(rt)rt.oninput=()=>{D.settings.rate=+rt.value;persist();rt.closest(".setrow").querySelector(".hint").textContent=Math.round(D.settings.rate*100)+"%"};
   $$("[data-seg] button").forEach(b=>b.onclick=()=>{const k=b.closest("[data-seg]").dataset.seg;
-    if(k==="theme")setTheme(b.dataset.val);else{D.settings[k]=b.dataset.val==="1";persist();render()}});
+    if(k==="theme")setTheme(b.dataset.val);else if(k==="weekGoal"){D.settings.weekGoal=+b.dataset.val;persist();render()}else if(k==="wordsTab")return;else{D.settings[k]=b.dataset.val==="1";persist();render()}});
   const vs=$("[data-voice]");if(vs)vs.onchange=()=>{D.settings.voice=vs.value;persist();render()};
   const tv=$("[data-test-voice]");if(tv)tv.onclick=()=>speak("Hola, ¿cómo andás? Me llamo Diego y soy de Buenos Aires.");
   $$("[data-seg='scene'] button").forEach(b=>b.onclick=()=>{D.settings.scene=b.dataset.val==="1";persist();if(D.settings.scene)startScene();else stopScene();render()});
   bindTilt();
+  bind3();
+  $$("[data-listen-unit]").forEach(b=>b.onclick=()=>{const u=UNITS.find(x=>x.id===b.dataset.listenUnit);listenStart(u.phrases.map(p=>Object.assign({unit:u.id},p)).sort(()=>Math.random()-0.5).slice(0,5))});
   /* בדיקת מיקרופון: קודם מודדים אם בכלל מגיע קול מהמכשיר (3 שניות), ורק אחר כך
      מנסים זיהוי. ב-03/12 התברר שהמיקרופון במחשב של שחף "מושתק" ברמת המערכת —
      וזיהוי דיבור לבד רק אומר "no-speech", בלי להסביר למה. */
@@ -1000,6 +1010,381 @@ function bindTilt(){
     el.onpointermove=e=>{const r=el.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-0.5,py=(e.clientY-r.top)/r.height-0.5;el.style.transform="perspective(700px) rotateX("+(-py*7)+"deg) rotateY("+(px*9)+"deg) translateZ(6px)"};
     el.onpointerleave=el.onpointerup=()=>{el.style.transform=""};
   });
+}
+
+/* ============================================================================
+   9. גרסה 3.0 — מה שעושה את Hablá טובה מדואולינגו
+   ----------------------------------------------------------------------------
+   אחרי מחקר (03/12/2026): אפליקציות מלמדות להבין ולא לדבר, והגיימיפיקציה של
+   דואולינגו (רצף־כעונש, לבבות, ליגות) מרגיזה. לכן כאן: מסלול יומי של 5 דקות
+   ויעד שבועי רך, מצב נסיעה בלי מסך (כמו Pimsleur), אימון שמיעה, אוצר מילים
+   שנפתח לפי הרמה שבאמת נשלטה, וסיפור בהמשכים עם בחירות (כמו Speak, אבל עם
+   המשפחה של שחף בבואנוס איירס). בלי לבבות, בלי ליגות — החלטת שחף.
+   ============================================================================ */
+
+/* --- אוצר מילים לפי רמות. lvl 4 = מילים של חשמלאי, כי זה מה שהוא יצטרך לספר לאבא --- */
+const VOCAB=[
+ {lvl:1,es:"hola",he:"שלום",pr:"*או*-לה",ex:"Hola, ¿cómo andás?",exhe:"היי, מה קורה?"},
+ {lvl:1,es:"chau",he:"ביי",pr:"צ'או",ex:"Chau, nos vemos.",exhe:"ביי, נתראה."},
+ {lvl:1,es:"gracias",he:"תודה",pr:"*גרא*-סיאס",ex:"Gracias, muy amable.",exhe:"תודה, אדיב מאוד."},
+ {lvl:1,es:"por favor",he:"בבקשה",pr:"פור פא-*בור*",ex:"Un café, por favor.",exhe:"קפה, בבקשה."},
+ {lvl:1,es:"bien",he:"טוב",pr:"ביין",ex:"Todo bien.",exhe:"הכול טוב."},
+ {lvl:1,es:"mal",he:"רע",pr:"מאל",ex:"Dormí mal.",exhe:"ישנתי רע."},
+ {lvl:1,es:"hoy",he:"היום",pr:"אוי",ex:"Hoy hago asado.",exhe:"היום אני עושה אסאדו."},
+ {lvl:1,es:"mañana",he:"מחר / בוקר",pr:"מא-*ניא*-נה",ex:"Nos vemos mañana.",exhe:"נתראה מחר."},
+ {lvl:1,es:"agua",he:"מים",pr:"*א*-גואה",ex:"Agua sin gas.",exhe:"מים בלי גז."},
+ {lvl:1,es:"casa",he:"בית",pr:"*קא*-סה",ex:"Vamos a casa.",exhe:"הולכים הביתה."},
+ {lvl:1,es:"plata",he:"כסף",pr:"*פלא*-טה",ex:"No tengo plata.",exhe:"אין לי כסף."},
+ {lvl:1,es:"laburo",he:"עבודה",pr:"לא-*בו*-רו",ex:"Mucho laburo.",exhe:"הרבה עבודה."},
+ {lvl:1,es:"comida",he:"אוכל",pr:"קו-*מי*-דה",ex:"La comida está lista.",exhe:"האוכל מוכן."},
+ {lvl:1,es:"sí / no",he:"כן / לא",pr:"סי / נו",ex:"—¿Venís? —Sí, obvio.",exhe:"—בא? —כן, ברור."},
+ {lvl:1,es:"dale",he:"סבבה / יאללה",pr:"*דא*-לה",ex:"Dale, vamos.",exhe:"יאללה, הולכים."},
+ {lvl:2,es:"familia",he:"משפחה",pr:"פא-*מי*-ליה",ex:"Vengo a ver a la familia.",exhe:"באתי לראות את המשפחה."},
+ {lvl:2,es:"hijo / hija",he:"בן / בת",pr:"*אי*-חו",ex:"Tengo un hijo.",exhe:"יש לי בן."},
+ {lvl:2,es:"viejo / vieja",he:"אבא / אמא (בחיבה)",pr:"*ביֶ*-חו",ex:"Mi viejo es de acá.",exhe:"אבא שלי מפה."},
+ {lvl:2,es:"hermano",he:"אח",pr:"אר-*מא*-נו",ex:"Mi hermano vive en Israel.",exhe:"אח שלי גר בישראל."},
+ {lvl:2,es:"amigo",he:"חבר",pr:"א-*מי*-גו",ex:"Es un amigo de mi papá.",exhe:"הוא חבר של אבא שלי."},
+ {lvl:2,es:"lindo",he:"יפה",pr:"*לין*-דו",ex:"Qué lindo día.",exhe:"איזה יום יפה."},
+ {lvl:2,es:"caro / barato",he:"יקר / זול",pr:"*קא*-רו / בא-*רא*-טו",ex:"Está re caro.",exhe:"זה ממש יקר."},
+ {lvl:2,es:"cansado",he:"עייף",pr:"קאן-*סא*-דו",ex:"Estoy re cansado.",exhe:"אני ממש עייף."},
+ {lvl:2,es:"tengo hambre",he:"אני רעב",pr:"*טנ*-גו *אמ*-ברה",ex:"Tengo un hambre…",exhe:"אני רעב מאוד…"},
+ {lvl:2,es:"tengo sed",he:"אני צמא",pr:"*טנ*-גו סד",ex:"Tengo sed, ¿hay agua?",exhe:"אני צמא, יש מים?"},
+ {lvl:2,es:"calor / frío",he:"חם / קר",pr:"קא-*לור* / *פרי*-או",ex:"Hace un calor…",exhe:"חם בטירוף…"},
+ {lvl:2,es:"nene / nena",he:"ילד / ילדה",pr:"*נֶ*-נה",ex:"El nene está durmiendo.",exhe:"הקטן ישן."},
+ {lvl:2,es:"abuela",he:"סבתא",pr:"א-*בוּאֶ*-לה",ex:"La abuela hizo milanesas.",exhe:"סבתא עשתה מילנזות."},
+ {lvl:2,es:"primo",he:"בן דוד",pr:"*פרי*-מו",ex:"Mi primo es de River.",exhe:"בן דוד שלי אוהד ריבר."},
+ {lvl:2,es:"milanesa",he:"שניצל ארגנטינאי",pr:"מי-לא-*נֶ*-סה",ex:"Milanesa con puré.",exhe:"שניצל עם פירה."},
+ {lvl:3,es:"temprano / tarde",he:"מוקדם / מאוחר",pr:"טמ-*פרא*-נו / *טאר*-דה",ex:"Llegué tarde.",exhe:"הגעתי מאוחר."},
+ {lvl:3,es:"cerca / lejos",he:"קרוב / רחוק",pr:"*סר*-קה / *לֶ*-חוס",ex:"¿Queda lejos?",exhe:"זה רחוק?"},
+ {lvl:3,es:"derecha / izquierda",he:"ימין / שמאל",pr:"דה-*רֶ*-צ'ה / איס-*קיֶר*-דה",ex:"Doblá a la derecha.",exhe:"תפנה ימינה."},
+ {lvl:3,es:"siempre / nunca",he:"תמיד / אף פעם",pr:"*סיֶמ*-פרה / *נונ*-קה",ex:"Siempre pasa cuando llueve.",exhe:"תמיד קורה כשיורד גשם."},
+ {lvl:3,es:"ahora",he:"עכשיו",pr:"א-*או*-רה",ex:"Ahora voy.",exhe:"אני כבר בא."},
+ {lvl:3,es:"después",he:"אחר כך",pr:"דס-*פוּאֶס*",ex:"Después te llamo.",exhe:"אחר כך אתקשר."},
+ {lvl:3,es:"semana",he:"שבוע",pr:"סה-*מא*-נה",ex:"La semana que viene.",exhe:"בשבוע הבא."},
+ {lvl:3,es:"fin de semana",he:"סוף שבוע",pr:"פין דה סה-*מא*-נה",ex:"¿Qué hacés el fin de semana?",exhe:"מה אתה עושה בסופ\"ש?"},
+ {lvl:3,es:"cumpleaños",he:"יום הולדת",pr:"קומ-פלה-*א*-ניוס",ex:"Feliz cumpleaños, pa.",exhe:"יום הולדת שמח, אבא."},
+ {lvl:3,es:"vuelo",he:"טיסה",pr:"*בוּאֶ*-לו",ex:"El vuelo fue largo.",exhe:"הטיסה הייתה ארוכה."},
+ {lvl:3,es:"partido",he:"משחק (כדורגל)",pr:"פאר-*טי*-דו",ex:"¿Venís a ver el partido?",exhe:"בא לראות את המשחק?"},
+ {lvl:3,es:"golazo",he:"גול מטורף",pr:"גו-*לא*-סו",ex:"¡Qué golazo!",exhe:"איזה גול!"},
+ {lvl:3,es:"brindis",he:"הרמת כוסית",pr:"*ברין*-דיס",ex:"Un brindis por la familia.",exhe:"לחיי המשפחה."},
+ {lvl:3,es:"carne",he:"בשר",pr:"*קאר*-נה",ex:"¿Cómo va la carne?",exhe:"מה מצב הבשר?"},
+ {lvl:3,es:"jugoso",he:"עסיסי (מדיום)",pr:"חו-*גו*-סו",ex:"Jugosa, por favor.",exhe:"מדיום, בבקשה."},
+ {lvl:4,es:"la luz",he:"האור / החשמל",pr:"לה לוס",ex:"Se cortó la luz.",exhe:"נפל החשמל."},
+ {lvl:4,es:"enchufe",he:"שקע",pr:"אן-*צ'ו*-פה",ex:"Ese enchufe está flojo.",exhe:"השקע הזה רופף."},
+ {lvl:4,es:"cable",he:"כבל",pr:"*קא*-בלה",ex:"Hay que cambiar el cable.",exhe:"צריך להחליף את הכבל."},
+ {lvl:4,es:"tablero",he:"לוח חשמל",pr:"טא-*בלֶ*-רו",ex:"¿Dónde está el tablero?",exhe:"איפה לוח החשמל?"},
+ {lvl:4,es:"llave de luz",he:"מתג (מפסק תאורה)",pr:"*שא*-בה דה לוס",ex:"La llave de luz no anda.",exhe:"המתג לא עובד.",note:"בארגנטינה המתג הוא 'מפתח של אור'. ll = ש."},
+ {lvl:4,es:"la térmica",he:"המא\"ז (המפסק האוטומטי)",pr:"לה *טר*-מי-קה",ex:"Saltó la térmica.",exhe:"המפסק קפץ."},
+ {lvl:4,es:"lámpara",he:"נורה / מנורה",pr:"*לאמ*-פא-רה",ex:"Se quemó la lámpara.",exhe:"הנורה נשרפה."},
+ {lvl:4,es:"cliente",he:"לקוח",pr:"*קליֶנ*-טה",ex:"Tengo un cliente a las 9.",exhe:"יש לי לקוח ב-9."},
+ {lvl:4,es:"obra",he:"אתר בנייה / שיפוץ",pr:"*או*-ברה",ex:"Estoy en una obra.",exhe:"אני באתר."},
+ {lvl:4,es:"arreglar",he:"לתקן",pr:"א-רה-*גלאר*",ex:"Lo arreglo en un rato.",exhe:"אתקן את זה עוד מעט."},
+ {lvl:4,es:"no anda",he:"לא עובד (מכשיר)",pr:"נו *אנ*-דה",ex:"El timbre no anda.",exhe:"הפעמון לא עובד.",note:"מכשיר שלא עובד — 'no anda', לא 'no trabaja'."},
+ {lvl:4,es:"cargador",he:"מטען",pr:"קאר-גא-*דור*",ex:"¿Me prestás un cargador?",exhe:"תשאיל לי מטען?"},
+ {lvl:4,es:"herramienta",he:"כלי עבודה",pr:"אה-רא-*מיֶנ*-טה",ex:"Traje mis herramientas.",exhe:"הבאתי את הכלים שלי."},
+ {lvl:4,es:"cobrar",he:"לגבות תשלום",pr:"קו-*בראר*",ex:"¿Cuánto cobrás?",exhe:"כמה אתה לוקח?"},
+ {lvl:4,es:"presupuesto",he:"הצעת מחיר",pr:"פרה-סו-*פוּאֶס*-טו",ex:"Te paso un presupuesto.",exhe:"אעביר לך הצעת מחיר."},
+];
+
+/* --- הסיפור: עונה 1 — הביקור בבואנוס איירס. who: n = קריינות בעברית, them = הם, me = אתה.
+   בשורה שלך יש opts (2–3 בחירות); התשובה שלהם יכולה להשתנות לפי הבחירה (alt). --- */
+const EPISODES=[
+{id:"e1",emo:"✈️",title:"נוחת בבואנוס איירס",desc:"מכס, אבא בשער, ומונית לעיר",lines:[
+ {who:"n",he:"נחתת באזאיסה אחרי 16 שעות. אבא מחכה בחוץ, אבל קודם — פקיד המכס."},
+ {who:"them",name:"פקיד",es:"Buen día. ¿Motivo del viaje?",he:"בוקר טוב. מטרת הביקור?"},
+ {who:"me",opts:[
+   {es:"Vengo a visitar a mi familia.",he:"באתי לבקר את המשפחה.",pr:"*בנ*-גו א בי-סי-*טאר* א מי פא-*מי*-ליה"},
+   {es:"Mi papá es argentino. Vengo a verlo.",he:"אבא שלי ארגנטינאי. באתי לראות אותו.",pr:"מי פא-*פא* אס אר-חן-*טי*-נו. *בנ*-גו א *בר*-לו"},
+   {es:"Turismo.",he:"תיירות.",pr:"טו-*ריס*-מו"}]},
+ {who:"them",name:"פקיד",es:"Bienvenido. Que lo disfrutes.",he:"ברוך הבא. תיהנה."},
+ {who:"n",he:"הדלתות נפתחות. אבא."},
+ {who:"them",name:"אבא",es:"¡Hijo! ¡Al fin! ¿Cómo estuvo el vuelo?",he:"בן! סוף סוף! איך הייתה הטיסה?"},
+ {who:"me",opts:[
+   {es:"Largo, pero todo bien.",he:"ארוכה, אבל הכול טוב.",pr:"*לאר*-גו, *פֶ*-רו *טו*-דו ביין"},
+   {es:"Re largo. Tengo un hambre…",he:"ממש ארוכה. אני רעב…",pr:"רה *לאר*-גו. *טנ*-גו און *אמ*-ברה"},
+   {es:"Bien, pa. Te extrañé.",he:"טוב, אבא. התגעגעתי.",pr:"ביין, פא. טה אקס-טרא-*ניֶה*"}]},
+ {who:"them",name:"אבא",es:"Dale, vamos a casa.",he:"יאללה, הביתה.",alt:["Dale, vamos a casa.","Jaja, en casa hay milanesas.","Yo también, hijo. Vamos."],althe:["יאללה, הביתה.","חחח, בבית יש מילנזות.","גם אני, בן. בוא."]},
+ {who:"n",he:"במונית (remís) לעיר. הנהג מסתכל במראה."},
+ {who:"them",name:"נהג",es:"¿Primera vez en Buenos Aires?",he:"פעם ראשונה בבואנוס איירס?"},
+ {who:"me",opts:[
+   {es:"Sí, primera vez.",he:"כן, פעם ראשונה.",pr:"סי, פרי-*מֶ*-רה בס"},
+   {es:"No, vine de chico.",he:"לא, הייתי פה כילד.",pr:"נו, *בי*-נה דה *צ'י*-קו"}]},
+ {who:"them",name:"נהג",es:"Mirá vos. Te va a encantar.",he:"וואו. אתה תאהב את זה."},
+]},
+{id:"e2",emo:"🧉",title:"בבית של סבתא",desc:"חיבוק, מילנזות, והמאטה הראשון",lines:[
+ {who:"n",he:"דירה בקומה השלישית, ריח של טיגון. סבתא בדלת."},
+ {who:"them",name:"סבתא",es:"¡Nene! Vení, dame un abrazo. ¿Tenés hambre?",he:"ילד! בוא, תן חיבוק. אתה רעב?"},
+ {who:"me",opts:[
+   {es:"Sí, abuela, mucha.",he:"כן סבתא, מאוד.",pr:"סי, א-*בוּאֶ*-לה, *מו*-צ'ה"},
+   {es:"Un poco. ¿Qué hay?",he:"קצת. מה יש?",pr:"און *פו*-קו. קה אי"},
+   {es:"No, gracias. Comí en el avión.",he:"לא תודה, אכלתי במטוס.",pr:"נו, *גרא*-סיאס. קו-*מי* אן אל א-*ביון*"}]},
+ {who:"them",name:"סבתא",es:"Hice milanesas con puré.",he:"עשיתי מילנזות עם פירה.",alt:["Hice milanesas con puré.","Milanesas, como le gustan a tu papá.","¿Cómo que no? Sentate igual."],althe:["עשיתי מילנזות עם פירה.","מילנזות, כמו שאבא שלך אוהב.","מה זאת אומרת לא? שב בכל מקרה."]},
+ {who:"n",he:"אחרי האוכל. קומקום, קערת מאטה, קשית מתכת."},
+ {who:"them",name:"סבתא",es:"¿Querés un mate?",he:"רוצה מאטה?"},
+ {who:"me",opts:[
+   {es:"Dale. Nunca tomé.",he:"יאללה. אף פעם לא שתיתי.",pr:"*דא*-לה. *נונ*-קה טו-*מֶ*"},
+   {es:"Sí, pero sin azúcar.",he:"כן, אבל בלי סוכר.",pr:"סי, *פֶ*-רו סין א-*סו*-קאר"}]},
+ {who:"them",name:"סבתא",es:"Cuidado, está caliente. Y no revuelvas la bombilla.",he:"זהירות, חם. ואל תערבב עם הקשית.",alt:["Cuidado, está caliente. Y no revuelvas la bombilla.","Amargo, como los grandes."],althe:["זהירות, חם. ואל תערבב עם הקשית.","מר, כמו הגדולים."]},
+ {who:"them",name:"סבתא",es:"¿Y cómo está el nene?",he:"ומה שלום הקטן?"},
+ {who:"me",opts:[
+   {es:"Re bien. Te manda un beso.",he:"ממש טוב. הוא שולח לך נשיקה.",pr:"רה ביין. טה *מאנ*-דה און *בֶ*-סו"},
+   {es:"Grande. Ya tiene cinco años.",he:"גדול. כבר בן חמש.",pr:"*גראנ*-דה. שה *טיֶ*-נה *סינ*-קו *א*-ניוס"}]},
+ {who:"them",name:"סבתא",es:"Ay, qué lindo. Mañana te hago facturas.",he:"אוי, כמה יפה. מחר אני עושה לך מאפים."},
+]},
+{id:"e3",emo:"⚽",title:"המשחק",desc:"בן הדוד, בוקה, והשאלה שאי אפשר להתחמק ממנה",lines:[
+ {who:"n",he:"יום שבת. בן הדוד מתקשר."},
+ {who:"them",name:"בן דוד",es:"Che, primo, ¿venís a ver el partido? Juega Boca.",he:"אחי, בא לראות את המשחק? בוקה משחקת."},
+ {who:"me",opts:[
+   {es:"Dale. ¿Dónde?",he:"יאללה. איפה?",pr:"*דא*-לה. *דונ*-דה"},
+   {es:"¿A qué hora?",he:"באיזו שעה?",pr:"א קה *או*-רה"},
+   {es:"No entiendo nada de fútbol.",he:"אני לא מבין כלום בכדורגל.",pr:"נו אן-*טיֶנ*-דו *נא*-דה דה *פוט*-בול"}]},
+ {who:"them",name:"בן דוד",es:"En lo del Tano, a las nueve.",he:"אצל טאנו, בתשע.",alt:["En lo del Tano, a las nueve.","A las nueve. Traé birra.","No importa, se grita igual."],althe:["אצל טאנו, בתשע.","בתשע. תביא בירה.","לא משנה, צועקים בכל מקרה."]},
+ {who:"n",he:"דקה 78. הסלון קופץ."},
+ {who:"them",name:"בן דוד",es:"¡GOOOL! ¿Viste eso?",he:"גוווול! ראית את זה?"},
+ {who:"me",opts:[
+   {es:"¡Qué golazo!",he:"איזה גול!",pr:"קה גו-*לא*-סו"},
+   {es:"No vi nada, estaba con el celular.",he:"לא ראיתי כלום, הייתי בטלפון.",pr:"נו בי *נא*-דה, אס-*טא*-בה קון אל סה-לו-*לאר*"}]},
+ {who:"them",name:"בן דוד",es:"Ahora sí sos argentino.",he:"עכשיו אתה ארגנטינאי.",alt:["Ahora sí sos argentino.","¡Dejá el celular, boludo!"],althe:["עכשיו אתה ארגנטינאי.","עזוב את הטלפון, יא טמבל! (ככה בין חברים)"]},
+ {who:"them",name:"בן דוד",es:"¿Y? ¿De Boca o de River?",he:"נו? בוקה או ריבר?"},
+ {who:"me",opts:[
+   {es:"De Boca, obvio.",he:"בוקה, ברור.",pr:"דה *בו*-קה, *אוב*-ביו"},
+   {es:"Del equipo de mi viejo.",he:"של הקבוצה של אבא שלי.",pr:"דל ה-*קי*-פו דה מי *ביֶ*-חו"},
+   {es:"Todavía no sé.",he:"עוד לא יודע.",pr:"טו-דה-*בי*-אה נו סה"}]},
+ {who:"them",name:"בן דוד",es:"¡Ese es mi primo!",he:"זה בן הדוד שלי!",alt:["¡Ese es mi primo!","Entonces de Boca. Bienvenido.","Acá no se puede ser neutral, primo."],althe:["זה בן הדוד שלי!","אז בוקה. ברוך הבא.","פה אי אפשר להיות ניטרלי, בן דוד."]},
+]},
+{id:"e4",emo:"💡",title:"נפל החשמל",desc:"סבתא בחושך, ואתה בדיוק האיש הנכון",lines:[
+ {who:"n",he:"ערב גשום. פתאום חושך בכל הדירה."},
+ {who:"them",name:"סבתא",es:"¡Se cortó la luz! Siempre pasa cuando llueve.",he:"נפל החשמל! תמיד קורה כשיורד גשם."},
+ {who:"me",opts:[
+   {es:"Tranqui, abuela. Soy electricista.",he:"רגוע סבתא. אני חשמלאי.",pr:"*טראנ*-קי, א-*בוּאֶ*-לה. סוי א-לק-טרי-*סיס*-טה"},
+   {es:"¿Dónde está el tablero?",he:"איפה לוח החשמל?",pr:"*דונ*-דה אס-*טא* אל טא-*בלֶ*-רו"}]},
+ {who:"them",name:"סבתא",es:"¡Ay, cierto! Andá a ver.",he:"אוי, נכון! לך תראה.",alt:["¡Ay, cierto! Andá a ver.","En el pasillo, al lado de la puerta."],althe:["אוי, נכון! לך תראה.","במסדרון, ליד הדלת."]},
+ {who:"n",he:"פנס של טלפון. הלוח. מפסק אחד למטה."},
+ {who:"me",opts:[
+   {es:"Saltó la térmica. Ya está.",he:"המפסק קפץ. סידרתי.",pr:"סאל-*טו* לה *טר*-מי-קה. שה אס-*טא*"}]},
+ {who:"them",name:"סבתא",es:"¡Volvió la luz! Sos un genio, nene.",he:"חזר החשמל! אתה גאון, ילד."},
+ {who:"me",opts:[
+   {es:"No es nada, abuela.",he:"זה כלום, סבתא.",pr:"נו אס *נא*-דה, א-*בוּאֶ*-לה"},
+   {es:"Después te cambio ese enchufe que está flojo.",he:"אחר כך אחליף לך את השקע הרופף.",pr:"דס-*פוּאֶס* טה *קאמ*-ביו *אֶ*-סה אן-*צ'ו*-פה קה אס-*טא* *פלו*-חו"}]},
+ {who:"them",name:"סבתא",es:"Para mí sos un genio igual.",he:"בשבילי אתה גאון בכל מקרה.",alt:["Para mí sos un genio igual.","Dale, y te pago con facturas."],althe:["בשבילי אתה גאון בכל מקרה.","יאללה, ואני משלמת לך במאפים."]},
+]},
+{id:"e5",emo:"🔥",title:"אסאדו של יום ראשון",desc:"האש, הבשר, והרמת כוסית של אבא",lines:[
+ {who:"n",he:"יום ראשון, 11 בבוקר. אבא כבר ליד הגריל."},
+ {who:"them",name:"אבא",es:"Hoy hago asado. ¿Me ayudás con el fuego?",he:"היום אסאדו. תעזור לי עם האש?"},
+ {who:"me",opts:[
+   {es:"Dale, ¿qué hago?",he:"יאללה, מה לעשות?",pr:"*דא*-לה, קה *א*-גו"},
+   {es:"Yo soy más de comer que de cocinar.",he:"אני יותר של לאכול מאשר לבשל.",pr:"שו סוי מאס דה קו-*מר* קה דה קו-סי-*נאר*"}]},
+ {who:"them",name:"אבא",es:"Traé el carbón y las maderitas.",he:"תביא את הפחמים והקיסמים.",alt:["Traé el carbón y las maderitas.","Jaja, entonces poné la mesa."],althe:["תביא את הפחמים והקיסמים.","חחח, אז תערוך את השולחן."]},
+ {who:"n",he:"שעתיים אחר כך. הדוד עם הסכין."},
+ {who:"them",name:"דוד",es:"¿Cómo querés la carne? ¿Jugosa o bien cocida?",he:"איך אתה רוצה את הבשר? מדיום או עשוי היטב?"},
+ {who:"me",opts:[
+   {es:"Jugosa.",he:"מדיום.",pr:"חו-*גו*-סה"},
+   {es:"Bien cocida, por favor.",he:"עשוי היטב, בבקשה.",pr:"ביין קו-*סי*-דה, פור פא-*בור*"}]},
+ {who:"them",name:"דוד",es:"Así me gusta.",he:"ככה אני אוהב.",alt:["Así me gusta.","Como los turistas, jaja."],althe:["ככה אני אוהב.","כמו התיירים, חחח."]},
+ {who:"n",he:"אבא קם עם הכוס."},
+ {who:"them",name:"אבא",es:"Un brindis. Por mi hijo, que vino desde tan lejos.",he:"הרמת כוסית. לחיי הבן שלי, שבא מכל כך רחוק."},
+ {who:"me",opts:[
+   {es:"Gracias, pa. Por la familia.",he:"תודה אבא. לחיי המשפחה.",pr:"*גרא*-סיאס, פא. פור לה פא-*מי*-ליה"},
+   {es:"Por vos, viejo. Y por la abuela.",he:"לחייך, אבא. ולחיי סבתא.",pr:"פור בוס, *ביֶ*-חו. אי פור לה א-*בוּאֶ*-לה"}]},
+ {who:"them",name:"כולם",es:"¡Salud!",he:"לחיים!"},
+ {who:"n",he:"סוף העונה הראשונה. 🇦🇷 העונה הבאה — כשתגיד לי מה אבא באמת אומר."},
+]},
+];
+
+/* --- רמה, אוצר מילים, מסלול יומי --- */
+D.vocab=D.vocab||{};D.path=D.path||{};D.story=D.story||{};
+function mastered(){return Object.values(D.cards).filter(c=>c.iv>=3).length}
+const LEVELS=[0,8,20,35,50];   /* כמה משפטים נשלטים (חזרה של 3+ ימים) פותחים כל רמה */
+function level(){const m=mastered();let l=1;LEVELS.forEach((t,i)=>{if(m>=t)l=i+1});return Math.min(l,4)}
+function nextLevelAt(){const l=level();return l>=4?null:LEVELS[l]}
+function vocabOpen(){const l=level();return VOCAB.filter(w=>w.lvl<=l)}
+function vocabDue(){const t=todayStr();return vocabOpen().filter(w=>{const c=D.vocab[w.es];return !c||c.due<=t})}
+function rateVocab(es,grade){const c=D.vocab[es]||{iv:0,due:todayStr(),n:0};const t=todayStr();
+  if(grade==="hard"){c.iv=0;c.due=t}else{c.iv=Math.max(grade==="easy"?3:1,c.iv*(grade==="easy"?3:2));c.due=addDays(t,c.iv)}
+  c.n++;D.vocab[es]=c;D.days[t]=(D.days[t]||0)+1;persist()}
+function weekDays(){ /* ימים שתרגלת השבוע (ראשון–שבת) */
+  const now=new Date();const start=new Date(now);start.setDate(now.getDate()-now.getDay());
+  let n=0;for(let i=0;i<7;i++){const d=todayStr(new Date(start.getFullYear(),start.getMonth(),start.getDate()+i));if(D.days[d])n++}return n}
+/* המסלול של היום: 5 דקות. נבנה פעם אחת ביום ונשמר, כדי שלא ישתנה מתחת לרגליים */
+function todayPath(){
+  const t=todayStr();if(D.path[t])return D.path[t];
+  const steps=[];
+  const due=dueCards();if(due.length)steps.push({k:"review",n:Math.min(3,due.length),label:"חזרה על "+Math.min(3,due.length)+" משפטים",emo:"🔁"});
+  if(newCards().length)steps.push({k:"new",n:2,label:"2 משפטים חדשים",emo:"✨"});
+  steps.push({k:"listen",n:3,label:"אימון שמיעה: 3 משפטים",emo:"👂"});
+  if(vocabOpen().length)steps.push({k:"vocab",n:5,label:"5 מילים",emo:"🧠"});
+  const ep=nextEpisode();if(ep)steps.push({k:"story",id:ep.id,label:"פרק בסיפור: "+ep.title,emo:ep.emo});
+  D.path[t]={steps,done:[]};persist();return D.path[t];
+}
+function pathDone(k){const p=todayPath();if(!p.done.includes(k)){p.done.push(k);persist()}}
+function nextEpisode(){return EPISODES.find(e=>!D.story[e.id])||null}
+
+/* --- מצב נסיעה: שומע, שקט לחזור, שומע שוב, הבא. בלי מסך --- */
+const DRIVE={on:false,list:[],i:0,phase:"",timer:null};
+function driveStart(list){DRIVE.list=list;DRIVE.i=0;DRIVE.on=true;ui.tab="drive";render();driveStep()}
+function driveStop(){DRIVE.on=false;clearTimeout(DRIVE.timer);try{speechSynthesis.cancel()}catch(e){}}
+function driveStep(){
+  if(!DRIVE.on)return;const p=DRIVE.list[DRIVE.i];
+  if(!p){DRIVE.on=false;DRIVE.phase="done";render();return}
+  DRIVE.phase="say";render();
+  speak(p.es,()=>{if(!DRIVE.on)return;DRIVE.phase="you";render();
+    const gap=Math.max(1800,p.es.length*95);  /* זמן לחזור בקול, לפי אורך המשפט */
+    DRIVE.timer=setTimeout(()=>{if(!DRIVE.on)return;DRIVE.phase="again";render();
+      speak(p.es,()=>{if(!DRIVE.on)return;DRIVE.timer=setTimeout(()=>{DRIVE.i++;const t=todayStr();D.days[t]=(D.days[t]||0)+1;persist();driveStep()},700)})},gap)});
+}
+views.drive=()=>{
+  const p=DRIVE.list[DRIVE.i];
+  let h='<div class="topbar"><button class="iconbtn" data-drive-exit aria-label="יציאה">→</button><span class="pill">🚗 מצב נסיעה</span><span></span></div>';
+  if(DRIVE.phase==="done"||!p)return h+'<div class="card hero"><div class="big">🏁</div><div class="lbl">סיימת '+DRIVE.list.length+' משפטים</div><button class="btn primary wide" data-drive-again style="margin-top:14px">עוד סיבוב</button></div>';
+  const ph={say:"🔊 תקשיב…",you:"🗣️ עכשיו אתה — תגיד את זה בקול",again:"🔊 ועוד פעם…"}[DRIVE.phase]||"";
+  h+='<div class="card practice" style="text-align:center;min-height:60vh;display:flex;flex-direction:column;justify-content:center">';
+  h+='<div class="pill num" style="align-self:center">'+(DRIVE.i+1)+' / '+DRIVE.list.length+'</div>';
+  h+='<p class="es" lang="es" style="text-align:center;font-size:34px;margin-top:18px">'+(DRIVE.phase==="you"&&!D.settings.driveText?"…":esc(p.es))+'</p>';
+  h+='<p class="he">'+esc(p.he)+'</p><p style="font-size:22px;font-weight:700;margin:18px 0 0;color:var(--accent-txt)">'+ph+'</p></div>';
+  h+='<div class="ctrls"><button class="btn" data-drive-skip>⏭<small>הבא</small></button><button class="btn primary" data-drive-pause>'+(DRIVE.on?"⏸<small>השהה</small>":"▶<small>המשך</small>")+'</button></div>';
+  h+='<div class="hint" style="text-align:center">המסך יכול להישאר דלוק בכיס. כל משפט: שומע → חוזר בקול → שומע שוב.</div>';
+  return h;
+};
+
+/* --- אימון שמיעה: שומע בלי טקסט, בוחר את המשמעות --- */
+const LISTEN={q:[],i:0,picked:null,opts:[]};
+function listenStart(list){LISTEN.q=list;LISTEN.i=0;LISTEN.picked=null;ui.tab="listen";listenPrep();render();speak(list[0].es)}
+function listenPrep(){const p=LISTEN.q[LISTEN.i];if(!p)return;const pool=ALL.filter(x=>x.id!==p.id&&x.unit!==p.unit).sort(()=>Math.random()-0.5).slice(0,2);LISTEN.opts=[p,...pool].sort(()=>Math.random()-0.5);LISTEN.picked=null}
+views.listen=()=>{
+  const p=LISTEN.q[LISTEN.i];
+  let h='<div class="topbar"><button class="iconbtn" data-listen-exit aria-label="יציאה">→</button><span class="pill">👂 אימון שמיעה</span><span></span></div>';
+  if(!p)return h+'<div class="card hero"><div class="big">👂</div><div class="lbl">סיימת את אימון השמיעה</div><button class="btn primary wide" data-listen-exit style="margin-top:14px">חזרה</button></div>';
+  h+='<div class="card practice"><div class="row"><span class="pill num">'+(LISTEN.i+1)+' / '+LISTEN.q.length+'</span></div>';
+  h+='<button class="btn primary wide big" data-listen-play style="margin:14px 0">🔊 תשמיע שוב</button><div class="hint" style="margin:0 0 10px">מה הוא אמר?</div>';
+  h+=LISTEN.opts.map((o,i)=>{const st=LISTEN.picked===null?"":(o.id===p.id?"good":(i===LISTEN.picked?"bad":""));return '<button class="btn wide" data-listen-pick="'+i+'" style="margin-bottom:8px;justify-content:flex-start;text-align:start;min-height:56px;'+(st==="good"?"background:var(--good-bg);color:var(--good-txt)":st==="bad"?"background:var(--bad-bg);color:var(--bad-txt)":"")+'" '+(LISTEN.picked!==null?"disabled":"")+'>'+(st==="good"?"✓ ":st==="bad"?"✗ ":"")+esc(o.he)+'</button>'}).join("");
+  if(LISTEN.picked!==null){h+='<div class="heard"><div class="es" lang="es" style="font-size:22px">'+esc(p.es)+'</div>'+(D.settings.showPr?'<p class="pr" style="margin:4px 0 0">'+prHtml(p.pr)+'</p>':'')+'</div><button class="btn primary wide" data-listen-next style="margin-top:12px">הבא ←</button>'}
+  h+='</div>';return h;
+};
+
+/* --- אוצר מילים: רמה, רשימה, ומבחן בשני כיוונים --- */
+const QUIZ={q:[],i:0,dir:"es",opts:[],picked:null,said:null};
+function quizStart(list){QUIZ.q=list;QUIZ.i=0;ui.tab="quiz";quizPrep();render();if(QUIZ.dir==="es")speak(QUIZ.q[0].es)}
+function quizPrep(){const w=QUIZ.q[QUIZ.i];if(!w)return;QUIZ.dir=Math.random()<0.5||!SR?"es":"he";QUIZ.picked=null;QUIZ.said=null;
+  const pool=VOCAB.filter(x=>x.es!==w.es&&Math.abs(x.lvl-w.lvl)<=1).sort(()=>Math.random()-0.5).slice(0,3);QUIZ.opts=[w,...pool].sort(()=>Math.random()-0.5)}
+views.words=()=>{
+  const l=level(),nx=nextLevelAt(),open=vocabOpen(),due=vocabDue();
+  let h=hdr("מילים","אוצר מילים שנפתח ככל שאתה שולט ביותר משפטים");
+  h+='<div class="seg" data-seg="wordsTab" style="margin-bottom:12px"><button data-val="vocab" aria-selected="'+(ui.wordsTab!=="slang")+'">אוצר מילים</button><button data-val="slang" aria-selected="'+(ui.wordsTab==="slang")+'">סלנג</button></div>';
+  if(ui.wordsTab==="slang"){
+    h+='<input class="search" type="search" placeholder="חיפוש…" value="'+esc(ui.search)+'" data-search>';
+    const q=norm(ui.search);const list=SLANG.filter(s=>!q||norm(s.w).includes(q)||s.m.includes(ui.search)||norm(s.ex).includes(q)||s.exhe.includes(ui.search));
+    h+=list.map(s=>'<div class="card slang"><div class="row"><div class="es w grow" lang="es">'+esc(s.w)+'</div><button class="iconbtn" data-speak="'+esc(s.ex)+'" aria-label="השמע">🔊</button></div><div class="m">'+esc(s.m)+'</div><div class="ex"><span class="es" lang="es">'+esc(s.ex)+'</span>'+esc(s.exhe)+'</div>'+(s.warn?'<div class="warn">⚠️ '+esc(s.warn)+'</div>':'')+'</div>').join("");
+    return h;
+  }
+  h+='<div class="card"><div class="row"><div class="grow"><b>רמה '+l+'</b> · '+open.length+' מילים פתוחות</div><span class="pill gold">'+mastered()+' משפטים נשלטים</span></div>'+
+     (nx?'<div class="prog" style="height:8px;border-radius:4px;background:var(--card2);margin-top:10px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(100*mastered()/nx)+'%;background:var(--accent)"></i></div><div class="hint">רמה '+(l+1)+' נפתחת ב-'+nx+' משפטים נשלטים (משפט "נשלט" = סימנת אותו קל/בסדר מספיק פעמים שהוא חוזר רק אחרי 3 ימים ומעלה)</div>':'<div class="hint">הגעת לרמה הגבוהה. כשתגיד לי מילים שאבא אומר — נוסיף רמה 5.</div>')+
+     '<button class="btn primary wide big" data-quiz style="margin-top:14px" '+(open.length<4?"disabled":"")+'>🧠 מבחן: '+(due.length?due.length+" מילים מחכות":"סיבוב של 8")+'</button></div>';
+  [1,2,3,4].forEach(lv=>{const ws=VOCAB.filter(w=>w.lvl===lv);const locked=lv>l;
+    h+='<h2>רמה '+lv+(locked?' 🔒':'')+'</h2>';
+    if(locked){h+='<div class="hint">'+ws.length+' מילים. ייפתחו ב-'+LEVELS[lv-1]+' משפטים נשלטים.</div>';return}
+    h+=ws.map(w=>{const c=D.vocab[w.es];return '<div class="card slang"><div class="row"><div class="es w grow" lang="es">'+esc(w.es)+'</div>'+(c?'<span class="pill '+(c.iv>=3?"good":"")+'">'+(c.iv>=3?"✓ יודע":"בלמידה")+'</span>':'')+'<button class="iconbtn" data-speak="'+esc(w.es)+'" aria-label="השמע">🔊</button></div><div class="m">'+esc(w.he)+(D.settings.showPr?' <span class="pr" style="font-size:14px">'+prHtml(w.pr)+'</span>':'')+'</div><div class="ex"><span class="es" lang="es">'+esc(w.ex)+'</span>'+esc(w.exhe)+'</div>'+(w.note?'<div class="hint">💡 '+esc(w.note)+'</div>':'')+'</div>'}).join("");
+  });
+  return h;
+};
+views.quiz=()=>{
+  const w=QUIZ.q[QUIZ.i];
+  let h='<div class="topbar"><button class="iconbtn" data-quiz-exit aria-label="יציאה">→</button><span class="pill">🧠 מבחן מילים</span><span></span></div>';
+  if(!w)return h+'<div class="card hero"><div class="big">🧠</div><div class="lbl">סיימת את הסיבוב</div><button class="btn primary wide" data-quiz-exit style="margin-top:14px">חזרה</button></div>';
+  h+='<div class="card practice"><div class="row"><span class="pill num">'+(QUIZ.i+1)+' / '+QUIZ.q.length+'</span><span class="pill">'+(QUIZ.dir==="es"?"ספרדית ← עברית":"עברית ← ספרדית")+'</span></div>';
+  if(QUIZ.dir==="es"){
+    h+='<p class="es" lang="es" style="font-size:32px">'+esc(w.es)+'</p><button class="btn" data-quiz-play style="margin-bottom:12px">🔊 השמע</button><div class="hint" style="margin:0 0 10px">מה זה אומר?</div>';
+    h+=QUIZ.opts.map((o,i)=>{const st=QUIZ.picked===null?"":(o.es===w.es?"good":(i===QUIZ.picked?"bad":""));return '<button class="btn wide" data-quiz-pick="'+i+'" style="margin-bottom:8px;min-height:52px;'+(st==="good"?"background:var(--good-bg);color:var(--good-txt)":st==="bad"?"background:var(--bad-bg);color:var(--bad-txt)":"")+'" '+(QUIZ.picked!==null?"disabled":"")+'>'+(st==="good"?"✓ ":st==="bad"?"✗ ":"")+esc(o.he)+'</button>'}).join("");
+  } else {
+    h+='<p class="he" style="font-size:28px;font-weight:700;color:var(--ink)">'+esc(w.he)+'</p><div class="hint" style="margin:0 0 10px">איך אומרים את זה? תגיד בקול.</div>';
+    h+='<div class="ctrls"><button class="btn ghost" data-quiz-show>👀<small>לא זוכר</small></button><button class="btn primary mic" data-quiz-mic>🎤<small class="micl">דבר</small></button></div>';
+    if(QUIZ.said){const r=QUIZ.said;h+='<div class="heard"><div class="words" lang="es">'+r.words.map((x,i)=>'<span class="'+(r.hit[i]?"ok":"miss")+'">'+esc(x)+'</span>').join(" ")+'</div><div class="score">'+(r.pct>=60?'<span class="pill good">✓ נכון</span>':'<span class="pill bad">✗ הדפדפן שמע: '+esc(r.raw)+'</span>')+'</div></div>'}
+    if(QUIZ.picked==="show")h+='<div class="heard"><div class="es" lang="es" style="font-size:24px">'+esc(w.es)+'</div>'+(D.settings.showPr?'<p class="pr" style="margin:4px 0 0">'+prHtml(w.pr)+'</p>':'')+'</div>';
+  }
+  if(QUIZ.picked!==null||QUIZ.said){h+='<div class="hint" style="margin-top:10px"><span class="es" lang="es" style="font-weight:600">'+esc(w.ex)+'</span> — '+esc(w.exhe)+'</div><button class="btn primary wide" data-quiz-next style="margin-top:12px">הבא ←</button>'}
+  h+='</div>';return h;
+};
+
+/* --- הסיפור: פרקים עם בחירות --- */
+const STORY={ep:null,step:0,choice:null,heard:null,chosen:[]};
+function storyOpen(ep){STORY.ep=ep;STORY.step=0;STORY.choice=null;STORY.heard=null;STORY.chosen=[];ui.tab="story";render();storyAuto()}
+function storyLine(i){const l=STORY.ep.lines[i];if(l.who==="them"&&l.alt&&STORY.chosen.length){const prev=STORY.chosen[STORY.chosen.length-1];if(prev.line===i-1&&l.alt[prev.opt]!==undefined)return Object.assign({},l,{es:l.alt[prev.opt],he:l.althe?l.althe[prev.opt]:l.he})}return l}
+function storyAuto(){const l=STORY.ep.lines[STORY.step];if(l&&l.who==="them")speak(storyLine(STORY.step).es)}
+views.story=()=>{
+  if(!STORY.ep){
+    let h=hdr("הסיפור","עונה 1: הביקור בבואנוס איירס. פרק ביום, ואתה מחליט מה להגיד.");
+    h+=EPISODES.map((e,i)=>{const done=!!D.story[e.id];const locked=i>0&&!D.story[EPISODES[i-1].id];return '<button class="unit" data-ep="'+e.id+'" '+(locked?"disabled style='opacity:.5'":"")+'><div class="emo">'+e.emo+'</div><div class="grow"><div class="t">פרק '+(i+1)+': '+e.title+'</div><div class="d">'+e.desc+'</div></div><span class="pill '+(done?"good":"")+'">'+(done?"✓ ראית":locked?"🔒":"חדש")+'</span></button>'}).join("");
+    h+='<h2>תרגולי שיחה קצרים</h2>'+DIALOGUES.map(d=>'<button class="unit" data-dlg="'+d.id+'"><div class="emo">'+d.emo+'</div><div class="grow"><div class="t">'+d.title+'</div><div class="d">'+d.desc+'</div></div></button>').join("");
+    return h;
+  }
+  const ep=STORY.ep,step=STORY.step;
+  let h='<div class="topbar"><button class="iconbtn" data-story-exit aria-label="חזרה">→</button><span class="pill">'+ep.emo+' '+ep.title+'</span><button class="iconbtn" data-settings aria-label="הגדרות">⚙️</button></div><div class="chat">';
+  for(let i=0;i<=step&&i<ep.lines.length;i++){const l=storyLine(i);
+    if(l.who==="n"){h+='<div class="hint" style="text-align:center;margin:4px 0">'+esc(l.he)+'</div>';continue}
+    if(l.who==="them"){h+='<div class="bub them"><div class="who">'+esc(l.name||"")+'</div><div class="es" lang="es">'+esc(l.es)+'</div><div class="he">'+esc(l.he)+'</div><button class="btn ghost" data-story-say="'+i+'" style="min-height:36px;padding:0 10px;margin-top:6px;font-size:13px">🔊 שוב</button></div>';continue}
+    const ch=STORY.chosen.find(c=>c.line===i);
+    if(ch){const o=l.opts[ch.opt];h+='<div class="bub me"><div class="who">אתה</div><div class="es" lang="es">'+esc(o.es)+'</div><div class="he">'+esc(o.he)+'</div></div>'}
+  }
+  h+='</div>';
+  const cur=ep.lines[step];
+  if(!cur){if(!D.story[ep.id]){D.story[ep.id]=todayStr();pathDone("story");persist()}
+    const learned=STORY.chosen.map(c=>ep.lines[c.line].opts[c.opt]);
+    h+='<div class="yourturn" style="border-style:solid"><div class="lbl">🎉 סוף הפרק</div><div class="hint">המשפטים שאמרת בפרק:</div>'+learned.map(o=>'<div class="row" style="margin-top:8px"><span class="es grow" lang="es" style="font-weight:600">'+esc(o.es)+'</span><button class="iconbtn" data-speak="'+esc(o.es)+'">🔊</button></div>').join("")+'<button class="btn primary wide" data-story-exit style="margin-top:14px">לרשימת הפרקים</button></div>';
+  } else if(cur.who!=="me"){
+    h+='<div class="yourturn"><button class="btn primary wide" data-story-next>המשך ←</button></div>';
+  } else if(STORY.choice===null){
+    h+='<div class="yourturn"><div class="lbl">מה אתה אומר?</div>'+cur.opts.map((o,i)=>'<button class="btn wide" data-story-opt="'+i+'" style="margin-bottom:8px;min-height:56px;flex-direction:column;align-items:flex-start;gap:0"><span class="es" lang="es" style="font-size:17px">'+esc(o.es)+'</span><small style="font-weight:500;opacity:.8">'+esc(o.he)+'</small></button>').join("")+'</div>';
+  } else {
+    const o=cur.opts[STORY.choice];
+    h+='<div class="yourturn"><div class="lbl">עכשיו תגיד את זה:</div><p class="es" lang="es" style="font-size:22px;margin:4px 0">'+esc(o.es)+'</p>'+(D.settings.showPr?'<p class="pr" style="margin:0 0 8px">'+prHtml(o.pr)+'</p>':'');
+    h+='<div class="ctrls" style="margin-top:8px"><button class="btn" data-speak="'+esc(o.es)+'">🔊<small>איך זה נשמע</small></button><button class="btn primary mic" data-story-mic>🎤<small class="micl">דבר</small></button></div>';
+    if(STORY.heard){const r=STORY.heard;h+='<div class="heard"><div class="words" lang="es">'+r.words.map((x,i)=>'<span class="'+(r.hit[i]?"ok":"miss")+'">'+esc(x)+'</span>').join(" ")+'</div><div class="score">'+(r.pct>=80?'<span class="pill good">✓ '+r.pct+'%</span>':r.pct>=50?'<span class="pill gold">~ '+r.pct+'%</span>':'<span class="pill bad">✗ '+r.pct+'% — נסה שוב</span>')+'</div></div>'}
+    h+='<button class="btn wide" data-story-next style="margin-top:10px">'+(STORY.heard&&STORY.heard.pct>=50?"המשך ←":"לדלג ←")+'</button><button class="btn ghost wide" data-story-rechoose style="margin-top:8px;min-height:40px">לבחור תשובה אחרת</button></div>';
+  }
+  return h;
+};
+
+/* --- האירועים של 3.0 --- */
+function bind3(){
+  const $=(s)=>root.querySelector(s), $$=(s)=>[...root.querySelectorAll(s)];
+  /* מסלול יומי */
+  $$("[data-path]").forEach(b=>b.onclick=()=>{const k=b.dataset.path;
+    if(k==="review")startQueue(dueCards().slice(0,3));
+    else if(k==="new")startQueue(newCards().slice(0,2));
+    else if(k==="listen"){const pool=(Object.keys(D.cards).length>=3?ALL.filter(p=>D.cards[p.id]):ALL).sort(()=>Math.random()-0.5).slice(0,3);listenStart(pool)}
+    else if(k==="vocab"){const due=vocabDue();quizStart((due.length?due:vocabOpen()).sort(()=>Math.random()-0.5).slice(0,5))}
+    else if(k==="story"){const ep=EPISODES.find(e=>e.id===b.dataset.ep)||nextEpisode();if(ep)storyOpen(ep)}
+  });
+  const dr=$("[data-drive-all]");if(dr)dr.onclick=()=>{const l=ALL.filter(p=>D.cards[p.id]);driveStart((l.length>=5?l:ALL.slice(0,12)).sort(()=>Math.random()-0.5))};
+  $$("[data-drive-unit]").forEach(b=>b.onclick=()=>{const u=UNITS.find(x=>x.id===b.dataset.driveUnit);driveStart(u.phrases.map(p=>Object.assign({unit:u.id},p)))});
+  /* נסיעה */
+  const de=$("[data-drive-exit]");if(de)de.onclick=()=>{driveStop();ui.tab="units";render()};
+  const dp=$("[data-drive-pause]");if(dp)dp.onclick=()=>{if(DRIVE.on){driveStop();render()}else{DRIVE.on=true;driveStep()}};
+  const ds=$("[data-drive-skip]");if(ds)ds.onclick=()=>{clearTimeout(DRIVE.timer);try{speechSynthesis.cancel()}catch(e){}DRIVE.i++;DRIVE.on=true;driveStep()};
+  const da=$("[data-drive-again]");if(da)da.onclick=()=>{DRIVE.i=0;DRIVE.on=true;driveStep()};
+  /* שמיעה */
+  const lp=$("[data-listen-play]");if(lp)lp.onclick=()=>speak(LISTEN.q[LISTEN.i].es);
+  $$("[data-listen-pick]").forEach(b=>b.onclick=()=>{LISTEN.picked=+b.dataset.listenPick;const p=LISTEN.q[LISTEN.i];const ok=LISTEN.opts[LISTEN.picked].id===p.id;rateCard(p.id,ok?"ok":"hard");render();if(ok&&SCENE.burst)SCENE.burst(b);if(!ok)speak(p.es)});
+  const ln=$("[data-listen-next]");if(ln)ln.onclick=()=>{LISTEN.i++;listenPrep();render();if(LISTEN.q[LISTEN.i])speak(LISTEN.q[LISTEN.i].es);else pathDone("listen")};
+  $$("[data-listen-exit]").forEach(b=>b.onclick=()=>{ui.tab="today";render()});
+  /* מילים */
+  $$("[data-seg='wordsTab'] button").forEach(b=>b.onclick=()=>{ui.wordsTab=b.dataset.val;render()});
+  const qz=$("[data-quiz]");if(qz)qz.onclick=()=>{const due=vocabDue();quizStart((due.length?due:vocabOpen()).sort(()=>Math.random()-0.5).slice(0,8))};
+  const qp=$("[data-quiz-play]");if(qp)qp.onclick=()=>speak(QUIZ.q[QUIZ.i].es);
+  $$("[data-quiz-pick]").forEach(b=>b.onclick=()=>{QUIZ.picked=+b.dataset.quizPick;const w=QUIZ.q[QUIZ.i];const ok=QUIZ.opts[QUIZ.picked].es===w.es;rateVocab(w.es,ok?"easy":"hard");render();if(ok&&SCENE.burst)SCENE.burst(b)});
+  const qm=$("[data-quiz-mic]");if(qm)qm.onclick=()=>{const w=QUIZ.q[QUIZ.i];listen(alts=>{let best=null;alts.forEach(a=>{const r=compare(w.es.split(" / ")[0],a);r.raw=a;if(!best||r.matched>best.matched)best=r});QUIZ.said=best;rateVocab(w.es,best.pct>=60?"easy":"hard");render();if(best.pct>=60&&SCENE.burst)SCENE.burst(root.querySelector(".heard"))})};
+  const qs=$("[data-quiz-show]");if(qs)qs.onclick=()=>{QUIZ.picked="show";rateVocab(QUIZ.q[QUIZ.i].es,"hard");render();speak(QUIZ.q[QUIZ.i].es)};
+  const qn=$("[data-quiz-next]");if(qn)qn.onclick=()=>{QUIZ.i++;quizPrep();render();if(QUIZ.q[QUIZ.i]){if(QUIZ.dir==="es")speak(QUIZ.q[QUIZ.i].es)}else pathDone("vocab")};
+  $$("[data-quiz-exit]").forEach(b=>b.onclick=()=>{ui.tab="words";render()});
+  /* סיפור */
+  $$("[data-ep]").forEach(b=>b.onclick=()=>{const ep=EPISODES.find(e=>e.id===b.dataset.ep);if(ep)storyOpen(ep)});
+  $$("[data-story-exit]").forEach(b=>b.onclick=()=>{STORY.ep=null;try{speechSynthesis.cancel()}catch(e){}render()});
+  $$("[data-story-say]").forEach(b=>b.onclick=()=>speak(storyLine(+b.dataset.storySay).es));
+  $$("[data-story-opt]").forEach(b=>b.onclick=()=>{STORY.choice=+b.dataset.storyOpt;STORY.heard=null;render();speak(STORY.ep.lines[STORY.step].opts[STORY.choice].es)});
+  const sr=$("[data-story-rechoose]");if(sr)sr.onclick=()=>{STORY.choice=null;STORY.heard=null;render()};
+  const sm=$("[data-story-mic]");if(sm)sm.onclick=()=>{const o=STORY.ep.lines[STORY.step].opts[STORY.choice];listen(alts=>{let best=null;alts.forEach(a=>{const r=compare(o.es,a);r.raw=a;if(!best||r.matched>best.matched)best=r});STORY.heard=best;render();if(best.pct>=80&&SCENE.burst)SCENE.burst(root.querySelector(".heard"))})};
+  $$("[data-story-next]").forEach(b=>b.onclick=()=>{const cur=STORY.ep.lines[STORY.step];
+    if(cur&&cur.who==="me"){STORY.chosen.push({line:STORY.step,opt:STORY.choice});const t=todayStr();D.days[t]=(D.days[t]||0)+1;persist()}
+    STORY.step++;STORY.choice=null;STORY.heard=null;render();storyAuto()});
 }
 
 /* ============================================================================
