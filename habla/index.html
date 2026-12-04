@@ -780,6 +780,7 @@ function bind(){
   bind4();
   bind5();
   bind6();
+  bind7();
   $$("[data-listen-unit]").forEach(b=>b.onclick=()=>{const u=UNITS.find(x=>x.id===b.dataset.listenUnit);listenStart(u.phrases.map(p=>Object.assign({unit:u.id},p)).sort(()=>Math.random()-0.5).slice(0,5))});
   /* בדיקת מיקרופון: קודם מודדים אם בכלל מגיע קול מהמכשיר (3 שניות), ורק אחר כך
      מנסים זיהוי. ב-03/12 התברר שהמיקרופון במחשב של שחף "מושתק" ברמת המערכת —
@@ -4182,13 +4183,14 @@ function wordOfDay(){const pool=vocabOpen();if(!pool.length)return null;const s=
 /* --- 9. בשיחה המסך לא קופץ לראש הדף (שחף 04/12: "צריך שזה יהיה זורם") ---
    render() תמיד גולל למעלה. במסכי שיחה (שיחה חופשית, תרגול שיחה, הסיפור)
    זה מכריח לגלול אחרי כל תשובה. עכשיו: באותו מסך — נשארים על התור שלך. */
-const CHAT_TABS=new Set(["convo","dlg","story"]);
+const CHAT_TABS=new Set(["convo","dlg","story"]);const KEEP_TABS=new Set(["lesson","memory","quiz","learn"]);
 function render(){
-  const v=views[ui.tab]||views.today;const same=render.lastTab===ui.tab;render.lastTab=ui.tab;
+  const v=views[ui.tab]||views.today;const same=render.lastTab===ui.tab;render.lastTab=ui.tab;const keepY=KEEP_TABS.has(ui.tab)&&same?scrollY:null;
   root.innerHTML='<div class="wrap">'+v()+'</div>';
   document.getElementById("tabbar").innerHTML=TABS.map(([id,ic,l])=>'<button data-tab="'+id+'" aria-selected="'+(ui.tab===id||TAB_OF[ui.tab]===id)+'"><span>'+ic+'</span>'+l+'</button>').join("");
   if(CHAT_TABS.has(ui.tab)&&same){const el=root.querySelector(".yourturn")||root.querySelector(".chat");
     setTimeout(()=>{const r=el?el.getBoundingClientRect():null;window.scrollTo(0,r?scrollY+r.bottom-innerHeight+120:document.body.scrollHeight)},0)}
+  else if(keepY!==null)window.scrollTo(0,keepY);
   else window.scrollTo(0,0);
   bind();
 }
@@ -4210,6 +4212,179 @@ function bind6(){
   if(ui.tab==="weak")$$("[data-back]").forEach(b=>b.onclick=()=>{ui.tab="today";render()});
   if(ui.tab==="memory"&&MEM.from==="weak")$$("[data-mem-exit]").forEach(b=>b.onclick=()=>{ui.tab="weak";render()});
   if(ui.tab==="quiz"&&Q4.from==="weak")$$("[data-q4-exit]").forEach(b=>b.onclick=()=>{ui.tab="weak";render()});
+}
+
+
+/* ============================================================================
+   14. גרסה 7.0 — שיעור דינמי בסגנון דואולינגו
+   ----------------------------------------------------------------------------
+   שחף (04/12/2026) שלח לעצמו שני סרטונים של דואולינגו: "תעשה את זה דינמי כמו
+   שם, באותו סגנון". מה שראיתי בסרטונים: שיעור אחד רציף עם פס התקדמות ירוק
+   למעלה ו-X לסגירה; תרגילים מתחלפים — "תרגם את המשפט" (דמות עם בועה ואריחי
+   מילים שלוחצים כדי לבנות), "חזור אחרי…" (דמות + כפתור מיקרופון כחול גדול),
+   "לחץ על הזוגות התואמים" (שתי עמודות), "הקלד מה ששמעת" (מקלדת); כפתור
+   "בדוק" אפור שהופך ירוק; גיליון ירוק "כל הכבוד!" שעולה מלמטה עם "המשך"
+   (אדום כשטועים); COMBO x5; חזה בונוס "+3" באמצע. פה: אותו מבנה, התוכן של
+   Hablá (vos, ארגנטינה), הדמות = אבא (🧔) או השמש של מאי (☀️), בלי לבבות.
+   ============================================================================ */
+const LES={steps:[],i:0,phase:"answer",ok:null,combo:0,right:0,wrong:0,stars:0,topic:null,from:"today",sel:null,ans:[],bank:[],pairs:null,typed:"",heard:null,bonus:false,done:false};
+D.stars=D.stars||0;
+const LPRAISE=["¡Muy bien!","¡Excelente!","¡Perfecto!","¡Genial!","¡Eso es!","¡Bárbaro!"];
+function lesSfx(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime;
+  const tone=(f,at,len,type)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.value=.0001;o.connect(g);g.connect(AC.destination);g.gain.exponentialRampToValueAtTime(.16,at+.02);g.gain.exponentialRampToValueAtTime(.0001,at+len);o.start(at);o.stop(at+len+.02)};
+  if(ok){tone(660,t,.14);tone(880,t+.12,.2)}else{tone(180,t,.22,"square")}}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate(ok?30:[50,40,50])}catch(e){}}
+function lesWords(w){return norm(w).split(" ").filter(Boolean)}
+/* בניית השיעור: ~10 תרגילים מעורבים מתוך מילים (עם משפטי דוגמה) ומשפטי השיעורים */
+function lessonBuild(topic){
+  const pool=(topic?topicWords(topic):vocabOpen()).filter(w=>w.ex&&lesWords(w.ex).length>=2&&lesWords(w.ex).length<=8);
+  const t=todayStr(),weak=x=>(D.vocab[x.es]||{iv:-1}).iv;
+  const due=pool.filter(w=>{const c=D.vocab[w.es];return !c||c.due<=t});
+  const src=(due.length>=8?due:pool).slice().sort((a,b)=>(weak(a)-weak(b))+(Math.random()-0.5)*3);
+  const ws=src.slice(0,12);if(ws.length<4)return [];
+  const steps=[];const kinds=SR?["pick","build","repeat","pairs","pick","build","hear","repeat","build","pairs"]:["pick","build","pairs","pick","build","hear","build","pairs","pick","build"];
+  let wi=0;kinds.forEach(k=>{
+    if(k==="pairs"){const g=[];for(let j=0;j<Math.min(5,ws.length);j++)g.push(ws[(wi+j)%ws.length]);steps.push({k,ws:g});wi=(wi+5)%ws.length;return}
+    const w=ws[wi%ws.length];wi++;steps.push({k,w})});
+  return steps;
+}
+function lessonStart(topic,from){
+  const steps=lessonBuild(topic);if(!steps.length){toast("אין עדיין מספיק מילים עם משפטים לנושא הזה");return}
+  Object.assign(LES,{steps,i:0,phase:"answer",ok:null,combo:0,right:0,wrong:0,stars:0,topic,from:from||ui.tab,bonus:false,done:false});
+  try{lesSfx(true)}catch(e){}ui.tab="lesson";lessonPrep();render();lessonSpeakPrompt();
+}
+function lessonPrep(){const s=LES.steps[LES.i];LES.phase="answer";LES.ok=null;LES.sel=null;LES.ans=[];LES.typed="";LES.heard=null;LES.pairs=null;if(!s)return;
+  if(s.k==="build"){const words=lesWords(s.w.ex);const other=VOCAB.filter(x=>x!==s.w&&x.ex).sort(()=>Math.random()-0.5).slice(0,6).flatMap(x=>lesWords(x.ex)).filter(x=>!words.includes(x));
+    const extra=[...new Set(other)].slice(0,Math.min(3,Math.max(1,6-words.length)));LES.bank=[...words,...extra].map((t,i)=>({t,i})).sort(()=>Math.random()-0.5)}
+  if(s.k==="pick"){Q4.kind="es2he";LES.opts=[s.w,...distractors(s.w,3)].sort(()=>Math.random()-0.5)}
+  if(s.k==="pairs"){LES.pairs={left:s.ws.slice().sort(()=>Math.random()-0.5),right:s.ws.slice().sort(()=>Math.random()-0.5),hit:new Set(),a:null,b:null,shake:false}}
+}
+function lessonSpeakPrompt(){const s=LES.steps[LES.i];if(!s)return;if(s.k==="repeat"||s.k==="hear")speak(s.w.ex);else if(s.k==="pick")speak(s.w.es)}
+function lessonCheck(){
+  const s=LES.steps[LES.i];if(!s||LES.phase!=="answer")return;let ok=false;
+  if(s.k==="build")ok=LES.ans.map(x=>x.t).join(" ")===lesWords(s.w.ex).join(" ");
+  else if(s.k==="pick")ok=LES.sel!==null&&LES.opts[LES.sel].es===s.w.es;
+  else if(s.k==="hear")ok=compare(s.w.ex,LES.typed).pct>=75;
+  else if(s.k==="repeat")ok=!!(LES.heard&&LES.heard.pct>=60);
+  else if(s.k==="pairs")ok=true;
+  lessonGrade(ok);
+}
+function lessonGrade(ok){const s=LES.steps[LES.i];LES.phase="checked";LES.ok=ok;lesSfx(ok);
+  const grade=ok?"ok":"hard";if(s.k==="pairs")s.ws.forEach(w=>rateVocab(w.es,grade));else rateVocab(s.w.es,grade);
+  if(ok){LES.right++;LES.combo++;if(LES.combo===3||LES.combo===5||LES.combo===8){LES.stars+=LES.combo;D.stars+=LES.combo;persist()}}
+  else{LES.wrong++;LES.combo=0;
+    /* כמו בדואולינגו: תרגיל שטעית בו חוזר בסוף השיעור */
+    if(!s.again){LES.steps.push(Object.assign({again:true},s))}}
+  render();if(ok&&SCENE.burst)SCENE.burst(root.querySelector(".lsheet"));
+  if(ok)speak(LPRAISE[Math.floor(Math.random()*LPRAISE.length)]);else if(s.k!=="pairs")speak(s.w.ex);
+}
+function lessonNext(){
+  if(LES.i===4&&!LES.bonus){LES.bonus=true;LES.stars+=3;D.stars+=3;persist();LES.phase="bonus";render();lesSfx(true);return}
+  LES.i++;if(LES.i>=LES.steps.length){LES.done=true;pathDone("vocab");bumpDay();render();speak("¡Terminamos! Muy bien.");return}
+  lessonPrep();render();lessonSpeakPrompt();
+}
+function lessonExit(){try{speechSynthesis.cancel()}catch(e){}ui.tab=LES.topic?"topic":(LES.from==="today"?"today":"topics");if(LES.topic)ui.topic=LES.topic;render()}
+/* זוגות: לחיצה משמאל ומימין */
+function lessonPair(side,i){const p=LES.pairs;if(!p||p.shake)return;const w=side==="a"?p.left[i]:p.right[i];if(p.hit.has(w.es))return;
+  if(side==="a"){p.a=p.a===i?null:i;if(side==="a")speak(w.es)}else p.b=p.b===i?null:i;
+  if(p.a!==null&&p.b!==null){
+    if(p.left[p.a].es===p.right[p.b].es){p.hit.add(w.es);p.a=p.b=null;lesSfx(true);render();if(p.hit.size>=p.left.length)setTimeout(()=>lessonGrade(true),350);return}
+    p.shake=true;render();lesSfx(false);LES.wrong++;LES.combo=0;setTimeout(()=>{p.a=p.b=null;p.shake=false;render()},600);return}
+  render();
+}
+views.lesson=()=>{
+  const s=LES.steps[LES.i];const n=LES.steps.length;const pct=Math.round(100*LES.i/Math.max(1,n));
+  let h='<div class="lhead"><button class="iconbtn" data-les-exit aria-label="יציאה">✕</button><div class="lbar"><i style="width:'+pct+'%"></i></div>'+(LES.combo>=2?'<span class="lcombo">🔥 x'+LES.combo+'</span>':'<span class="lstar num">⭐ '+LES.stars+'</span>')+'</div>';
+  if(LES.done||!s){
+    return h+'<div class="card hero"><div class="big">'+(LES.wrong===0?"🏆":"🎉")+'</div><div class="lbl">סיימת את השיעור!</div><div class="stats" style="margin-top:14px"><div class="stat"><div class="v num">'+LES.right+'</div><div class="l">נכונות</div></div><div class="stat"><div class="v num">⭐ '+LES.stars+'</div><div class="l">כוכבים</div></div><div class="stat"><div class="v num">'+Math.round(100*LES.right/Math.max(1,LES.right+LES.wrong))+'%</div><div class="l">דיוק</div></div></div><button class="btn go wide big" data-les-again style="margin-top:14px">עוד שיעור</button><button class="btn ghost wide" data-les-exit style="margin-top:8px">חזרה</button></div>';
+  }
+  if(LES.phase==="bonus")return h+'<div class="card hero"><div class="lchest">🎁</div><div class="big" style="color:var(--gold)">+3 ⭐</div><div class="lbl">בונוס על חצי שיעור</div><button class="btn go wide big" data-les-next style="margin-top:16px">המשך</button></div>';
+  const TITLE={build:"בנה את המשפט בספרדית",pick:"מה זה אומר?",repeat:"חזור אחרי אבא",hear:"הקלד מה ששמעת",pairs:"לחץ על הזוגות התואמים"}[s.k];
+  h+='<h2 class="ltitle">'+TITLE+(s.again?' <span class="pill gold">חזרה</span>':'')+'</h2>';
+  h+='<div class="card lcard">';
+  const avatar=(txt,lang,spk)=>'<div class="lchar"><div class="lava">'+(s.k==="repeat"||s.k==="hear"?"🧔":"☀️")+'</div><div class="lbub"'+(lang==="es"?' lang="es" dir="ltr"':'')+'>'+(spk?'<button class="iconbtn lspk" data-speak="'+esc(spk)+'">🔊</button> ':'')+esc(txt)+'</div></div>';
+  if(s.k==="build"){
+    h+=avatar(s.w.exhe,"he");
+    h+='<div class="lans" dir="ltr">'+(LES.ans.length?LES.ans.map((x,i)=>'<button class="ltile" data-les-unpick="'+i+'" '+(LES.phase!=="answer"?"disabled":"")+'>'+esc(x.t)+'</button>').join(""):'<span class="lph"></span>')+'</div><div class="lsep"></div>';
+    h+='<div class="lbank" dir="ltr">'+LES.bank.map((x)=>{const used=LES.ans.some(a=>a.i===x.i);return '<button class="ltile'+(used?" used":"")+'" data-les-pick="'+x.i+'" '+(used||LES.phase!=="answer"?"disabled":"")+'>'+esc(x.t)+'</button>'}).join("")+'</div>';
+  } else if(s.k==="pick"){
+    h+=avatar(s.w.es,"es",s.w.es);
+    h+='<div class="lopts">'+LES.opts.map((o,i)=>'<button class="lopt'+(LES.sel===i?" sel":"")+(LES.phase==="checked"?(o.es===s.w.es?" good":(i===LES.sel?" bad":"")):"")+'" data-les-opt="'+i+'" '+(LES.phase!=="answer"?"disabled":"")+'><span class="n num">'+(i+1)+'</span>'+esc(o.he)+'</button>').join("")+'</div>';
+  } else if(s.k==="repeat"){
+    h+=avatar(s.w.ex,"es",s.w.ex)+'<div class="hint" style="text-align:center;margin:-4px 0 10px">'+esc(s.w.exhe)+'</div>';
+    h+='<div style="text-align:center"><button class="lmic mic'+(LES.heard?(LES.heard.pct>=60?" ok":" bad"):"")+'" data-les-mic '+(LES.phase!=="answer"?"disabled":"")+'>🎤<small class="micl">'+(LES.heard?(LES.heard.pct>=60?"נשמע מעולה":"נסה שוב"):"לחץ ודבר")+'</small></button></div>';
+    if(LES.heard)h+='<div class="heard"><div class="words" lang="es">'+LES.heard.words.map((x,i)=>'<span class="'+(LES.heard.hit[i]?"ok":"miss")+'">'+esc(x)+'</span>').join(" ")+'</div></div>';
+    h+='<div style="text-align:center;margin-top:8px"><button class="btn ghost" data-les-cant style="min-height:40px;font-size:14px">אי אפשר לדבר עכשיו</button></div>';
+  } else if(s.k==="hear"){
+    h+='<div class="lchar"><div class="lava">🧔</div><div class="lbub"><button class="iconbtn lspk" data-speak="'+esc(s.w.ex)+'">🔊</button> <button class="iconbtn lspk" data-les-slow>🐢</button></div></div>';
+    h+='<input class="search" type="text" lang="es" dir="ltr" placeholder="הקלד בספרדית…" data-les-type value="'+esc(LES.typed)+'" autocomplete="off" autocapitalize="off" '+(LES.phase!=="answer"?"disabled":"")+'>';
+    if(LES.phase==="checked")h+='<div class="hint"><span class="es" lang="es" style="font-weight:700">'+esc(s.w.ex)+'</span> — '+esc(s.w.exhe)+'</div>';
+  } else if(s.k==="pairs"){
+    const p=LES.pairs;
+    h+='<div class="lpairs"><div class="lcol" dir="ltr">'+p.left.map((w,i)=>'<button class="lpair'+(p.hit.has(w.es)?" hit":"")+(p.a===i?(p.shake?" bad":" sel"):"")+'" data-les-pa="'+i+'" '+(p.hit.has(w.es)?"disabled":"")+' lang="es">'+esc(w.es)+'</button>').join("")+'</div><div class="lcol">'+p.right.map((w,i)=>'<button class="lpair'+(p.hit.has(w.es)?" hit":"")+(p.b===i?(p.shake?" bad":" sel"):"")+'" data-les-pb="'+i+'" '+(p.hit.has(w.es)?"disabled":"")+'>'+esc(w.he.split(" / ")[0])+'</button>').join("")+'</div></div>';
+  }
+  h+='</div>';
+  /* התחתית: "בדוק" או הגיליון */
+  if(LES.phase==="answer"){
+    if(s.k!=="pairs"){const can=s.k==="build"?LES.ans.length>0:s.k==="pick"?LES.sel!==null:s.k==="hear"?LES.typed.trim().length>0:!!LES.heard;
+      h+='<div class="lfoot"><button class="btn go wide big" data-les-check '+(can?"":"disabled")+'>בדוק</button></div>'}
+  } else {
+    const w=s.w||s.ws[0];
+    h+='<div class="lsheet '+(LES.ok?"good":"bad")+'"><div class="lt">'+(LES.ok?"✅ "+["כל הכבוד!","מעולה!","בדיוק!","יפה מאוד!"][LES.right%4]:"✗ לא בדיוק")+'</div>'+
+      (s.k!=="pairs"?'<div class="lx"><span class="es" lang="es">'+esc(s.k==="pick"?s.w.es:s.w.ex)+'</span> — '+esc(s.k==="pick"?s.w.he:s.w.exhe)+(s.w.note?'<br>💡 '+esc(s.w.note):'')+'</div>':'')+
+      (LES.ok?'':'<div class="hint" style="margin:4px 0 0">התרגיל יחזור בסוף השיעור.</div>')+
+      '<button class="btn wide big" data-les-next style="margin-top:12px;background:#fff;color:var(--ink)">המשך</button></div>';
+  }
+  return h;
+};
+Object.assign(TAB_OF,{lesson:"today"});
+(function(){const s=document.createElement("style");s.textContent=
+ '.lhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}.lbar{flex:1;height:14px;border-radius:7px;background:var(--card2);overflow:hidden}.lbar i{display:block;height:100%;background:linear-gradient(90deg,#58CC02,#89E219);border-radius:7px;transition:width .5s cubic-bezier(.2,.8,.2,1);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}'+
+ '.lcombo{font-weight:900;color:#FF9600;animation:lpop .35s}.lstar{font-weight:800;color:var(--gold)}'+
+ '.ltitle{font-size:22px;font-weight:900;margin:4px 0 12px}'+
+ '.lchar{display:flex;align-items:flex-end;gap:10px;margin:6px 0 14px}.lava{width:64px;height:64px;border-radius:50%;background:var(--card);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:36px;flex:none;box-shadow:var(--shadow);animation:lbob 2.4s ease-in-out infinite}'+
+ '.lbub{position:relative;background:var(--card);border:2px solid var(--brd);border-radius:16px;padding:12px 14px;font-size:19px;font-weight:700;animation:lpop .3s;max-width:100%}.lbub::before{content:"";position:absolute;inset-inline-start:-10px;bottom:16px;border:8px solid transparent;border-inline-end-color:var(--brd);border-inline-start:0}.lbub .lspk{min-width:36px;min-height:36px;font-size:16px;vertical-align:middle}'+
+ '.lans{min-height:60px;display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}.lsep{height:2px;background:var(--brd);margin:0 0 14px}.lbank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}'+
+ '.ltile{min-height:46px;padding:0 14px;border-radius:12px;background:var(--card);border:2px solid var(--brd);box-shadow:0 4px 0 var(--brd);font-weight:700;font-size:17px;font-family:inherit;direction:ltr;transition:transform .12s;animation:lpop .2s}.ltile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brd)}.ltile.used{opacity:.25;box-shadow:none;transform:none}'+
+ '.lopts{display:flex;flex-direction:column;gap:10px}.lopt{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border-radius:14px;background:var(--card);border:2px solid var(--brd);box-shadow:0 4px 0 var(--brd);font-weight:700;font-size:18px;text-align:start;transition:transform .12s}.lopt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brd)}.lopt .n{width:28px;height:28px;border-radius:8px;border:2px solid var(--brd);display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink3);flex:none}'+
+ '.lopt.sel{border-color:#1CB0F6;background:rgba(28,176,246,.12);box-shadow:0 4px 0 #1CB0F6}.lopt.sel .n{border-color:#1CB0F6;color:#1CB0F6}.lopt.good{border-color:#58CC02;background:rgba(88,204,2,.14);box-shadow:0 4px 0 #58CC02}.lopt.bad{border-color:#FF4B4B;background:rgba(255,75,75,.12);box-shadow:0 4px 0 #FF4B4B}'+
+ '.lmic{width:150px;height:150px;border-radius:50%;background:linear-gradient(180deg,#1CB0F6,#1899D6);color:#fff;font-size:52px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 8px 0 #1484B8,0 14px 30px rgba(28,176,246,.35);transition:transform .12s;margin:8px 0}.lmic:active{transform:translateY(6px);box-shadow:0 2px 0 #1484B8}.lmic small{font-size:13px;font-weight:700}.lmic.ok{background:linear-gradient(180deg,#58CC02,#46A302);box-shadow:0 8px 0 #3A8A00}.lmic.bad{background:linear-gradient(180deg,#FF9600,#E08600);box-shadow:0 8px 0 #B86E00}.lmic.listening{animation:pulse 1s infinite}'+
+ '.lpairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lcol{display:flex;flex-direction:column;gap:10px}.lpair{min-height:60px;padding:8px 10px;border-radius:14px;background:var(--card);border:2px solid var(--brd);box-shadow:0 4px 0 var(--brd);font-weight:700;font-size:17px;transition:transform .12s}.lpair:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brd)}.lpair.sel{border-color:#1CB0F6;background:rgba(28,176,246,.12);box-shadow:0 4px 0 #1CB0F6}.lpair.hit{opacity:.3;border-color:#58CC02;box-shadow:none;animation:none}.lpair.bad{border-color:#FF4B4B;background:rgba(255,75,75,.12);animation:lshake .5s}'+
+ '.btn.go{background:linear-gradient(180deg,#58CC02,#4CAF02);color:#fff;box-shadow:0 5px 0 #3E9A00;border-radius:16px;letter-spacing:.02em;text-transform:none}.btn.go:active{transform:translateY(4px);box-shadow:0 1px 0 #3E9A00}.btn.go[disabled]{background:var(--card2);color:var(--ink3);box-shadow:0 5px 0 var(--brd);opacity:1}'+
+ '.lfoot{margin-top:18px}.lcard{padding:16px}'+
+ '.lsheet{margin-top:18px;padding:16px;border-radius:20px 20px 0 0;animation:lup .32s cubic-bezier(.2,.8,.2,1);margin-inline:-16px;padding-inline:20px;padding-bottom:20px}.lsheet.good{background:#D7FFB8;color:#58A700}.lsheet.bad{background:#FFDFE0;color:#EA2B2B}.lsheet .lt{font-size:22px;font-weight:900}.lsheet .lx{margin-top:6px;font-size:16px;color:inherit}.lsheet .lx .es{font-weight:800}'+
+ ':root[data-theme="dark"] .lsheet.good,:root[data-scene="night"] .lsheet.good{background:#1F3B12;color:#9BE86A}:root[data-theme="dark"] .lsheet.bad,:root[data-scene="night"] .lsheet.bad{background:#3B1414;color:#FF9A9A}'+
+ '.lchest{font-size:84px;animation:lchest .8s cubic-bezier(.3,1.6,.4,1)}'+
+ '@keyframes lpop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}@keyframes lup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}@keyframes lshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}@keyframes lbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes lchest{from{transform:scale(.2) rotate(-20deg)}to{transform:none}}'+
+ '.lesson-cta{background:linear-gradient(135deg,#58CC02,#2FA000);color:#fff;border:0}.lesson-cta .hint{color:rgba(255,255,255,.9)}.lesson-cta .btn{background:#fff;color:#2FA000;box-shadow:0 4px 0 rgba(0,0,0,.15)}';
+ document.head.appendChild(s)})();
+/* כניסה: דף הבית (למעלה, לפני הסטטיסטיקה), ומסך הנושא */
+(function(){const base=views.today;views.today=()=>{let h=base();
+  const card='<div class="card lesson-cta" style="margin-top:12px"><div class="row"><div class="grow"><b style="font-size:18px">▶ שיעור של 3 דקות</b><div class="hint" style="margin-top:2px">10 תרגילים מתחלפים: אריחים, דיבור, זוגות, הקלדה. ⭐ '+D.stars+'</div></div><button class="btn big" data-lesson-start>התחל</button></div></div>';
+  const i=h.indexOf('<div class="stats">');return i>=0?h.slice(0,i)+card+h.slice(i):h+card}})();
+(function(){const base=views.topic;views.topic=()=>{let h=base();
+  const k='<div class="ctrls" style="margin-top:0"><button class="btn primary" data-learn-topic>';const i=h.indexOf(k);
+  if(i>=0)h=h.slice(0,i)+'<button class="btn go wide big" data-lesson-topic style="margin-bottom:10px">▶ שיעור על הנושא</button>'+h.slice(i);
+  return h}})();
+function bind7(){
+  const $=(s)=>root.querySelector(s), $$=(s)=>[...root.querySelectorAll(s)];
+  const ls=$("[data-lesson-start]");if(ls)ls.onclick=()=>lessonStart(null,"today");
+  const lt=$("[data-lesson-topic]");if(lt)lt.onclick=()=>lessonStart(ui.topic,"topic");
+  if(ui.tab!=="lesson")return;
+  $$("[data-les-exit]").forEach(b=>b.onclick=lessonExit);
+  const la=$("[data-les-again]");if(la)la.onclick=()=>lessonStart(LES.topic,LES.from);
+  $$("[data-les-pick]").forEach(b=>b.onclick=()=>{const x=LES.bank.find(t=>t.i===+b.dataset.lesPick);if(x&&!LES.ans.includes(x)){LES.ans.push(x);speak(x.t);render()}});
+  $$("[data-les-unpick]").forEach(b=>b.onclick=()=>{LES.ans.splice(+b.dataset.lesUnpick,1);render()});
+  $$("[data-les-opt]").forEach(b=>b.onclick=()=>{LES.sel=+b.dataset.lesOpt;render()});
+  $$("[data-les-pa]").forEach(b=>b.onclick=()=>lessonPair("a",+b.dataset.lesPa));
+  $$("[data-les-pb]").forEach(b=>b.onclick=()=>lessonPair("b",+b.dataset.lesPb));
+  const lm=$("[data-les-mic]");if(lm)lm.onclick=()=>{const s=LES.steps[LES.i];listen(alts=>{let best=null;alts.forEach(a=>{const r=compare(s.w.ex,a);r.raw=a;if(!best||r.pct>best.pct)best=r});LES.heard=best;render();if(best.pct>=60)setTimeout(()=>lessonCheck(),400)})};
+  const lc=$("[data-les-cant]");if(lc)lc.onclick=()=>{const s=LES.steps[LES.i];s.k="build";lessonPrep();render()};
+  const ti=$("[data-les-type]");if(ti){ti.oninput=()=>{LES.typed=ti.value;const c=$("[data-les-check]");if(c)c.disabled=!LES.typed.trim()};ti.onkeydown=e=>{if(e.key==="Enter"&&LES.typed.trim())lessonCheck()};if(LES.phase==="answer"&&!LES.typed)setTimeout(()=>ti.focus(),50)}
+  const sl=$("[data-les-slow]");if(sl)sl.onclick=()=>{const r=D.settings.rate;D.settings.rate=0.6;speak(LES.steps[LES.i].w.ex,()=>{D.settings.rate=r});setTimeout(()=>{D.settings.rate=r},100)};
+  const ck=$("[data-les-check]");if(ck)ck.onclick=()=>lessonCheck();
+  const nx=$("[data-les-next]");if(nx)nx.onclick=()=>lessonNext();
+  $$("[data-speak]").forEach(b=>b.onclick=()=>speak(b.dataset.speak));
 }
 
 /* ============================================================================
