@@ -281,7 +281,7 @@ const UNITS=[
  {id:"y3",es:"Entiendo bastante, pero me cuesta hablar.",he:"אני מבין לא רע, אבל קשה לי לדבר.",pr:"אן-*טיֶנ*-דו באס-*טאן*-טה, *פֶ*-רו מה *קוּאֶס*-טה א-*בלאר*",note:"המשפט שפותח כל שיחה ומוריד לחץ. אחריו כולם מדברים לאט יותר."},
  {id:"y4",es:"Estoy aprendiendo castellano.",he:"אני לומד ספרדית.",pr:"אס-*טוי* א-פרן-*דיֶנ*-דו קאס-טה-*שא*-נו"},
  {id:"y5",es:"Soy electricista. Tengo mi propia empresa.",he:"אני חשמלאי. יש לי עסק משלי.",pr:"סוי א-לק-טרי-*סיס*-טה. *טנ*-גו מי *פרו*-פיה אמ-*פרֶ*-סה"},
- {id:"y6",es:"Laburo en instalaciones eléctricas.",he:"אני עובד בהתקנות חשמל.",pr:"לא-*בו*-רו אן אינס-טא-לא-*סיו*-נס א-*לק*-טרי-קאס"},
+ {id:"y6",es:"Laburo mucho, pero me gusta lo que hago.",he:"אני עובד הרבה, אבל אוהב את מה שאני עושה.",pr:"לא-*בו*-רו *מו*-צ'ו, *פֶ*-רו מה *גוס*-טה לו קה *א*-גו"},
  {id:"y7",es:"Tengo un hijo de cinco años.",he:"יש לי בן בן חמש.",pr:"*טנ*-גו און *אי*-חו דה *סינ*-קו *א*-ניוס"},
  {id:"y8",es:"Vivo cerca de Tel Aviv.",he:"אני גר ליד תל אביב.",pr:"*בי*-בו *סר*-קה דה טל א-*ביב*"},
  {id:"y9",es:"Entreno en el gimnasio casi todos los días.",he:"אני מתאמן בחדר כושר כמעט כל יום.",pr:"אן-*טרֶ*-נו אן אל חים-*נא*-סיו *קא*-סי *טו*-דוס לוס *די*-אס"},
@@ -399,7 +399,7 @@ const SLANG=[
  {w:"de más",m:"מדהים, מעולה",ex:"La comida estaba de más.",exhe:"האוכל היה מדהים."},
  {w:"zarpado",m:"מטורף (במובן טוב)",ex:"¡Qué zarpado ese gol!",exhe:"איזה גול מטורף!"},
  {w:"cheto / cheta",m:"פלצן, יוקרתי",ex:"Un barrio re cheto.",exhe:"שכונה ממש יוקרתית."},
- {w:"trucho",m:"מזויף, לא אמיתי",ex:"Ese cable es trucho.",exhe:"הכבל הזה מזויף."},
+ {w:"trucho",m:"מזויף, לא אמיתי",ex:"Ese reloj es trucho.",exhe:"השעון הזה מזויף."},
  {w:"acá / allá",m:"פה / שם (במקום aquí / allí)",ex:"Vení acá.",exhe:"בוא הנה."},
  {w:"ahora / ahorita",m:"עכשיו. ahorita = עוד רגע (ולא בטוח שבקרוב)",ex:"Ahora voy.",exhe:"אני כבר בא."},
  {w:"nomás",m:"רק / סתם, בסוף משפט",ex:"Pasá nomás.",exhe:"תעבור, בכיף."},
@@ -777,6 +777,7 @@ function bind(){
   bindTilt();
   bind3();
   bindPlace();
+  bind4();
   $$("[data-listen-unit]").forEach(b=>b.onclick=()=>{const u=UNITS.find(x=>x.id===b.dataset.listenUnit);listenStart(u.phrases.map(p=>Object.assign({unit:u.id},p)).sort(()=>Math.random()-0.5).slice(0,5))});
   /* בדיקת מיקרופון: קודם מודדים אם בכלל מגיע קול מהמכשיר (3 שניות), ורק אחר כך
      מנסים זיהוי. ב-03/12 התברר שהמיקרופון במחשב של שחף "מושתק" ברמת המערכת —
@@ -1024,7 +1025,7 @@ function bindTilt(){
    המשפחה של שחף בבואנוס איירס). בלי לבבות, בלי ליגות — החלטת שחף.
    ============================================================================ */
 
-/* --- אוצר מילים לפי רמות. lvl 4 = מילים של חשמלאי, כי זה מה שהוא יצטרך לספר לאבא --- */
+/* --- אוצר מילים לפי רמות (הנושא של כל מילה — TOPIC_OF בסעיף 11; מילות החשמל הוסרו ב-4.0 לבקשת שחף) --- */
 const VOCAB=[
  {lvl:1,es:"hola",he:"שלום",pr:"*או*-לה",ex:"Hola, ¿cómo andás?",exhe:"היי, מה קורה?"},
  {lvl:1,es:"chau",he:"ביי",pr:"צ'או",ex:"Chau, nos vemos.",exhe:"ביי, נתראה."},
@@ -1270,8 +1271,7 @@ function quizPrep(){const w=QUIZ.q[QUIZ.i];if(!w)return;QUIZ.dir=Math.random()<0
   const pool=VOCAB.filter(x=>x.es!==w.es&&Math.abs(x.lvl-w.lvl)<=1).sort(()=>Math.random()-0.5).slice(0,3);QUIZ.opts=[w,...pool].sort(()=>Math.random()-0.5)}
 views.words=()=>{
   const l=level(),nx=nextLevelAt(),open=vocabOpen(),due=vocabDue();
-  let h=hdr("מילים","אוצר מילים שנפתח ככל שאתה שולט ביותר משפטים");
-  h+='<div class="seg" data-seg="wordsTab" style="margin-bottom:12px"><button data-val="vocab" aria-selected="'+(ui.wordsTab!=="slang")+'">אוצר מילים</button><button data-val="slang" aria-selected="'+(ui.wordsTab==="slang")+'">סלנג</button></div>';
+  let h=hdr("מילים לפי רמה","אוצר מילים שנפתח ככל שאתה שולט ביותר משפטים",true);
   if(ui.wordsTab==="slang"){
     h+='<input class="search" type="search" placeholder="חיפוש…" value="'+esc(ui.search)+'" data-search>';
     const q=norm(ui.search);const list=SLANG.filter(s=>!q||norm(s.w).includes(q)||s.m.includes(ui.search)||norm(s.ex).includes(q)||s.exhe.includes(ui.search));
@@ -1280,7 +1280,7 @@ views.words=()=>{
   }
   h+='<div class="card"><div class="row"><div class="grow"><b>רמה '+l+'</b> · '+open.length+' מילים פתוחות</div><span class="pill gold">'+mastered()+' משפטים נשלטים</span></div>'+
      (nx?'<div class="prog" style="height:8px;border-radius:4px;background:var(--card2);margin-top:10px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(100*mastered()/nx)+'%;background:var(--accent)"></i></div><div class="hint">רמה '+(l+1)+' נפתחת ב-'+nx+' משפטים נשלטים (משפט "נשלט" = סימנת אותו קל/בסדר מספיק פעמים שהוא חוזר רק אחרי 3 ימים ומעלה)</div>':'<div class="hint">הגעת לרמה הגבוהה. כשתגיד לי מילים שאבא אומר — נוסיף רמה 5.</div>')+
-     '<button class="btn primary wide big" data-quiz style="margin-top:14px" '+(open.length<4?"disabled":"")+'>🧠 מבחן: '+(due.length?due.length+" מילים מחכות":"סיבוב של 8")+'</button></div>';
+     '<button class="btn primary wide big" data-quiz style="margin-top:14px" '+(open.length<4?"disabled":"")+'>🧠 מבחן בלי סוף'+(due.length?' · '+due.length+' מילים מחכות':'')+'</button></div>';
   for(let lv=1;lv<=MAX_LEVEL;lv++){const ws=VOCAB.filter(w=>w.lvl===lv);const locked=lv>l;
     h+='<h2>רמה '+lv+(locked?' 🔒':'')+'</h2>';
     if(locked){h+='<div class="hint">'+ws.length+' מילים. ייפתחו ב-'+LEVELS[lv-1]+' משפטים נשלטים.</div>';continue}
@@ -1490,6 +1490,716 @@ function bindPlace(){
   const ps=$("[data-place-skip]");if(ps)ps.onclick=()=>{applyPlacement(1);PLACE.on=false;PLACE.result=null;ui.tab="today";render()};
   const pd=$("[data-place-done]");if(pd)pd.onclick=()=>{PLACE.result=null;ui.tab="today";render()};
   const pr=$("[data-place-again]");if(pr)pr.onclick=()=>placeStart();
+}
+
+/* ============================================================================
+   11. גרסה 4.0 — נושאים, מקצועות, מבחן חכם ושיחה חופשית
+   ----------------------------------------------------------------------------
+   שחף (04/12/2026): "שיוכלו לעבוד בה בלי הגבלת זמן", "יד חופשית בשיחה — אם זה
+   מסתדר בהגיון השיחה תמשיך, ואם לא זה יתקן אותי", אזור ללמידה רגילה ואזור
+   נפרד לסלנג, בלי מילים טכניות של חשמל, אזור מקצועות, יותר מילים, מילה
+   שנכשלת בה חוזרת, אפשרות "לא יודע", מסיחים שמבלבלים באמת, ומפה של נושאים.
+   ============================================================================ */
+
+/* --- בלי מילים טכניות של חשמל (בקשת שחף). מה שנשאר ברמה 4 הוא יומיומי --- */
+(function(){const drop=new Set(["enchufe","cable","tablero","llave de luz","la térmica","obra","herramienta","cobrar","presupuesto"]);
+  for(let i=VOCAB.length-1;i>=0;i--)if(drop.has(VOCAB[i].es))VOCAB.splice(i,1)})();
+
+/* --- הנושאים (המפה). כל מילה שייכת לנושא אחד --- */
+const TOPICS=[
+ {id:"greet",emo:"👋",name:"ברכות ונימוסים",desc:"שלום, תודה, סליחה, נעים מאוד"},
+ {id:"family",emo:"👨‍👩‍👦",name:"משפחה",desc:"אבא, אמא, סבתא, בן דוד, גיס"},
+ {id:"food",emo:"🥩",name:"אוכל ושתייה",desc:"אסאדו, קפה, לחם, ארוחות, קינוח"},
+ {id:"city",emo:"🚕",name:"בעיר ובדרכים",desc:"רחוב, אוטובוס, מונית, שכונה, כיוונים"},
+ {id:"travel",emo:"✈️",name:"טיולים",desc:"שדה תעופה, מזוודה, מלון, חוף"},
+ {id:"time",emo:"⏰",name:"זמן וימים",desc:"היום, מחר, ימי השבוע, שעה"},
+ {id:"feel",emo:"💭",name:"רגשות ומצב",desc:"עייף, שמח, לחוץ, אוהב את זה"},
+ {id:"work",emo:"💼",name:"עבודה ולימודים",desc:"בוס, משכורת, פגישה, בית ספר"},
+ {id:"jobs",emo:"👩‍🏫",name:"מקצועות",desc:"מורה, גננת, כבאי, רופא, שרברב"},
+ {id:"home",emo:"🏠",name:"בית ויום־יום",desc:"מטבח, מקרר, מפתח, בגדים, שכן"},
+ {id:"body",emo:"🩺",name:"גוף ובריאות",desc:"ראש, יד, כואב לי, תרופה"},
+ {id:"num",emo:"🔢",name:"מספרים וכמויות",desc:"1 עד 1000, הרבה, מעט, חצי"},
+ {id:"shop",emo:"🛍️",name:"קניות וכסף",desc:"מחיר, כרטיס, מזומן, מבצע"},
+ {id:"weather",emo:"☀️",name:"מזג אוויר",desc:"חם, קר, גשם, הלחות של בואנוס איירס"},
+ {id:"sport",emo:"⚽",name:"ספורט וכושר",desc:"כדורגל, חדר כושר, לרוץ, משקולות"},
+ {id:"verbs",emo:"🏃",name:"פעלים שחייבים",desc:"ללכת, לבוא, לרצות, להבין, לעזור"},
+ {id:"talk",emo:"💬",name:"מילות שיחה",desc:"נראה לי, ברצינות, האמת ש-, כלומר"},
+];
+/* הנושא של המילים שכבר היו באפליקציה (לפי המילה בספרדית) */
+const TOPIC_OF={"hola":"greet","chau":"greet","gracias":"greet","por favor":"greet","bien":"feel","mal":"feel","hoy":"time","mañana":"time","agua":"food","casa":"home","plata":"shop","laburo":"work","comida":"food","sí / no":"talk","dale":"talk",
+ "familia":"family","hijo / hija":"family","viejo / vieja":"family","hermano":"family","amigo":"family","lindo":"feel","caro / barato":"shop","cansado":"feel","tengo hambre":"food","tengo sed":"food","calor / frío":"weather","nene / nena":"family","abuela":"family","primo":"family","milanesa":"food",
+ "temprano / tarde":"time","cerca / lejos":"city","derecha / izquierda":"city","siempre / nunca":"time","ahora":"time","después":"time","semana":"time","fin de semana":"time","cumpleaños":"family","vuelo":"travel","partido":"sport","golazo":"sport","brindis":"food","carne":"food","jugoso":"food",
+ "la luz":"home","lámpara":"home","cliente":"work","arreglar":"home","no anda":"home","cargador":"home",
+ "¿qué onda?":"talk","me parece":"talk","tener ganas":"feel","quedar":"verbs","la mitad":"num","de vez en cuando":"time","hace falta":"talk","me cuesta":"feel","en serio":"talk","igual":"talk","por suerte":"talk","ojalá":"talk","ponerse":"verbs","extrañar":"feel","apurate":"talk",
+ "sin embargo":"talk","vale la pena":"talk","a lo mejor":"talk","darse cuenta":"verbs","acostumbrarse":"verbs","en cuanto":"talk","aunque":"talk","o sea":"talk","la verdad que":"talk","ni idea":"talk","hacerse el":"talk","estar al pedo":"feel","a la larga":"talk","conviene":"talk","che, decime":"talk"};
+VOCAB.forEach(w=>{if(!w.top)w.top=TOPIC_OF[w.es]||"talk"});
+
+/* --- אוצר מילים חדש, לפי נושאים. אותו מבנה, בתוספת top --- */
+VOCAB.push(
+ /* ברכות ונימוסים */
+ {lvl:1,top:"greet",es:"buen día",he:"בוקר טוב",pr:"בוּאן *די*-אה",ex:"Buen día, ¿cómo andás?",exhe:"בוקר טוב, מה קורה?",note:"ביחיד — לא buenos días כמו בספרד."},
+ {lvl:1,top:"greet",es:"buenas tardes",he:"צהריים טובים / ערב טוב",pr:"*בוּאֶ*-נאס *טאר*-דס",ex:"Buenas tardes, mozo.",exhe:"ערב טוב, מלצר."},
+ {lvl:1,top:"greet",es:"buenas noches",he:"לילה טוב",pr:"*בוּאֶ*-נאס *נו*-צ'ס",ex:"Buenas noches, que descanses.",exhe:"לילה טוב, שתנוח."},
+ {lvl:1,top:"greet",es:"de nada",he:"על לא דבר",pr:"דה *נא*-דה",ex:"—Gracias. —De nada.",exhe:"—תודה. —על לא דבר."},
+ {lvl:1,top:"greet",es:"perdón",he:"סליחה",pr:"פר-*דון*",ex:"Perdón, ¿tenés hora?",exhe:"סליחה, יש לך שעה?"},
+ {lvl:2,top:"greet",es:"permiso",he:"סליחה (לעבור)",pr:"פר-*מי*-סו",ex:"Permiso, quiero pasar.",exhe:"סליחה, אני רוצה לעבור."},
+ {lvl:1,top:"greet",es:"mucho gusto",he:"נעים מאוד",pr:"*מו*-צ'ו *גוס*-טו",ex:"Mucho gusto, soy Shahaf.",exhe:"נעים מאוד, אני שחף."},
+ {lvl:2,top:"greet",es:"hasta luego",he:"להתראות",pr:"*אס*-טה *לוּאֶ*-גו",ex:"Hasta luego, nos vemos.",exhe:"להתראות, נתראה."},
+ {lvl:2,top:"greet",es:"bienvenido",he:"ברוך הבא",pr:"ביין-בה-*ני*-דו",ex:"¡Bienvenido a casa!",exhe:"ברוך הבא הביתה!"},
+ {lvl:2,top:"greet",es:"¡salud!",he:"לחיים! / לבריאות!",pr:"סא-*לוד*",ex:"¡Salud! Por la familia.",exhe:"לחיים! לכבוד המשפחה."},
+ {lvl:1,top:"greet",es:"¿cómo te llamás?",he:"איך קוראים לך?",pr:"*קו*-מו טה שא-*מאס*",ex:"Hola, ¿cómo te llamás?",exhe:"היי, איך קוראים לך?",note:"ll = ש: שא-מאס. וההטעמה בסוף, כי זה vos."},
+ {lvl:3,top:"greet",es:"disculpá",he:"סליחה (לפנות למישהו)",pr:"דיס-קול-*פא*",ex:"Disculpá, ¿la estación?",exhe:"סליחה, התחנה?"},
+ /* משפחה */
+ {lvl:1,top:"family",es:"mamá / papá",he:"אמא / אבא",pr:"מא-*מא* / פא-*פא*",ex:"Mi papá es argentino.",exhe:"אבא שלי ארגנטינאי."},
+ {lvl:2,top:"family",es:"hermana",he:"אחות",pr:"אר-*מא*-נה",ex:"Mi hermana vive lejos.",exhe:"אחותי גרה רחוק."},
+ {lvl:2,top:"family",es:"abuelo",he:"סבא",pr:"א-*בוּאֶ*-לו",ex:"Mi abuelo era de Italia.",exhe:"סבא שלי היה מאיטליה."},
+ {lvl:2,top:"family",es:"tío / tía",he:"דוד / דודה",pr:"*טי*-או / *טי*-אה",ex:"Mi tía hace las mejores empanadas.",exhe:"דודה שלי מכינה את האמפנדות הכי טובות."},
+ {lvl:3,top:"family",es:"sobrino",he:"אחיין",pr:"סו-*ברי*-נו",ex:"Tengo dos sobrinos.",exhe:"יש לי שני אחיינים."},
+ {lvl:2,top:"family",es:"esposa / marido",he:"אישה (רעיה) / בעל",pr:"אס-*פו*-סה / מא-*רי*-דו",ex:"Mi esposa es israelí.",exhe:"אשתי ישראלית."},
+ {lvl:3,top:"family",es:"novia / novio",he:"חברה / חבר (זוג)",pr:"*נו*-ביה / *נו*-ביו",ex:"¿Tenés novia?",exhe:"יש לך חברה?"},
+ {lvl:2,top:"family",es:"padres",he:"הורים",pr:"*פא*-דרס",ex:"Mis padres viven en Israel.",exhe:"ההורים שלי גרים בישראל."},
+ {lvl:3,top:"family",es:"nieto",he:"נכד",pr:"*ניֶ*-טו",ex:"El nieto de mi papá.",exhe:"הנכד של אבא שלי."},
+ {lvl:4,top:"family",es:"cuñado",he:"גיס",pr:"קו-*ניא*-דו",ex:"Mi cuñado es de River.",exhe:"הגיס שלי אוהד ריבר."},
+ {lvl:4,top:"family",es:"suegra",he:"חמות",pr:"*סוּאֶ*-גרה",ex:"Mi suegra cocina muy bien.",exhe:"החמות שלי מבשלת טוב מאוד."},
+ {lvl:2,top:"family",es:"bebé",he:"תינוק",pr:"בה-*בֶ*",ex:"El bebé está durmiendo.",exhe:"התינוק ישן."},
+ {lvl:3,top:"family",es:"casado / soltero",he:"נשוי / רווק",pr:"קא-*סא*-דו / סול-*טֶ*-רו",ex:"Estoy casado, tengo un hijo.",exhe:"אני נשוי, יש לי בן."},
+ /* אוכל ושתייה */
+ {lvl:1,top:"food",es:"pan",he:"לחם",pr:"פאן",ex:"¿Hay pan?",exhe:"יש לחם?"},
+ {lvl:1,top:"food",es:"café",he:"קפה",pr:"קא-*פֶ*",ex:"Un café, por favor.",exhe:"קפה, בבקשה."},
+ {lvl:1,top:"food",es:"leche",he:"חלב",pr:"*לֶ*-צ'ה",ex:"Café con leche.",exhe:"קפה עם חלב."},
+ {lvl:2,top:"food",es:"cerveza",he:"בירה",pr:"סר-*בֶ*-סה",ex:"Una cerveza bien fría.",exhe:"בירה קרה־קרה.",note:"בסלנג: birra."},
+ {lvl:2,top:"food",es:"vino",he:"יין",pr:"*בי*-נו",ex:"Un vino de Mendoza.",exhe:"יין ממנדוסה."},
+ {lvl:2,top:"food",es:"pollo",he:"עוף",pr:"*פו*-שו",ex:"Pollo con papas.",exhe:"עוף עם תפוחי אדמה.",note:"ll = ש: פו-שו."},
+ {lvl:2,top:"food",es:"pescado",he:"דג (לאכילה)",pr:"פס-*קא*-דו",ex:"No como pescado.",exhe:"אני לא אוכל דגים."},
+ {lvl:2,top:"food",es:"huevo",he:"ביצה",pr:"*וּאֶ*-בו",ex:"Dos huevos fritos.",exhe:"שתי ביצי עין."},
+ {lvl:2,top:"food",es:"queso",he:"גבינה",pr:"*קֶ*-סו",ex:"Tostado de jamón y queso.",exhe:"טוסט עם נקניק וגבינה."},
+ {lvl:2,top:"food",es:"ensalada",he:"סלט",pr:"אן-סא-*לא*-דה",ex:"Una ensalada, por favor.",exhe:"סלט, בבקשה."},
+ {lvl:2,top:"food",es:"fruta",he:"פרי",pr:"*פרו*-טה",ex:"Comé más fruta.",exhe:"תאכל יותר פירות."},
+ {lvl:2,top:"food",es:"papa",he:"תפוח אדמה",pr:"*פא*-פה",ex:"Milanesa con papas fritas.",exhe:"שניצל עם צ'יפס.",note:"papa = תפוח אדמה, papá = אבא. ההטעמה משנה הכול."},
+ {lvl:1,top:"food",es:"empanada",he:"אמפנדה (כיסון ממולא)",pr:"אמ-פא-*נא*-דה",ex:"Dos empanadas de carne.",exhe:"שתי אמפנדות בשר."},
+ {lvl:2,top:"food",es:"dulce de leche",he:"ממרח חלב מתוק",pr:"*דול*-סה דה *לֶ*-צ'ה",ex:"Tostadas con dulce de leche.",exhe:"טוסטים עם דולסה דה לצ'ה."},
+ {lvl:2,top:"food",es:"helado",he:"גלידה",pr:"אה-*לא*-דו",ex:"¿Vamos por un helado?",exhe:"הולכים על גלידה?"},
+ {lvl:2,top:"food",es:"desayuno",he:"ארוחת בוקר",pr:"דס-א-*שו*-נו",ex:"¿Qué hay de desayuno?",exhe:"מה יש לארוחת בוקר?",note:"y = ש: דס-א-שו-נו."},
+ {lvl:2,top:"food",es:"almuerzo",he:"ארוחת צהריים",pr:"אל-*מוּאֶר*-סו",ex:"El almuerzo es a la una.",exhe:"ארוחת הצהריים באחת."},
+ {lvl:2,top:"food",es:"cena",he:"ארוחת ערב",pr:"*סֶ*-נה",ex:"Acá se cena tarde.",exhe:"פה אוכלים ארוחת ערב מאוחר."},
+ {lvl:3,top:"food",es:"postre",he:"קינוח",pr:"*פוס*-טרה",ex:"¿Qué hay de postre?",exhe:"מה יש לקינוח?"},
+ {lvl:1,top:"food",es:"rico",he:"טעים",pr:"*רי*-קו",ex:"¡Qué rico!",exhe:"איזה טעים!"},
+ {lvl:2,top:"food",es:"la cuenta",he:"החשבון",pr:"לה *קוּאֶנ*-טה",ex:"La cuenta, por favor.",exhe:"החשבון, בבקשה."},
+ {lvl:2,top:"food",es:"azúcar",he:"סוכר",pr:"א-*סו*-קאר",ex:"Sin azúcar, gracias.",exhe:"בלי סוכר, תודה."},
+ {lvl:3,top:"food",es:"jugo",he:"מיץ",pr:"*חו*-גו",ex:"Un jugo de naranja.",exhe:"מיץ תפוזים.",note:"בספרד אומרים zumo."},
+ {lvl:3,top:"food",es:"gaseosa",he:"משקה מוגז",pr:"גא-*סֶ*-או-סה",ex:"Una gaseosa, por favor.",exhe:"משקה מוגז, בבקשה."},
+ {lvl:3,top:"food",es:"facturas",he:"מאפים מתוקים",pr:"פאק-*טו*-ראס",ex:"Compré facturas para el mate.",exhe:"קניתי מאפים למאטה.",note:"לא חשבוניות! בבית קפה זה המאפים."},
+ /* בעיר ובדרכים */
+ {lvl:1,top:"city",es:"calle",he:"רחוב",pr:"*קא*-שה",ex:"¿En qué calle vivís?",exhe:"באיזה רחוב אתה גר?"},
+ {lvl:2,top:"city",es:"auto",he:"מכונית",pr:"*אאו*-טו",ex:"Vamos en auto.",exhe:"הולכים במכונית.",note:"בספרד coche."},
+ {lvl:2,top:"city",es:"colectivo",he:"אוטובוס",pr:"קו-לק-*טי*-בו",ex:"Tomo el colectivo.",exhe:"אני לוקח את האוטובוס.",note:"בסלנג: bondi."},
+ {lvl:3,top:"city",es:"subte",he:"רכבת תחתית",pr:"*סוב*-טה",ex:"El subte está lleno.",exhe:"הרכבת התחתית מלאה."},
+ {lvl:1,top:"city",es:"taxi",he:"מונית",pr:"*טאק*-סי",ex:"Llamo un taxi.",exhe:"אני מזמין מונית."},
+ {lvl:2,top:"city",es:"estación",he:"תחנה",pr:"אס-טא-*סיון*",ex:"¿Dónde está la estación?",exhe:"איפה התחנה?"},
+ {lvl:2,top:"city",es:"barrio",he:"שכונה",pr:"*בא*-ריו",ex:"Es un barrio tranquilo.",exhe:"זאת שכונה שקטה."},
+ {lvl:3,top:"city",es:"esquina",he:"פינה (של רחוב)",pr:"אס-*קי*-נה",ex:"Te espero en la esquina.",exhe:"אני מחכה לך בפינה."},
+ {lvl:3,top:"city",es:"semáforo",he:"רמזור",pr:"סה-*מא*-פו-רו",ex:"Doblá en el semáforo.",exhe:"תפנה ברמזור."},
+ {lvl:2,top:"city",es:"plaza",he:"כיכר / פארק",pr:"*פלא*-סה",ex:"Los nenes juegan en la plaza.",exhe:"הילדים משחקים בפארק."},
+ {lvl:3,top:"city",es:"entrada / salida",he:"כניסה / יציאה",pr:"אן-*טרא*-דה / סא-*לי*-דה",ex:"¿Dónde está la salida?",exhe:"איפה היציאה?"},
+ {lvl:2,top:"city",es:"baño",he:"שירותים",pr:"*בא*-ניו",ex:"¿Dónde está el baño?",exhe:"איפה השירותים?"},
+ {lvl:3,top:"city",es:"puente",he:"גשר",pr:"*פוּאֶנ*-טה",ex:"Cruzamos el puente.",exhe:"חוצים את הגשר."},
+ {lvl:3,top:"city",es:"tránsito",he:"פקקים / תנועה",pr:"*טראן*-סי-טו",ex:"Hay mucho tránsito.",exhe:"יש הרבה פקקים."},
+ {lvl:4,top:"city",es:"a pie",he:"ברגל",pr:"א פיֶה",ex:"Vamos a pie, está cerca.",exhe:"הולכים ברגל, זה קרוב."},
+ /* טיולים */
+ {lvl:2,top:"travel",es:"aeropuerto",he:"שדה תעופה",pr:"א-אה-רו-*פוּאֶר*-טו",ex:"Mi papá me busca en el aeropuerto.",exhe:"אבא אוסף אותי משדה התעופה."},
+ {lvl:2,top:"travel",es:"valija",he:"מזוודה",pr:"בא-*לי*-חה",ex:"Mi valija pesa mucho.",exhe:"המזוודה שלי כבדה.",note:"בספרד maleta."},
+ {lvl:2,top:"travel",es:"pasaporte",he:"דרכון",pr:"פא-סא-*פור*-טה",ex:"Acá está mi pasaporte.",exhe:"הנה הדרכון שלי."},
+ {lvl:2,top:"travel",es:"hotel",he:"מלון",pr:"או-*טל*",ex:"No, me quedo en casa de mi viejo.",exhe:"לא, אני נשאר אצל אבא."},
+ {lvl:2,top:"travel",es:"playa",he:"חוף",pr:"*פלא*-שה",ex:"En verano vamos a la playa.",exhe:"בקיץ הולכים לחוף.",note:"y = ש: פלא-שה."},
+ {lvl:2,top:"travel",es:"viaje",he:"טיול / נסיעה",pr:"*ביא*-חה",ex:"¡Buen viaje!",exhe:"נסיעה טובה!"},
+ {lvl:3,top:"travel",es:"vacaciones",he:"חופשה",pr:"בא-קא-*סיו*-נס",ex:"Estoy de vacaciones.",exhe:"אני בחופשה."},
+ {lvl:3,top:"travel",es:"mapa",he:"מפה",pr:"*מא*-פה",ex:"Lo veo en el mapa.",exhe:"אני רואה את זה במפה."},
+ {lvl:3,top:"travel",es:"turista",he:"תייר",pr:"טו-*ריס*-טה",ex:"No soy turista, mi papá es de acá.",exhe:"אני לא תייר, אבא שלי מפה."},
+ {lvl:3,top:"travel",es:"reserva",he:"הזמנה (מקום)",pr:"רה-*סר*-בה",ex:"Tengo una reserva.",exhe:"יש לי הזמנה."},
+ {lvl:4,top:"travel",es:"ida y vuelta",he:"הלוך ושוב",pr:"*אי*-דה אי *בוּאֶל*-טה",ex:"Un pasaje de ida y vuelta.",exhe:"כרטיס הלוך ושוב."},
+ {lvl:4,top:"travel",es:"la frontera",he:"הגבול",pr:"לה פרון-*טֶ*-רה",ex:"Cruzamos la frontera a Uruguay.",exhe:"חצינו את הגבול לאורוגוואי."},
+ /* זמן וימים */
+ {lvl:1,top:"time",es:"ayer",he:"אתמול",pr:"א-*שר*",ex:"Ayer llegué tarde.",exhe:"אתמול הגעתי מאוחר.",note:"y = ש: א-שר."},
+ {lvl:1,top:"time",es:"noche",he:"לילה",pr:"*נו*-צ'ה",ex:"Esta noche hay asado.",exhe:"הלילה יש אסאדו."},
+ {lvl:1,top:"time",es:"hora",he:"שעה",pr:"*או*-רה",ex:"¿Qué hora es?",exhe:"מה השעה?"},
+ {lvl:2,top:"time",es:"minuto",he:"דקה",pr:"מי-*נו*-טו",ex:"Dame un minuto.",exhe:"תן לי דקה."},
+ {lvl:2,top:"time",es:"lunes",he:"יום שני",pr:"*לו*-נס",ex:"El lunes vuelvo a laburar.",exhe:"ביום שני חוזר לעבוד."},
+ {lvl:2,top:"time",es:"martes",he:"יום שלישי",pr:"*מאר*-טס",ex:"El martes tengo turno.",exhe:"ביום שלישי יש לי תור."},
+ {lvl:2,top:"time",es:"miércoles",he:"יום רביעי",pr:"*מיֶר*-קו-לס",ex:"El miércoles hay partido.",exhe:"ביום רביעי יש משחק."},
+ {lvl:2,top:"time",es:"jueves",he:"יום חמישי",pr:"*חוּאֶ*-בס",ex:"Nos vemos el jueves.",exhe:"נתראה ביום חמישי."},
+ {lvl:2,top:"time",es:"viernes",he:"יום שישי",pr:"*ביֶר*-נס",ex:"¡Por fin viernes!",exhe:"סוף סוף שישי!"},
+ {lvl:2,top:"time",es:"sábado",he:"שבת",pr:"*סא*-בא-דו",ex:"El sábado salimos.",exhe:"בשבת יוצאים."},
+ {lvl:2,top:"time",es:"domingo",he:"יום ראשון",pr:"דו-*מינ*-גו",ex:"Los domingos, asado.",exhe:"בימי ראשון — אסאדו."},
+ {lvl:2,top:"time",es:"mes",he:"חודש",pr:"מס",ex:"El mes que viene.",exhe:"בחודש הבא."},
+ {lvl:2,top:"time",es:"año",he:"שנה",pr:"*א*-ניו",ex:"El año pasado.",exhe:"בשנה שעברה."},
+ {lvl:2,top:"time",es:"todos los días",he:"כל יום",pr:"*טו*-דוס לוס *די*-אס",ex:"Practico todos los días.",exhe:"אני מתרגל כל יום."},
+ {lvl:3,top:"time",es:"a veces",he:"לפעמים",pr:"א *בֶ*-סס",ex:"A veces lo llamo.",exhe:"לפעמים אני מתקשר אליו."},
+ {lvl:3,top:"time",es:"un rato",he:"קצת זמן / רגע",pr:"און *רא*-טו",ex:"Esperá un rato.",exhe:"חכה רגע."},
+ {lvl:3,top:"time",es:"enseguida",he:"מיד",pr:"אן-סה-*גי*-דה",ex:"Vuelvo enseguida.",exhe:"אני חוזר מיד."},
+ {lvl:3,top:"time",es:"la semana que viene",he:"בשבוע הבא",pr:"לה סה-*מא*-נה קה *ביֶ*-נה",ex:"La semana que viene vuelvo.",exhe:"בשבוע הבא אני חוזר."},
+ /* רגשות ומצב */
+ {lvl:2,top:"feel",es:"feliz / contento",he:"שמח",pr:"פה-*ליס* / קון-*טנ*-טו",ex:"Estoy re contento.",exhe:"אני ממש שמח."},
+ {lvl:2,top:"feel",es:"triste",he:"עצוב",pr:"*טריס*-טה",ex:"¿Por qué estás triste?",exhe:"למה אתה עצוב?"},
+ {lvl:3,top:"feel",es:"enojado",he:"כועס",pr:"אה-נו-*חא*-דו",ex:"No estoy enojado.",exhe:"אני לא כועס.",note:"בספרד enfadado."},
+ {lvl:3,top:"feel",es:"nervioso",he:"לחוץ",pr:"נר-*ביו*-סו",ex:"Estoy un poco nervioso.",exhe:"אני קצת לחוץ."},
+ {lvl:3,top:"feel",es:"aburrido",he:"משועמם",pr:"א-בו-*רי*-דו",ex:"El nene está aburrido.",exhe:"הקטן משועמם."},
+ {lvl:3,top:"feel",es:"preocupado",he:"מודאג",pr:"פרה-או-קו-*פא*-דו",ex:"Mi vieja está preocupada.",exhe:"אמא שלי מודאגת."},
+ {lvl:2,top:"feel",es:"tranquilo",he:"רגוע",pr:"טראן-*קי*-לו",ex:"Tranquilo, todo bien.",exhe:"רגוע, הכול בסדר."},
+ {lvl:2,top:"feel",es:"enfermo",he:"חולה",pr:"אן-*פר*-מו",ex:"Estoy enfermo, me quedo en casa.",exhe:"אני חולה, נשאר בבית."},
+ {lvl:2,top:"feel",es:"tengo sueño",he:"אני ישנוני",pr:"*טנ*-גו *סוּאֶ*-ניו",ex:"Tengo sueño, me voy a dormir.",exhe:"אני ישנוני, הולך לישון."},
+ {lvl:3,top:"feel",es:"tengo miedo",he:"אני מפחד",pr:"*טנ*-גו *מיֶ*-דו",ex:"No tengo miedo de hablar.",exhe:"אני לא מפחד לדבר."},
+ {lvl:1,top:"feel",es:"me gusta",he:"אני אוהב (את זה)",pr:"מה *גוס*-טה",ex:"Me gusta el mate.",exhe:"אני אוהב מאטה."},
+ {lvl:2,top:"feel",es:"me encanta",he:"אני מת על זה",pr:"מה אן-*קאן*-טה",ex:"Me encanta Buenos Aires.",exhe:"אני מת על בואנוס איירס."},
+ {lvl:2,top:"feel",es:"no me gusta",he:"אני לא אוהב",pr:"נו מה *גוס*-טה",ex:"No me gusta el frío.",exhe:"אני לא אוהב קור."},
+ {lvl:4,top:"feel",es:"orgulloso",he:"גאה",pr:"אור-גו-*שו*-סו",ex:"Estoy orgulloso de vos.",exhe:"אני גאה בך."},
+ {lvl:4,top:"feel",es:"sorprendido",he:"מופתע",pr:"סור-פרן-*די*-דו",ex:"Me dejaste sorprendido.",exhe:"הפתעת אותי."},
+ {lvl:3,top:"feel",es:"con ganas",he:"עם חשק / מוטיבציה",pr:"קון *גא*-נאס",ex:"Vine con ganas de aprender.",exhe:"באתי עם חשק ללמוד."},
+ /* עבודה ולימודים */
+ {lvl:1,top:"work",es:"trabajo",he:"עבודה (המילה הרגילה)",pr:"טרא-*בא*-חו",ex:"Tengo mucho trabajo.",exhe:"יש לי הרבה עבודה."},
+ {lvl:2,top:"work",es:"jefe",he:"בוס",pr:"*חֶ*-פה",ex:"Yo soy mi propio jefe.",exhe:"אני הבוס של עצמי."},
+ {lvl:2,top:"work",es:"empresa",he:"חברה (עסק)",pr:"אמ-*פרֶ*-סה",ex:"Tengo una empresa chica.",exhe:"יש לי עסק קטן."},
+ {lvl:3,top:"work",es:"reunión",he:"פגישה",pr:"רה-או-*ניון*",ex:"Tengo una reunión a las 10.",exhe:"יש לי פגישה ב-10."},
+ {lvl:3,top:"work",es:"sueldo",he:"משכורת",pr:"*סוּאֶל*-דו",ex:"El sueldo no alcanza.",exhe:"המשכורת לא מספיקה."},
+ {lvl:3,top:"work",es:"oficina",he:"משרד",pr:"או-פי-*סי*-נה",ex:"No trabajo en una oficina.",exhe:"אני לא עובד במשרד."},
+ {lvl:2,top:"work",es:"escuela",he:"בית ספר",pr:"אס-*קוּאֶ*-לה",ex:"El nene empieza la escuela.",exhe:"הקטן מתחיל בית ספר."},
+ {lvl:2,top:"work",es:"jardín",he:"גן ילדים",pr:"חאר-*דין*",ex:"Va al jardín a la mañana.",exhe:"הוא הולך לגן בבוקר.",note:"jardín de infantes. גם 'גינה'."},
+ {lvl:3,top:"work",es:"universidad",he:"אוניברסיטה",pr:"או-ני-בר-סי-*דאד*",ex:"Mi primo está en la universidad.",exhe:"בן דוד שלי באוניברסיטה."},
+ {lvl:2,top:"work",es:"estudiar",he:"ללמוד",pr:"אס-טו-*דיאר*",ex:"Estudio castellano.",exhe:"אני לומד ספרדית."},
+ {lvl:3,top:"work",es:"examen",he:"מבחן",pr:"אק-*סא*-מן",ex:"Mañana tengo examen.",exhe:"מחר יש לי מבחן."},
+ {lvl:3,top:"work",es:"compañero",he:"קולגה / חבר לכיתה",pr:"קומ-פא-*ניֶ*-רו",ex:"Un compañero de laburo.",exhe:"קולגה מהעבודה."},
+ {lvl:3,top:"work",es:"descanso",he:"הפסקה / מנוחה",pr:"דס-*קאן*-סו",ex:"Necesito un descanso.",exhe:"אני צריך הפסקה."},
+ {lvl:2,top:"work",es:"ocupado",he:"עסוק",pr:"או-קו-*פא*-דו",ex:"Hoy estoy re ocupado.",exhe:"היום אני ממש עסוק."},
+ {lvl:4,top:"work",es:"feriado",he:"יום חג / חופש",pr:"פה-*ריא*-דו",ex:"El lunes es feriado.",exhe:"ביום שני חג."},
+ {lvl:3,top:"work",es:"¿de qué laburás?",he:"במה אתה עובד?",pr:"דה קה לא-בו-*ראס*",ex:"Che, ¿de qué laburás?",exhe:"אחי, במה אתה עובד?"},
+ /* מקצועות */
+ {lvl:3,top:"jobs",es:"maestro / maestra",he:"מורה (בית ספר יסודי)",pr:"מא-*אס*-טרו",ex:"Mi mamá era maestra.",exhe:"אמא שלי הייתה מורה."},
+ {lvl:3,top:"jobs",es:"profesor",he:"מורה (תיכון) / מרצה",pr:"פרו-פה-*סור*",ex:"El profesor de castellano.",exhe:"המורה לספרדית."},
+ {lvl:3,top:"jobs",es:"maestra jardinera",he:"גננת",pr:"מא-*אס*-טרה חאר-די-*נֶ*-רה",ex:"La maestra jardinera del nene.",exhe:"הגננת של הקטן.",note:"ככה אומרים בארגנטינה."},
+ {lvl:3,top:"jobs",es:"bombero",he:"כבאי",pr:"בומ-*בֶ*-רו",ex:"Llamaron a los bomberos.",exhe:"קראו לכבאים."},
+ {lvl:3,top:"jobs",es:"médico",he:"רופא",pr:"*מֶ*-די-קו",ex:"Tengo que ir al médico.",exhe:"אני צריך ללכת לרופא."},
+ {lvl:3,top:"jobs",es:"enfermera",he:"אחות (בבית חולים)",pr:"אן-פר-*מֶ*-רה",ex:"La enfermera fue re amable.",exhe:"האחות הייתה ממש נחמדה."},
+ {lvl:3,top:"jobs",es:"policía",he:"שוטר / משטרה",pr:"פו-לי-*סי*-אה",ex:"Preguntale al policía.",exhe:"תשאל את השוטר."},
+ {lvl:3,top:"jobs",es:"abogado",he:"עורך דין",pr:"א-בו-*גא*-דו",ex:"Mi tío es abogado.",exhe:"דוד שלי עורך דין."},
+ {lvl:3,top:"jobs",es:"cocinero",he:"טבח",pr:"קו-סי-*נֶ*-רו",ex:"El cocinero hace un asado de más.",exhe:"הטבח עושה אסאדו מדהים."},
+ {lvl:3,top:"jobs",es:"mozo",he:"מלצר",pr:"*מו*-סו",ex:"¡Mozo! La cuenta, por favor.",exhe:"מלצר! חשבון בבקשה.",note:"בספרד camarero."},
+ {lvl:3,top:"jobs",es:"chofer",he:"נהג",pr:"צ'ו-*פר*",ex:"El chofer del colectivo.",exhe:"נהג האוטובוס."},
+ {lvl:4,top:"jobs",es:"albañil",he:"בנאי",pr:"אל-בא-*ניל*",ex:"Los albañiles terminan mañana.",exhe:"הבנאים מסיימים מחר."},
+ {lvl:3,top:"jobs",es:"plomero",he:"שרברב",pr:"פלו-*מֶ*-רו",ex:"Llamá al plomero.",exhe:"תתקשר לשרברב.",note:"בספרד fontanero."},
+ {lvl:2,top:"jobs",es:"electricista",he:"חשמלאי",pr:"א-לק-טרי-*סיס*-טה",ex:"Soy electricista.",exhe:"אני חשמלאי."},
+ {lvl:4,top:"jobs",es:"carpintero",he:"נגר",pr:"קאר-פין-*טֶ*-רו",ex:"El carpintero hizo la mesa.",exhe:"הנגר עשה את השולחן."},
+ {lvl:4,top:"jobs",es:"peluquero",he:"ספר",pr:"פה-לו-*קֶ*-רו",ex:"Voy al peluquero.",exhe:"אני הולך לספר."},
+ {lvl:3,top:"jobs",es:"panadero",he:"אופה",pr:"פא-נא-*דֶ*-רו",ex:"El panadero abre a las 7.",exhe:"האופה פותח ב-7."},
+ {lvl:4,top:"jobs",es:"verdulero",he:"ירקן",pr:"בר-דו-*לֶ*-רו",ex:"Compré en el verdulero.",exhe:"קניתי אצל הירקן."},
+ {lvl:4,top:"jobs",es:"contador",he:"רואה חשבון",pr:"קון-טא-*דור*",ex:"Mi contador me ayuda con la empresa.",exhe:"רואה החשבון שלי עוזר לי עם העסק."},
+ {lvl:3,top:"jobs",es:"ingeniero",he:"מהנדס",pr:"אין-חה-*ניֶ*-רו",ex:"Mi primo es ingeniero.",exhe:"בן דוד שלי מהנדס."},
+ {lvl:4,top:"jobs",es:"programador",he:"מתכנת",pr:"פרו-גרא-מא-*דור*",ex:"Hay muchos programadores en Israel.",exhe:"יש הרבה מתכנתים בישראל."},
+ {lvl:3,top:"jobs",es:"vendedor",he:"מוכר / איש מכירות",pr:"בן-דה-*דור*",ex:"El vendedor fue re copado.",exhe:"המוכר היה ממש נחמד."},
+ {lvl:3,top:"jobs",es:"jubilado",he:"פנסיונר",pr:"חו-בי-*לא*-דו",ex:"Mi viejo está jubilado.",exhe:"אבא שלי בפנסיה."},
+ {lvl:2,top:"jobs",es:"estudiante",he:"סטודנט / תלמיד",pr:"אס-טו-*דיאן*-טה",ex:"Soy estudiante de castellano.",exhe:"אני תלמיד לספרדית."},
+ {lvl:3,top:"jobs",es:"taxista",he:"נהג מונית",pr:"טאק-*סיס*-טה",ex:"El taxista habló todo el viaje.",exhe:"נהג המונית דיבר כל הדרך."},
+ {lvl:4,top:"jobs",es:"mecánico",he:"מכונאי",pr:"מה-*קא*-ני-קו",ex:"El auto está en el mecánico.",exhe:"האוטו במוסך."},
+ {lvl:4,top:"jobs",es:"dentista",he:"רופא שיניים",pr:"דן-*טיס*-טה",ex:"Odio ir al dentista.",exhe:"אני שונא ללכת לרופא שיניים."},
+ {lvl:4,top:"jobs",es:"veterinario",he:"וטרינר",pr:"בה-טה-רי-*נא*-ריו",ex:"El perro va al veterinario.",exhe:"הכלב הולך לווטרינר."},
+ {lvl:4,top:"jobs",es:"arquitecto",he:"אדריכל",pr:"אר-קי-*טק*-טו",ex:"La arquitecta diseñó la casa.",exhe:"האדריכלית תכננה את הבית."},
+ {lvl:4,top:"jobs",es:"periodista",he:"עיתונאי",pr:"פה-ריו-*דיס*-טה",ex:"Es periodista deportivo.",exhe:"הוא עיתונאי ספורט."},
+ {lvl:3,top:"jobs",es:"futbolista",he:"כדורגלן",pr:"פוט-בו-*ליס*-טה",ex:"De chico quería ser futbolista.",exhe:"כילד רציתי להיות כדורגלן."},
+ {lvl:4,top:"jobs",es:"cantante",he:"זמר",pr:"קאן-*טאן*-טה",ex:"Mi tía es cantante.",exhe:"דודה שלי זמרת."},
+ {lvl:4,top:"jobs",es:"ama de casa",he:"עקרת בית",pr:"*א*-מה דה *קא*-סה",ex:"Mi abuela era ama de casa.",exhe:"סבתא שלי הייתה עקרת בית."},
+ {lvl:4,top:"jobs",es:"empleado",he:"עובד / שכיר",pr:"אמ-פלה-*א*-דו",ex:"Tengo dos empleados.",exhe:"יש לי שני עובדים."},
+ {lvl:4,top:"jobs",es:"dueño",he:"בעלים",pr:"*דוּאֶ*-ניו",ex:"Soy el dueño de la empresa.",exhe:"אני הבעלים של העסק."},
+ {lvl:4,top:"jobs",es:"kinesiólogo",he:"פיזיותרפיסט",pr:"קי-נה-*סיו*-לו-גו",ex:"Voy al kinesiólogo por la espalda.",exhe:"אני הולך לפיזיותרפיסט בגלל הגב.",note:"בספרד fisioterapeuta."},
+ /* בית ויום־יום */
+ {lvl:1,top:"home",es:"cocina",he:"מטבח",pr:"קו-*סי*-נה",ex:"Estoy en la cocina.",exhe:"אני במטבח."},
+ {lvl:1,top:"home",es:"cama",he:"מיטה",pr:"*קא*-מה",ex:"Me voy a la cama.",exhe:"אני הולך למיטה."},
+ {lvl:2,top:"home",es:"puerta",he:"דלת",pr:"*פוּאֶר*-טה",ex:"Cerrá la puerta.",exhe:"תסגור את הדלת."},
+ {lvl:2,top:"home",es:"ventana",he:"חלון",pr:"בן-*טא*-נה",ex:"Abrí la ventana.",exhe:"תפתח את החלון."},
+ {lvl:2,top:"home",es:"mesa / silla",he:"שולחן / כיסא",pr:"*מֶ*-סה / *סי*-שה",ex:"Sentate en la silla.",exhe:"שב על הכיסא.",note:"silla: ll = ש."},
+ {lvl:2,top:"home",es:"heladera",he:"מקרר",pr:"אה-לא-*דֶ*-רה",ex:"Hay cerveza en la heladera.",exhe:"יש בירה במקרר.",note:"בספרד nevera."},
+ {lvl:2,top:"home",es:"llave",he:"מפתח",pr:"*שא*-בה",ex:"Perdí las llaves.",exhe:"איבדתי את המפתחות.",note:"ll = ש: שא-בה."},
+ {lvl:1,top:"home",es:"celular",he:"טלפון נייד",pr:"סה-לו-*לאר*",ex:"Se me murió el celular.",exhe:"מת לי הטלפון.",note:"בספרד móvil."},
+ {lvl:2,top:"home",es:"tele",he:"טלוויזיה",pr:"*טֶ*-לה",ex:"¿Qué hay en la tele?",exhe:"מה יש בטלוויזיה?"},
+ {lvl:2,top:"home",es:"ropa",he:"בגדים",pr:"*רו*-פה",ex:"Tengo que lavar la ropa.",exhe:"אני צריך לעשות כביסה."},
+ {lvl:2,top:"home",es:"zapatos",he:"נעליים",pr:"סא-*פא*-טוס",ex:"Sacate los zapatos.",exhe:"תוריד את הנעליים."},
+ {lvl:3,top:"home",es:"remera",he:"חולצת טי",pr:"רה-*מֶ*-רה",ex:"Una remera de Boca.",exhe:"חולצה של בוקה.",note:"בספרד camiseta."},
+ {lvl:3,top:"home",es:"campera",he:"ג'קט / מעיל",pr:"קאמ-*פֶ*-רה",ex:"Llevá campera, hace frío.",exhe:"תיקח ג'קט, קר.",note:"בספרד chaqueta."},
+ {lvl:3,top:"home",es:"pantalón",he:"מכנסיים",pr:"פאן-טא-*לון*",ex:"Un pantalón nuevo.",exhe:"מכנסיים חדשים."},
+ {lvl:3,top:"home",es:"limpiar",he:"לנקות",pr:"לימ-*פיאר*",ex:"Hoy limpio la casa.",exhe:"היום אני מנקה את הבית."},
+ {lvl:2,top:"home",es:"ducha",he:"מקלחת",pr:"*דו*-צ'ה",ex:"Me doy una ducha.",exhe:"אני עושה מקלחת."},
+ {lvl:3,top:"home",es:"basura",he:"זבל",pr:"בא-*סו*-רה",ex:"Sacá la basura.",exhe:"תוציא את הזבל."},
+ {lvl:2,top:"home",es:"departamento",he:"דירה",pr:"דה-פאר-טא-*מנ*-טו",ex:"Vivo en un departamento.",exhe:"אני גר בדירה.",note:"בספרד piso."},
+ {lvl:3,top:"home",es:"vecino",he:"שכן",pr:"בה-*סי*-נו",ex:"El vecino es re copado.",exhe:"השכן ממש נחמד."},
+ {lvl:1,top:"home",es:"perro / gato",he:"כלב / חתול",pr:"*פֶ*-רו / *גא*-טו",ex:"Tenemos un perro.",exhe:"יש לנו כלב."},
+ {lvl:3,top:"home",es:"cumple",he:"יום הולדת (קיצור)",pr:"*קומ*-פלה",ex:"El cumple del nene es el sábado.",exhe:"יום ההולדת של הקטן בשבת."},
+ /* גוף ובריאות */
+ {lvl:2,top:"body",es:"cabeza",he:"ראש",pr:"קא-*בֶ*-סה",ex:"Me duele la cabeza.",exhe:"כואב לי הראש."},
+ {lvl:2,top:"body",es:"mano",he:"יד",pr:"*מא*-נו",ex:"Dame la mano.",exhe:"תן לי את היד."},
+ {lvl:3,top:"body",es:"pie / pierna",he:"כף רגל / רגל",pr:"פיֶה / *פיֶר*-נה",ex:"Me duele la pierna.",exhe:"כואבת לי הרגל."},
+ {lvl:3,top:"body",es:"brazo",he:"זרוע",pr:"*ברא*-סו",ex:"Tiene los brazos fuertes.",exhe:"יש לו זרועות חזקות."},
+ {lvl:3,top:"body",es:"espalda",he:"גב",pr:"אס-*פאל*-דה",ex:"Me duele la espalda.",exhe:"כואב לי הגב."},
+ {lvl:3,top:"body",es:"ojo",he:"עין",pr:"*או*-חו",ex:"Tiene los ojos de la abuela.",exhe:"יש לו את העיניים של סבתא."},
+ {lvl:3,top:"body",es:"panza",he:"בטן",pr:"*פאן*-סה",ex:"Me duele la panza.",exhe:"כואבת לי הבטן.",note:"בארגנטינה panza, לא barriga."},
+ {lvl:2,top:"body",es:"me duele",he:"כואב לי",pr:"מה *דוּאֶ*-לה",ex:"Me duele acá.",exhe:"כואב לי פה."},
+ {lvl:3,top:"body",es:"fiebre",he:"חום",pr:"*פיֶ*-ברה",ex:"El nene tiene fiebre.",exhe:"לקטן יש חום."},
+ {lvl:3,top:"body",es:"remedio",he:"תרופה",pr:"רה-*מֶ*-דיו",ex:"¿Tomaste el remedio?",exhe:"לקחת את התרופה?"},
+ {lvl:3,top:"body",es:"farmacia",he:"בית מרקחת",pr:"פאר-*מא*-סיה",ex:"¿Hay una farmacia cerca?",exhe:"יש בית מרקחת קרוב?"},
+ {lvl:3,top:"body",es:"hospital",he:"בית חולים",pr:"אוס-פי-*טאל*",ex:"Lo llevaron al hospital.",exhe:"לקחו אותו לבית חולים."},
+ {lvl:3,top:"body",es:"resfriado",he:"מצונן",pr:"רס-*פריא*-דו",ex:"Estoy resfriado.",exhe:"אני מצונן."},
+ {lvl:2,top:"body",es:"fuerte",he:"חזק",pr:"*פוּאֶר*-טה",ex:"Estás re fuerte.",exhe:"אתה ממש חזק."},
+ {lvl:3,top:"body",es:"flaco / gordo",he:"רזה / שמן",pr:"*פלא*-קו / *גור*-דו",ex:"Estás más flaco.",exhe:"אתה יותר רזה."},
+ {lvl:4,top:"body",es:"turno",he:"תור (לרופא)",pr:"*טור*-נו",ex:"Tengo turno con el médico.",exhe:"יש לי תור לרופא."},
+ {lvl:4,top:"body",es:"sano",he:"בריא",pr:"*סא*-נו",ex:"Como sano y entreno.",exhe:"אני אוכל בריא ומתאמן."},
+ /* מספרים וכמויות */
+ {lvl:1,top:"num",es:"uno, dos, tres",he:"1, 2, 3",pr:"*או*-נו, דוס, טרס",ex:"Uno, dos, tres… ¡ya!",exhe:"אחת, שתיים, שלוש… צא!"},
+ {lvl:1,top:"num",es:"cuatro, cinco",he:"4, 5",pr:"*קוּא*-טרו, *סינ*-קו",ex:"Tiene cinco años.",exhe:"הוא בן חמש."},
+ {lvl:1,top:"num",es:"seis, siete",he:"6, 7",pr:"סֵיס, *סיֶ*-טה",ex:"Son las siete.",exhe:"השעה שבע."},
+ {lvl:1,top:"num",es:"ocho, nueve, diez",he:"8, 9, 10",pr:"*או*-צ'ו, *נוּאֶ*-בה, דיֶס",ex:"A las diez en casa.",exhe:"ב-10 בבית."},
+ {lvl:2,top:"num",es:"veinte",he:"20",pr:"*בֵין*-טה",ex:"Veinte minutos.",exhe:"עשרים דקות."},
+ {lvl:2,top:"num",es:"cien",he:"100",pr:"סיֶן",ex:"Cien pesos.",exhe:"מאה פסו."},
+ {lvl:2,top:"num",es:"mil",he:"1,000",pr:"מיל",ex:"Mil gracias.",exhe:"אלף תודות."},
+ {lvl:2,top:"num",es:"primero",he:"ראשון",pr:"פרי-*מֶ*-רו",ex:"Primero comemos.",exhe:"קודם אוכלים."},
+ {lvl:1,top:"num",es:"mucho / poco",he:"הרבה / מעט",pr:"*מו*-צ'ו / *פו*-קו",ex:"Hablo poco, entiendo mucho.",exhe:"מדבר מעט, מבין הרבה."},
+ {lvl:1,top:"num",es:"más / menos",he:"יותר / פחות",pr:"מאס / *מֶ*-נוס",ex:"Más despacio, por favor.",exhe:"יותר לאט, בבקשה."},
+ {lvl:1,top:"num",es:"todo / nada",he:"הכול / כלום",pr:"*טו*-דו / *נא*-דה",ex:"Todo bien, nada nuevo.",exhe:"הכול טוב, שום דבר חדש."},
+ {lvl:2,top:"num",es:"medio",he:"חצי",pr:"*מֶ*-דיו",ex:"Medio kilo de pan.",exhe:"חצי קילו לחם."},
+ {lvl:3,top:"num",es:"un par",he:"זוג / כמה",pr:"און פאר",ex:"Un par de días.",exhe:"כמה ימים."},
+ {lvl:3,top:"num",es:"bastante",he:"די הרבה",pr:"באס-*טאן*-טה",ex:"Entiendo bastante.",exhe:"אני מבין די הרבה."},
+ {lvl:3,top:"num",es:"demasiado",he:"יותר מדי",pr:"דה-מא-*סיא*-דו",ex:"Es demasiado caro.",exhe:"זה יקר מדי."},
+ /* קניות וכסף */
+ {lvl:2,top:"shop",es:"comprar",he:"לקנות",pr:"קומ-*פראר*",ex:"Quiero comprar un regalo.",exhe:"אני רוצה לקנות מתנה."},
+ {lvl:2,top:"shop",es:"precio",he:"מחיר",pr:"*פרֶ*-סיו",ex:"¿Qué precio tiene?",exhe:"מה המחיר?"},
+ {lvl:2,top:"shop",es:"tarjeta",he:"כרטיס (אשראי)",pr:"טאר-*חֶ*-טה",ex:"Pago con tarjeta.",exhe:"אני משלם בכרטיס."},
+ {lvl:2,top:"shop",es:"efectivo",he:"מזומן",pr:"אה-פק-*טי*-בו",ex:"¿Aceptan efectivo?",exhe:"מקבלים מזומן?"},
+ {lvl:3,top:"shop",es:"cambio",he:"עודף / להחליף",pr:"*קאמ*-ביו",ex:"Quedate con el cambio.",exhe:"תשמור את העודף."},
+ {lvl:2,top:"shop",es:"tienda / negocio",he:"חנות",pr:"*טיֶנ*-דה / נה-*גו*-סיו",ex:"El negocio de la esquina.",exhe:"החנות בפינה."},
+ {lvl:2,top:"shop",es:"supermercado",he:"סופר",pr:"סו-פר-מר-*קא*-דו",ex:"Voy al supermercado.",exhe:"אני הולך לסופר.",note:"בקיצור: el súper."},
+ {lvl:3,top:"shop",es:"oferta",he:"מבצע",pr:"או-*פר*-טה",ex:"Está en oferta.",exhe:"זה במבצע."},
+ {lvl:2,top:"shop",es:"regalo",he:"מתנה",pr:"רה-*גא*-לו",ex:"Un regalo para el nene.",exhe:"מתנה לקטן."},
+ {lvl:3,top:"shop",es:"gratis",he:"בחינם",pr:"*גרא*-טיס",ex:"La entrada es gratis.",exhe:"הכניסה בחינם."},
+ {lvl:2,top:"shop",es:"pagar",he:"לשלם",pr:"פא-*גאר*",ex:"Yo pago.",exhe:"אני משלם."},
+ {lvl:2,top:"shop",es:"¿cuánto sale?",he:"כמה זה עולה?",pr:"*קוּאן*-טו *סא*-לה",ex:"¿Cuánto sale esto?",exhe:"כמה זה עולה?",note:"sale ולא cuesta — ככה בארגנטינה."},
+ {lvl:3,top:"shop",es:"cajero",he:"כספומט",pr:"קא-*חֶ*-רו",ex:"Busco un cajero.",exhe:"אני מחפש כספומט."},
+ {lvl:3,top:"shop",es:"pesos",he:"פסו (המטבע)",pr:"*פֶ*-סוס",ex:"Son quinientos pesos.",exhe:"זה 500 פסו."},
+ {lvl:4,top:"shop",es:"guita",he:"כסף (סלנג)",pr:"*גי*-טה",ex:"No tengo guita.",exhe:"אין לי כסף."},
+ /* מזג אוויר */
+ {lvl:2,top:"weather",es:"llueve",he:"יורד גשם",pr:"*שוּאֶ*-בה",ex:"Hoy llueve.",exhe:"היום יורד גשם.",note:"ll = ש: שוּאֶ-בה."},
+ {lvl:2,top:"weather",es:"lluvia",he:"גשם",pr:"*שו*-ביה",ex:"Odio la lluvia.",exhe:"אני שונא גשם."},
+ {lvl:1,top:"weather",es:"sol",he:"שמש",pr:"סול",ex:"Hay sol.",exhe:"יש שמש."},
+ {lvl:3,top:"weather",es:"nublado",he:"מעונן",pr:"נו-*בלא*-דו",ex:"Está nublado.",exhe:"מעונן."},
+ {lvl:3,top:"weather",es:"viento",he:"רוח",pr:"*ביֶנ*-טו",ex:"Hay mucho viento.",exhe:"יש הרבה רוח."},
+ {lvl:3,top:"weather",es:"tormenta",he:"סופה",pr:"טור-*מנ*-טה",ex:"Viene una tormenta.",exhe:"מגיעה סופה."},
+ {lvl:3,top:"weather",es:"humedad",he:"לחות",pr:"או-מה-*דאד*",ex:"¡Qué humedad!",exhe:"איזו לחות!",note:"התלונה הקבועה של בואנוס איירס."},
+ {lvl:1,top:"weather",es:"hace calor",he:"חם (מזג אוויר)",pr:"*א*-סה קא-*לור*",ex:"Hace mucho calor.",exhe:"חם מאוד."},
+ {lvl:1,top:"weather",es:"hace frío",he:"קר",pr:"*א*-סה *פרי*-או",ex:"Hace frío, llevá campera.",exhe:"קר, תיקח ג'קט."},
+ {lvl:2,top:"weather",es:"¡qué lindo día!",he:"איזה יום יפה!",pr:"קה *לין*-דו *די*-אה",ex:"¡Qué lindo día para un asado!",exhe:"איזה יום יפה לאסאדו!"},
+ {lvl:2,top:"weather",es:"verano / invierno",he:"קיץ / חורף",pr:"בה-*רא*-נו / אין-*ביֶר*-נו",ex:"En enero es verano acá.",exhe:"בינואר פה קיץ.",note:"ההפך מישראל: הקיץ בדצמבר–פברואר."},
+ {lvl:3,top:"weather",es:"primavera / otoño",he:"אביב / סתיו",pr:"פרי-מא-*בֶ*-רה / או-*טו*-ניו",ex:"La primavera empieza en septiembre.",exhe:"האביב מתחיל בספטמבר."},
+ /* ספורט וכושר */
+ {lvl:1,top:"sport",es:"fútbol",he:"כדורגל",pr:"*פוט*-בול",ex:"Acá el fútbol es religión.",exhe:"פה כדורגל זה דת."},
+ {lvl:2,top:"sport",es:"gimnasio",he:"חדר כושר",pr:"חים-*נא*-סיו",ex:"Voy al gimnasio todos los días.",exhe:"אני הולך לחדר כושר כל יום."},
+ {lvl:2,top:"sport",es:"entrenar",he:"להתאמן",pr:"אן-טרה-*נאר*",ex:"Entreno a la mañana.",exhe:"אני מתאמן בבוקר."},
+ {lvl:2,top:"sport",es:"correr",he:"לרוץ",pr:"קו-*רר*",ex:"Salgo a correr.",exhe:"אני יוצא לרוץ."},
+ {lvl:3,top:"sport",es:"nadar",he:"לשחות",pr:"נא-*דאר*",ex:"El nene aprende a nadar.",exhe:"הקטן לומד לשחות."},
+ {lvl:2,top:"sport",es:"pelota",he:"כדור",pr:"פה-*לו*-טה",ex:"Pasame la pelota.",exhe:"תמסור לי את הכדור."},
+ {lvl:2,top:"sport",es:"equipo",he:"קבוצה",pr:"אה-*קי*-פו",ex:"¿De qué equipo sos?",exhe:"של איזו קבוצה אתה?"},
+ {lvl:3,top:"sport",es:"hincha",he:"אוהד",pr:"*אינ*-צ'ה",ex:"Soy hincha de Boca.",exhe:"אני אוהד בוקה."},
+ {lvl:3,top:"sport",es:"cancha",he:"מגרש",pr:"*קאן*-צ'ה",ex:"Vamos a la cancha el domingo.",exhe:"הולכים למגרש ביום ראשון."},
+ {lvl:2,top:"sport",es:"ganar / perder",he:"לנצח / להפסיד",pr:"גא-*נאר* / פר-*דר*",ex:"Ganamos dos a uno.",exhe:"ניצחנו 2:1."},
+ {lvl:1,top:"sport",es:"gol",he:"גול",pr:"גול",ex:"¡Gooool!",exhe:"גוווול!"},
+ {lvl:3,top:"sport",es:"bicicleta",he:"אופניים",pr:"בי-סי-*קלֶ*-טה",ex:"Voy en bicicleta.",exhe:"אני הולך באופניים.",note:"בקיצור: la bici."},
+ {lvl:2,top:"sport",es:"caminar",he:"ללכת ברגל",pr:"קא-מי-*נאר*",ex:"Me gusta caminar por la ciudad.",exhe:"אני אוהב ללכת בעיר."},
+ {lvl:3,top:"sport",es:"fuerza",he:"כוח",pr:"*פוּאֶר*-סה",ex:"Hago fuerza tres veces por semana.",exhe:"אני עושה כוח שלוש פעמים בשבוע."},
+ {lvl:3,top:"sport",es:"músculo",he:"שריר",pr:"*מוס*-קו-לו",ex:"Quiero ganar músculo.",exhe:"אני רוצה לעלות במסת שריר."},
+ {lvl:3,top:"sport",es:"pesas",he:"משקולות",pr:"*פֶ*-סאס",ex:"Levanto pesas.",exhe:"אני מרים משקולות."},
+ {lvl:4,top:"sport",es:"flexiones",he:"שכיבות סמיכה",pr:"פלק-*סיו*-נס",ex:"Veinte flexiones.",exhe:"עשרים שכיבות סמיכה."},
+ {lvl:4,top:"sport",es:"dominadas",he:"מתח",pr:"דו-מי-*נא*-דאס",ex:"Hago diez dominadas.",exhe:"אני עושה עשר מתח."},
+ {lvl:3,top:"sport",es:"campeón",he:"אלוף",pr:"קאמ-פה-*און*",ex:"¡Argentina campeón del mundo!",exhe:"ארגנטינה אלופת העולם!"},
+ /* פעלים שחייבים — בדוגמה תמיד צורת vos */
+ {lvl:1,top:"verbs",es:"ser / estar",he:"להיות (קבוע / מצב)",pr:"סר / אס-*טאר*",ex:"Soy israelí. Estoy cansado.",exhe:"אני ישראלי. אני עייף.",note:"ser = מה שאתה. estar = איך אתה עכשיו."},
+ {lvl:1,top:"verbs",es:"tener",he:"יש ל- / להחזיק",pr:"טה-*נר*",ex:"¿Tenés hora?",exhe:"יש לך שעה?",note:"vos: tenés (לא tienes)."},
+ {lvl:1,top:"verbs",es:"ir",he:"ללכת",pr:"איר",ex:"Voy a casa. ¿Vos vas?",exhe:"אני הולך הביתה. אתה הולך?"},
+ {lvl:1,top:"verbs",es:"venir",he:"לבוא",pr:"בה-*ניר*",ex:"¿Venís el domingo?",exhe:"אתה בא ביום ראשון?",note:"vos: venís."},
+ {lvl:1,top:"verbs",es:"hacer",he:"לעשות",pr:"א-*סר*",ex:"¿Qué hacés?",exhe:"מה אתה עושה?"},
+ {lvl:2,top:"verbs",es:"decir",he:"לומר",pr:"דה-*סיר*",ex:"¿Qué decís?",exhe:"מה אתה אומר?"},
+ {lvl:1,top:"verbs",es:"hablar",he:"לדבר",pr:"א-*בלאר*",ex:"Hablás re bien.",exhe:"אתה מדבר ממש טוב."},
+ {lvl:1,top:"verbs",es:"comer",he:"לאכול",pr:"קו-*מר*",ex:"¿Qué comés?",exhe:"מה אתה אוכל?"},
+ {lvl:1,top:"verbs",es:"tomar",he:"לשתות / לקחת",pr:"טו-*מאר*",ex:"¿Tomás mate?",exhe:"אתה שותה מאטה?",note:"בארגנטינה tomar = גם לשתות."},
+ {lvl:2,top:"verbs",es:"dormir",he:"לישון",pr:"דור-*מיר*",ex:"Dormí mal.",exhe:"ישנתי רע."},
+ {lvl:1,top:"verbs",es:"querer",he:"לרצות / לאהוב",pr:"קה-*רר*",ex:"¿Querés café?",exhe:"רוצה קפה?",note:"vos: querés (לא quieres)."},
+ {lvl:2,top:"verbs",es:"poder",he:"להיות מסוגל / יכול",pr:"פו-*דר*",ex:"¿Podés venir?",exhe:"אתה יכול לבוא?"},
+ {lvl:2,top:"verbs",es:"saber",he:"לדעת",pr:"סא-*בר*",ex:"No sé. ¿Vos sabés?",exhe:"לא יודע. אתה יודע?"},
+ {lvl:1,top:"verbs",es:"entender",he:"להבין",pr:"אן-טן-*דר*",ex:"No entiendo. ¿Entendés?",exhe:"לא מבין. אתה מבין?"},
+ {lvl:2,top:"verbs",es:"ver",he:"לראות",pr:"בר",ex:"¿Viste el partido?",exhe:"ראית את המשחק?",note:"¿Viste? גם 'נכון?' בסוף משפט."},
+ {lvl:2,top:"verbs",es:"dar",he:"לתת",pr:"דאר",ex:"Dame un segundo.",exhe:"תן לי שנייה."},
+ {lvl:2,top:"verbs",es:"salir",he:"לצאת",pr:"סא-*ליר*",ex:"¿Salimos a comer?",exhe:"יוצאים לאכול?"},
+ {lvl:2,top:"verbs",es:"llegar",he:"להגיע",pr:"שה-*גאר*",ex:"Llego a las ocho.",exhe:"אני מגיע בשמונה.",note:"ll = ש: שה-גאר."},
+ {lvl:2,top:"verbs",es:"llamar",he:"להתקשר / לקרוא",pr:"שא-*מאר*",ex:"Te llamo después.",exhe:"אתקשר אליך אחר כך."},
+ {lvl:2,top:"verbs",es:"esperar",he:"לחכות",pr:"אס-פה-*ראר*",ex:"Esperame acá.",exhe:"חכה לי פה."},
+ {lvl:2,top:"verbs",es:"buscar",he:"לחפש / לאסוף",pr:"בוס-*קאר*",ex:"Te busco a las nueve.",exhe:"אני אוסף אותך בתשע."},
+ {lvl:1,top:"verbs",es:"ayudar",he:"לעזור",pr:"א-שו-*דאר*",ex:"¿Me ayudás?",exhe:"תעזור לי?",note:"y = ש: א-שו-דאר."},
+ {lvl:2,top:"verbs",es:"necesitar",he:"להזדקק / צריך",pr:"נה-סה-סי-*טאר*",ex:"Necesito plata.",exhe:"אני צריך כסף."},
+ {lvl:1,top:"verbs",es:"trabajar",he:"לעבוד",pr:"טרא-בא-*חאר*",ex:"Trabajo mucho.",exhe:"אני עובד הרבה."},
+ {lvl:1,top:"verbs",es:"vivir",he:"לגור / לחיות",pr:"בי-*ביר*",ex:"¿Dónde vivís?",exhe:"איפה אתה גר?"},
+ {lvl:2,top:"verbs",es:"pensar",he:"לחשוב",pr:"פן-*סאר*",ex:"¿Qué pensás?",exhe:"מה אתה חושב?"},
+ {lvl:3,top:"verbs",es:"creer",he:"להאמין / לחשוב ש-",pr:"קרה-*אר*",ex:"Creo que sí.",exhe:"אני חושב שכן."},
+ {lvl:3,top:"verbs",es:"empezar / terminar",he:"להתחיל / לסיים",pr:"אמ-פה-*סאר* / טר-מי-*נאר*",ex:"Termino a las seis.",exhe:"אני מסיים בשש."},
+ {lvl:3,top:"verbs",es:"abrir / cerrar",he:"לפתוח / לסגור",pr:"א-*בריר* / סה-*ראר*",ex:"¿A qué hora abren?",exhe:"באיזו שעה פותחים?"},
+ {lvl:2,top:"verbs",es:"cocinar",he:"לבשל",pr:"קו-סי-*נאר*",ex:"Hoy cocino yo.",exhe:"היום אני מבשל."},
+ {lvl:3,top:"verbs",es:"manejar",he:"לנהוג",pr:"מא-נה-*חאר*",ex:"Yo manejo.",exhe:"אני נוהג.",note:"בספרד conducir."},
+ {lvl:2,top:"verbs",es:"jugar",he:"לשחק",pr:"חו-*גאר*",ex:"El nene juega a la pelota.",exhe:"הקטן משחק בכדור."},
+ {lvl:2,top:"verbs",es:"escuchar",he:"להקשיב",pr:"אס-קו-*צ'אר*",ex:"Escuchame.",exhe:"תקשיב לי."},
+ {lvl:3,top:"verbs",es:"leer / escribir",he:"לקרוא / לכתוב",pr:"לה-*אר* / אס-קרי-*ביר*",ex:"Escribime cuando llegues.",exhe:"תכתוב לי כשתגיע."},
+ {lvl:3,top:"verbs",es:"olvidar",he:"לשכוח",pr:"אול-בי-*דאר*",ex:"Me olvidé las llaves.",exhe:"שכחתי את המפתחות."},
+ {lvl:3,top:"verbs",es:"recordar",he:"לזכור",pr:"רה-קור-*דאר*",ex:"¿Te acordás?",exhe:"אתה זוכר?",note:"בדיבור: acordarse — ¿Te acordás?"},
+ {lvl:3,top:"verbs",es:"cambiar",he:"לשנות / להחליף",pr:"קאמ-*ביאר*",ex:"Cambié de laburo.",exhe:"החלפתי עבודה."},
+ {lvl:3,top:"verbs",es:"probar",he:"לנסות / לטעום",pr:"פרו-*באר*",ex:"Probá esto.",exhe:"תטעם את זה."},
+ {lvl:2,top:"verbs",es:"aprender",he:"ללמוד (לרכוש)",pr:"א-פרן-*דר*",ex:"Aprendo rápido.",exhe:"אני לומד מהר."},
+ {lvl:2,top:"verbs",es:"descansar",he:"לנוח",pr:"דס-קאן-*סאר*",ex:"Hoy descanso.",exhe:"היום אני נח."},
+ {lvl:4,top:"verbs",es:"conocer",he:"להכיר",pr:"קו-נו-*סר*",ex:"Quiero conocer a tus amigos.",exhe:"אני רוצה להכיר את החברים שלך."},
+ {lvl:4,top:"verbs",es:"contar",he:"לספר / לספור",pr:"קון-*טאר*",ex:"Contame qué pasó.",exhe:"ספר לי מה קרה."},
+ {lvl:4,top:"verbs",es:"invitar",he:"להזמין (אנשים)",pr:"אין-בי-*טאר*",ex:"Te invito a cenar.",exhe:"אני מזמין אותך לארוחת ערב."},
+ {lvl:4,top:"verbs",es:"traer / llevar",he:"להביא / לקחת",pr:"טרא-*אר* / שה-*באר*",ex:"¿Llevo algo? —Traé vino.",exhe:"להביא משהו? —תביא יין."}
+);
+
+/* --- הלשוניות: למידה רגילה (נושאים) ואזור נפרד לסלנג, כמו ששחף ביקש --- */
+TABS.splice(0,TABS.length,["today","🏠","היום"],["topics","🗺️","נושאים"],["talk","💬","שיחה"],["slang","🧉","סלנג"],["rules","📐","כללים"]);
+Object.assign(TAB_OF,{units:"topics",practice:"topics",drive:"topics",quiz:"topics",words:"topics",topic:"topics",learn:"topics",dlg:"talk",story:"talk",convo:"talk"});
+D.convo=D.convo||{};
+function bumpDay(){const t=todayStr();D.days[t]=(D.days[t]||0)+1;persist()}
+function topicWords(id){return VOCAB.filter(w=>w.top===id)}
+function wordKnown(w){const c=D.vocab[w.es];return !!(c&&c.iv>=3)}
+function topicStats(id){const ws=topicWords(id);return {total:ws.length,known:ws.filter(wordKnown).length,started:ws.filter(w=>D.vocab[w.es]).length}}
+/* סדר למידה: קודם מה שעוד לא נגעת בו, אחר כך החלש ביותר */
+function learnOrder(ws){return ws.slice().sort((a,b)=>((D.vocab[a.es]||{iv:-1}).iv-(D.vocab[b.es]||{iv:-1}).iv)||(Math.random()-0.5))}
+(function(){const s=document.createElement("style");s.textContent=
+ '.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}'+
+ '.tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;padding:14px;border-radius:var(--r);background:var(--card);border:1px solid var(--brd);box-shadow:var(--shadow);min-height:118px;transition:transform .15s}'+
+ ':root[data-scene] .tile{background:var(--glass);-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px)}'+
+ '.tile:active{transform:scale(.97)}.tile .emo{font-size:30px;line-height:1}.tile .t{font-weight:700;font-size:15px;margin-top:2px}.tile .c{font-size:12px;color:var(--ink2)}'+
+ '.tile .prog{width:100%;height:5px;border-radius:3px;background:var(--card2);margin-top:auto;overflow:hidden}.tile .prog i{display:block;height:100%;background:var(--accent);border-radius:3px}'+
+ '.tile.done .prog i{background:var(--good)}.tile.done .t::after{content:" ✓";color:var(--good-txt)}'+
+ '.opt{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:10px 14px;border-radius:14px;background:var(--card2);font-weight:700;font-size:17px;text-align:start;margin-bottom:8px;transition:transform .08s}.opt:active{transform:scale(.98)}'+
+ '.opt.good{background:var(--good-bg);color:var(--good-txt)}.opt.bad{background:var(--bad-bg);color:var(--bad-txt)}.opt.dim{opacity:.55}.opt .es{font-weight:700}'+
+ '.dunno{background:transparent;border:1px dashed var(--brd);color:var(--ink2);font-weight:600;font-size:15px}'+
+ '.streak{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--gold-bg);color:var(--gold);font-weight:900}'+
+ '.bub.miss{border-color:var(--bad);border-style:dashed}.bub .tip{margin-top:6px;font-size:13px;padding:6px 10px;border-radius:10px;background:var(--gold-bg);color:var(--ink)}'+
+ '.sendrow{display:flex;gap:8px;margin-top:10px}.sendrow .search{margin:0;flex:1}.sendrow .btn{min-height:48px;padding:0 16px}'+
+ ':root[data-scene="night"] .wrap>h1,:root[data-scene="night"] .wrap>h2,:root[data-scene="night"] .wrap>.sub,:root[data-scene="night"] .wrap>.hint{color:var(--hero-ink);text-shadow:0 2px 14px rgba(0,0,0,.45)}'+
+ '.hintbox{margin-top:10px;padding:12px;border-radius:14px;background:var(--card2)}.hintbox .lbl{font-size:13px;color:var(--ink3);margin-bottom:6px}.hintbox .row{margin-top:6px}';
+ document.head.appendChild(s)})();
+
+/* ============ מסך הנושאים — המפה ============ */
+function unitsListHtml(){return UNITS.map(u=>{const p=unitProgress(u);return '<div class="unit" style="padding:0;display:block"><button class="unit" data-unit="'+u.id+'" style="border:0;box-shadow:none;background:transparent"><div class="emo">'+u.emo+'</div><div class="grow"><div class="t">'+u.title+'</div><div class="d">'+u.desc+'</div><div class="prog"><i style="width:'+p.pct+'%"></i></div></div><span class="pill num">'+p.n+'/'+p.total+'</span></button><div class="row" style="padding:0 16px 12px;gap:8px"><button class="btn ghost" data-drive-unit="'+u.id+'" style="min-height:40px;font-size:14px">🚗 נסיעה</button><button class="btn ghost" data-listen-unit="'+u.id+'" style="min-height:40px;font-size:14px">👂 שמיעה</button></div></div>'}).join("")}
+views.topics=()=>{
+  const l=level(),nx=nextLevelAt();
+  let h=hdr("נושאים","לחץ על נושא ותלמד אותו. כמה שתרצה, בלי סוף.");
+  const known=VOCAB.filter(wordKnown).length;
+  h+='<div class="card" style="padding:14px 16px"><div class="row"><div class="grow"><b>'+known+' / '+VOCAB.length+' מילים אתה יודע</b><div class="hint" style="margin-top:2px">רמה '+l+(nx?' · רמה '+(l+1)+' נפתחת ב-'+nx+' משפטים נשלטים':' · הרמה הגבוהה')+'</div></div><button class="btn" data-go-words style="min-height:40px;font-size:14px">לפי רמה</button></div>';
+  h+='<button class="btn primary wide big" data-quiz-all style="margin-top:12px">🧠 מבחן בלי סוף — על כל מה שלמדת</button></div>';
+  h+='<h2>המפה</h2><div class="tgrid">'+TOPICS.map(t=>{const s=topicStats(t.id);const pct=s.total?Math.round(100*s.known/s.total):0;return '<button class="tile'+(pct===100?" done":"")+'" data-topic="'+t.id+'"><div class="emo">'+t.emo+'</div><div class="t">'+t.name+'</div><div class="c num">'+s.known+'/'+s.total+' מילים</div><div class="prog"><i style="width:'+pct+'%"></i></div></button>'}).join("")+'</div>';
+  h+='<h2>מצבים מהחיים — שיעורים</h2><div class="hint" style="margin:-4px 0 10px">משפטים שלמים, עם הקראה ודיבור. מתחילים מלמעלה.</div>'+unitsListHtml();
+  return h;
+};
+views.topic=()=>{
+  const t=TOPICS.find(x=>x.id===ui.topic)||TOPICS[0];const ws=topicWords(t.id);const s=topicStats(t.id);
+  let h=hdr(t.emo+" "+t.name,t.desc,true);
+  h+='<div class="card"><div class="row"><div class="grow"><b class="num">'+s.known+' / '+s.total+'</b> מילים אתה יודע</div>'+(s.known===s.total?'<span class="pill good">✓ הנושא שלך</span>':s.started?'<span class="pill">'+(s.started-s.known)+' בלמידה</span>':'<span class="pill gold">חדש</span>')+'</div>';
+  h+='<div class="prog" style="height:8px;border-radius:4px;background:var(--card2);margin:10px 0 12px;overflow:hidden"><i style="display:block;height:100%;width:'+(s.total?Math.round(100*s.known/s.total):0)+'%;background:var(--accent)"></i></div>';
+  h+='<div class="ctrls" style="margin-top:0"><button class="btn primary" data-learn-topic>📇<small>ללמוד '+Math.min(8,ws.length)+' מילים</small></button><button class="btn" data-quiz-topic>🧠<small>מבחן על הנושא</small></button></div></div>';
+  h+='<h2>המילים</h2>'+ws.map(w=>{const c=D.vocab[w.es];return '<div class="card slang"><div class="row"><div class="es w grow" lang="es">'+esc(w.es)+'</div>'+(c?'<span class="pill '+(c.iv>=3?"good":"")+'">'+(c.iv>=3?"✓ יודע":"בלמידה")+'</span>':'')+'<button class="iconbtn" data-speak="'+esc(w.es)+'" aria-label="השמע">🔊</button></div><div class="m">'+esc(w.he)+(D.settings.showPr?' <span class="pr" style="font-size:14px">'+prHtml(w.pr)+'</span>':'')+'</div><div class="ex"><span class="es" lang="es">'+esc(w.ex)+'</span>'+esc(w.exhe)+'</div>'+(w.note?'<div class="hint">💡 '+esc(w.note)+'</div>':'')+'</div>'}).join("");
+  return h;
+};
+
+/* ============ ללמוד נושא — כרטיסיות ============ */
+const LEARN={list:[],i:0,heard:null,topic:null,again:0};
+function learnStart(list,topic){LEARN.list=list;LEARN.i=0;LEARN.heard=null;LEARN.topic=topic;LEARN.again=0;ui.tab="learn";render();if(list[0])speak(list[0].es)}
+views.learn=()=>{
+  const w=LEARN.list[LEARN.i];const t=TOPICS.find(x=>x.id===LEARN.topic);
+  let h='<div class="topbar"><button class="iconbtn" data-back aria-label="חזרה">→</button><span class="pill">'+(t?t.emo+" "+t.name:"📇 כרטיסיות")+'</span><button class="iconbtn" data-settings aria-label="הגדרות">⚙️</button></div>';
+  if(!w)return h+'<div class="card hero"><div class="big">📇</div><div class="lbl">עברת על '+(LEARN.list.length-LEARN.again)+' מילים</div><div class="hint">עכשיו מבחן קצר ירשום אותן בזיכרון.</div><button class="btn primary wide big" data-quiz-topic style="margin-top:14px">🧠 מבחן על הנושא</button><button class="btn ghost wide" data-back style="margin-top:8px">חזרה</button></div>';
+  const c=D.vocab[w.es];
+  h+='<div class="card practice"><div class="row"><span class="pill num">'+(LEARN.i+1)+' / '+LEARN.list.length+'</span>'+(c?'<span class="pill">'+(c.iv>=3?"✓ יודע":"בלמידה")+'</span>':'<span class="pill gold">חדש</span>')+'</div>';
+  h+='<p class="es" lang="es">'+esc(w.es)+'</p>'+(D.settings.showPr?'<p class="pr">'+prHtml(w.pr)+'</p>':'')+'<p class="he">'+esc(w.he)+'</p>';
+  h+='<div class="hint" style="margin-top:8px"><span class="es" lang="es" style="font-weight:600">'+esc(w.ex)+'</span> — '+esc(w.exhe)+'</div>'+(w.note?'<div class="note">💡 '+esc(w.note)+'</div>':'');
+  h+='<div class="ctrls"><button class="btn" data-learn-play>🔊<small>השמע</small></button><button class="btn primary mic" data-learn-mic>🎤<small class="micl">תגיד את זה</small></button></div>';
+  if(LEARN.heard){const r=LEARN.heard;h+='<div class="heard"><div class="words" lang="es">'+r.words.map((x,i)=>'<span class="'+(r.hit[i]?"ok":"miss")+'">'+esc(x)+'</span>').join(" ")+'</div><div class="score">'+(r.pct>=60?'<span class="pill good">✓ נשמע טוב</span>':'<span class="pill bad">✗ הדפדפן שמע: '+esc(r.raw)+'</span>')+'</div></div>'}
+  h+='<div class="rate" style="grid-template-columns:1fr 1fr"><button class="btn hard" data-learn-rate="hard">😅 עוד לא<br><small>תחזור בהמשך</small></button><button class="btn easy" data-learn-rate="ok">😎 יודע</button></div></div>';
+  return h;
+};
+
+/* ============ המבחן החכם ============
+   ארבעה סוגי שאלות; המסיחים מאותו נושא (מבלבלים באמת); "לא יודע" חושף ומסמן;
+   מילה שנכשלת בה חוזרת כמה שאלות אחר כך; ובלי סוף — הסיבוב מתמלא מעצמו. */
+const Q4={q:[],i:0,kind:"es2he",opts:[],picked:null,said:null,endless:false,from:"words",topic:null,missed:[],right:0,wrong:0,streak:0,round:1,fails:{},done:false,n:0};
+function distractors(w,n){
+  const ok=x=>x.es!==w.es&&x.he!==w.he;
+  const same=VOCAB.filter(x=>ok(x)&&x.top===w.top),near=VOCAB.filter(x=>ok(x)&&x.top!==w.top&&Math.abs(x.lvl-w.lvl)<=1),any=VOCAB.filter(ok);
+  const out=[];const take=arr=>{arr.slice().sort(()=>Math.random()-0.5).forEach(x=>{if(out.length<n&&!out.includes(x))out.push(x)})};
+  take(same);take(near);take(any);return out;
+}
+function quizStart(list,o){o=o||{};Q4.q=list.slice();Q4.i=0;Q4.endless=!!o.endless;Q4.from=o.from||ui.tab;Q4.topic=o.topic||null;Q4.missed=[];Q4.right=0;Q4.wrong=0;Q4.streak=0;Q4.round=1;Q4.fails={};Q4.done=false;Q4.n=0;
+  if(!Q4.q.length)q4Refill();ui.tab="quiz";q4Prep();render();if(Q4.q[0]&&(Q4.kind==="es2he"||Q4.kind==="ear"))speak(Q4.q[0].es)}
+function q4Prep(){const w=Q4.q[Q4.i];if(!w)return;Q4.picked=null;Q4.said=null;
+  const r=Math.random();Q4.kind=r<0.35?"es2he":r<0.6?"he2es":r<0.8||!SR?"ear":"speak";
+  if(Q4.kind==="ear"&&(Q4.fails[w.es]||0)>0)Q4.kind="es2he";   /* אחרי כישלון — מראים את המילה */
+  Q4.opts=[w,...distractors(w,3)].sort(()=>Math.random()-0.5)}
+function q4Grade(w,ok){
+  if(ok){rateVocab(w.es,Q4.kind==="speak"?"easy":"ok");Q4.right++;Q4.streak++}
+  else{rateVocab(w.es,"hard");Q4.wrong++;Q4.streak=0;Q4.fails[w.es]=(Q4.fails[w.es]||0)+1;if(!Q4.missed.includes(w.es))Q4.missed.push(w.es);
+    /* חוזרת בעוד 3–5 שאלות (עד 3 פעמים בסיבוב) */
+    if(Q4.fails[w.es]<=3){const pos=Math.min(Q4.q.length,Q4.i+3+Math.floor(Math.random()*3));Q4.q.splice(pos,0,w)}}
+  Q4.n++;
+}
+function q4Pick(i){const w=Q4.q[Q4.i];if(Q4.picked!==null)return;Q4.picked=i;const ok=Q4.opts[i].es===w.es;q4Grade(w,ok);render();
+  if(ok&&SCENE.burst)SCENE.burst(root.querySelector('[data-q4-pick="'+i+'"]'));if(!ok||Q4.kind==="he2es")speak(w.es)}
+function q4Dunno(){const w=Q4.q[Q4.i];if(Q4.picked!==null)return;Q4.picked="dunno";q4Grade(w,false);render();speak(w.es)}
+function q4Refill(){
+  Q4.round++;const pool=Q4.topic?topicWords(Q4.topic):vocabOpen();const recent=Q4.q.slice(-6).map(w=>w.es);
+  const t=todayStr();const cand=pool.filter(w=>!recent.includes(w.es));
+  const due=cand.filter(w=>{const c=D.vocab[w.es];return !c||c.due<=t});
+  const weak=x=>(D.vocab[x.es]||{iv:0}).iv;
+  let next=(due.length>=6?due:cand).sort((a,b)=>(weak(a)-weak(b))+(Math.random()-0.5)*2).slice(0,8);
+  if(!next.length)next=pool.slice().sort(()=>Math.random()-0.5).slice(0,8);
+  Q4.q.push(...next);
+}
+function q4Next(){Q4.i++;
+  if(Q4.i>=Q4.q.length){if(Q4.endless)q4Refill();else{Q4.done=true;pathDone("vocab");render();return}}
+  q4Prep();render();if(Q4.kind==="es2he"||Q4.kind==="ear")speak(Q4.q[Q4.i].es)}
+function q4Exit(){if(Q4.endless&&Q4.n)toast(Q4.right+" נכונות מתוך "+Q4.n);ui.tab=Q4.from==="quiz"?"topics":Q4.from;render()}
+function q4Summary(){
+  const ms=Q4.missed.map(es=>VOCAB.find(w=>w.es===es)).filter(Boolean);
+  let h='<div class="card hero"><div class="big">'+(Q4.wrong===0?"🏆":"🧠")+'</div><div class="lbl">'+Q4.right+' נכונות'+(Q4.wrong?' · '+Q4.wrong+' לחזרה':' — סיבוב נקי!')+'</div>';
+  if(ms.length)h+='<div style="text-align:start;margin-top:14px"><div class="hint" style="margin:0 0 6px">המילים שפספסת (חזרו גם בסיבוב):</div>'+ms.map(w=>'<div class="row" style="margin-top:6px"><span class="es grow" lang="es" style="font-weight:600">'+esc(w.es)+'</span><span class="hint" style="margin:0">'+esc(w.he)+'</span><button class="iconbtn" data-speak="'+esc(w.es)+'">🔊</button></div>').join("")+'<button class="btn wide" data-q4-missed style="margin-top:12px">🔁 לחזור על מה שפספסתי</button></div>';
+  h+='<button class="btn primary wide" data-q4-more style="margin-top:12px">עוד סיבוב</button><button class="btn ghost wide" data-q4-exit style="margin-top:8px">חזרה</button></div>';return h;
+}
+views.quiz=()=>{
+  const w=Q4.q[Q4.i];const t=Q4.topic&&TOPICS.find(x=>x.id===Q4.topic);
+  let h='<div class="topbar"><button class="iconbtn" data-q4-exit aria-label="יציאה">→</button><span class="pill">'+(t?t.emo+" "+t.name:"🧠 מבחן מילים")+(Q4.endless?" · בלי סוף":"")+'</span>'+(Q4.streak>=3?'<span class="streak num">🔥 '+Q4.streak+'</span>':'<span></span>')+'</div>';
+  if(Q4.done||!w)return h+q4Summary();
+  const KIND={es2he:"מה זה אומר?",he2es:"איך אומרים את זה?",ear:"תקשיב. מה הוא אמר?",speak:"תגיד את זה בקול"};
+  h+='<div class="card practice"><div class="row"><span class="pill num">'+(Q4.endless?Q4.n+1+' · סיבוב '+Q4.round:(Q4.i+1)+' / '+Q4.q.length)+'</span><span class="pill">'+KIND[Q4.kind]+'</span></div>';
+  const answered=Q4.picked!==null||Q4.said;
+  if(Q4.kind==="es2he"||Q4.kind==="ear"){
+    if(Q4.kind==="ear"&&!answered)h+='<button class="btn primary wide big" data-q4-play style="margin:14px 0">🔊 תשמיע שוב</button>';
+    else h+='<p class="es" lang="es" style="font-size:32px">'+esc(w.es)+'</p>'+(answered&&D.settings.showPr?'<p class="pr">'+prHtml(w.pr)+'</p>':'')+'<button class="btn" data-q4-play style="margin-bottom:12px">🔊 השמע</button>';
+    h+=Q4.opts.map((o,i)=>{const st=!answered?"":(o.es===w.es?"good":(i===Q4.picked?"bad":"dim"));return '<button class="opt '+st+'" data-q4-pick="'+i+'" '+(answered?"disabled":"")+'>'+(st==="good"?"✓ ":st==="bad"?"✗ ":"")+esc(o.he)+'</button>'}).join("");
+  } else if(Q4.kind==="he2es"){
+    h+='<p class="he" style="font-size:28px;font-weight:700;color:var(--ink);margin:6px 0 12px">'+esc(w.he)+'</p>';
+    h+=Q4.opts.map((o,i)=>{const st=!answered?"":(o.es===w.es?"good":(i===Q4.picked?"bad":"dim"));return '<button class="opt '+st+'" data-q4-pick="'+i+'" '+(answered?"disabled":"")+'><span class="es" lang="es">'+(st==="good"?"✓ ":st==="bad"?"✗ ":"")+esc(o.es)+'</span></button>'}).join("");
+  } else {
+    h+='<p class="he" style="font-size:28px;font-weight:700;color:var(--ink);margin:6px 0 4px">'+esc(w.he)+'</p><div class="hint" style="margin:0 0 10px">'+(D.settings.showPr&&Q4.picked==="dunno"?prHtml(w.pr):"")+'</div>';
+    h+='<div class="ctrls" style="margin-top:0"><button class="btn ghost dunno" data-q4-dunno '+(answered?"disabled":"")+'>👀<small>לא זוכר</small></button><button class="btn primary mic" data-q4-mic '+(answered?"disabled":"")+'>🎤<small class="micl">דבר</small></button></div>';
+    if(Q4.said){const r=Q4.said;h+='<div class="heard"><div class="words" lang="es">'+r.words.map((x,i)=>'<span class="'+(r.hit[i]?"ok":"miss")+'">'+esc(x)+'</span>').join(" ")+'</div><div class="score">'+(r.pct>=60?'<span class="pill good">✓ נכון</span>':'<span class="pill bad">✗ הדפדפן שמע: '+esc(r.raw)+'</span>')+'</div></div>'}
+    if(Q4.picked==="dunno")h+='<div class="heard"><div class="es" lang="es" style="font-size:24px">'+esc(w.es)+'</div></div>';
+  }
+  if(!answered&&Q4.kind!=="speak")h+='<button class="opt dunno" data-q4-dunno>🤷 לא יודע / לא זוכר</button>';
+  if(answered){
+    const ok=Q4.picked!=="dunno"&&(Q4.kind==="speak"?Q4.said&&Q4.said.pct>=60:Q4.opts[Q4.picked]&&Q4.opts[Q4.picked].es===w.es);
+    h+='<div class="hint" style="margin-top:10px">'+(ok?"":'<b style="color:var(--bad-txt)">תחזור בעוד כמה שאלות.</b> ')+'<span class="es" lang="es" style="font-weight:600">'+esc(w.ex)+'</span> — '+esc(w.exhe)+(w.note?'<br>💡 '+esc(w.note):'')+'</div><button class="btn primary wide" data-q4-next style="margin-top:12px">הבא ←</button>';
+  }
+  h+='</div>';return h;
+};
+
+/* ============ שיחה חופשית מודרכת ============
+   האפליקציה שואלת; שחף אומר מה שהוא רוצה. אם התשובה מסתדרת עם השאלה — הצד השני
+   מגיב וממשיך. אם לא — "לא הבנתי", ודוגמאות למה אפשר לומר. בלי בינה מלאכותית
+   (זה השלב הבא, עולה כסף): ההיגיון הוא מילות מפתח לכל שאלה. */
+const CONVOS=[
+{id:"papa",emo:"📞",title:"שיחת טלפון עם אבא",desc:"מה קורה, מה עשית, הילד, אסאדו ביום ראשון",them:"אבא",turns:[
+ {es:"Hola, hijo. ¿Cómo andás?",he:"היי בן, מה קורה?",hints:[{es:"Todo bien, ¿y vos?",he:"הכול טוב, ואתה?"},{es:"Más o menos, estoy cansado.",he:"ככה־ככה, אני עייף."}],ok:[
+  {m:/\b(bien|barbaro|joya|genial|contento|feliz|tranquilo|todo bien|re bien)\b/,es:"¡Qué bueno! Me alegro.",he:"איזה יופי! אני שמח."},
+  {m:/\b(cansado|mal|mas o menos|enfermo|triste|resfriado|dormi|ocupado)\b/,es:"Uy, ¿qué pasó? Descansá un poco, che.",he:"אוי, מה קרה? תנוח קצת."},
+  {m:/\b(vos|andas|estas|hola|pa|papa|viejo)\b/,es:"Yo bien, acá tomando unos mates.",he:"אני בסדר, פה שותה מאטה."}]},
+ {es:"¿Qué hiciste hoy?",he:"מה עשית היום?",hints:[{es:"Trabajé todo el día.",he:"עבדתי כל היום."},{es:"Fui al gimnasio y después a casa.",he:"הלכתי לחדר כושר ואחר כך הביתה."}],ok:[
+  {m:/\b(trabaj|labur|cliente|clientes|empresa)/,es:"Siempre laburando vos. Bien, bien.",he:"תמיד עובד אתה. טוב, טוב."},
+  {m:/\b(gimnasio|entren|corri|correr|pesas|deporte|futbol|nadar)/,es:"¡Mirá vos! Estás hecho un toro.",he:"וואו! אתה בנוי כמו שור."},
+  {m:/\b(nene|hijo|jug|parque|plaza|escuela|jardin|familia)/,es:"Qué lindo. Dale un beso de mi parte.",he:"כמה יפה. תן לו נשיקה ממני."},
+  {m:/\b(nada|dormi|descans|casa|tele|tranqui|tranquilo|pelicula)/,es:"Bueno, a veces hace falta un día tranquilo.",he:"טוב, לפעמים צריך יום רגוע."},
+  {m:/\b(comi|comer|almorce|cocine|asado|compre|super|amigo|amigos|sali|fui|estudie|aprendi|castellano)/,es:"Ah, mirá. Bien, bien.",he:"אה, תראה. טוב, טוב."}]},
+ {es:"¿Y el nene? ¿Cómo está?",he:"והקטן? מה שלומו?",hints:[{es:"Re bien. Está jugando todo el día.",he:"ממש טוב. משחק כל היום."},{es:"Está grande. Ya habla un montón.",he:"הוא גדול. כבר מדבר המון."}],ok:[
+  {m:/\b(jug|juega|jugando|dibuj|pelota|futbol|bici)/,es:"Como vos a esa edad. Todo el día con la pelota.",he:"כמוך בגיל הזה. כל היום עם הכדור."},
+  {m:/\b(grande|crec|habla|aprend|escuela|jardin|cinco|anos|lee)/,es:"¡Cómo pasa el tiempo! Ya quiero verlo.",he:"איך הזמן עובר! כבר רוצה לראות אותו."},
+  {m:/\b(enfermo|fiebre|resfriado|durmiendo|dormido|cansado|mal|llora)/,es:"Uy, pobrecito. Que se mejore pronto.",he:"אוי, מסכן. שיתאושש מהר."},
+  {m:/\b(bien|barbaro|contento|feliz|lindo|joya|tranquilo)\b/,es:"Qué bueno. Es un sol ese pibe.",he:"איזה יופי. הילד הזה שמש."}]},
+ {es:"¿Qué comiste hoy?",he:"מה אכלת היום?",hints:[{es:"Comí milanesas con puré.",he:"אכלתי שניצלים עם פירה."},{es:"Nada todavía, tengo hambre.",he:"עדיין כלום, אני רעב."}],ok:[
+  {m:/\b(nada|todavia|hambre|no comi|poco)\b/,es:"¡Comé algo, nene! No podés andar así.",he:"תאכל משהו, ילד! אי אפשר ככה."},
+  {m:/\b(milanesa|carne|asado|pollo|pescado|pizza|pasta|fideos|arroz|ensalada|empanada|hamburguesa|huevo|pan|queso|sandwich|tostado|fruta|sushi|falafel|humus|shawarma|sopa|pure|papas|verdura)/,es:"¡Qué rico! Acá yo hice unas empanadas.",he:"איזה טעים! פה אני הכנתי אמפנדות."},
+  {m:/\b(com|desayun|almorc|cen|rico)/,es:"Bien, bien. Lo importante es comer bien.",he:"טוב, טוב. העיקר לאכול טוב."}]},
+ {es:"Che, ¿venís el domingo? Hago un asado.",he:"אחי, בא ביום ראשון? אני עושה אסאדו.",hints:[{es:"Dale, obvio. ¿Llevo algo?",he:"יאללה, ברור. להביא משהו?"},{es:"No puedo, tengo que laburar.",he:"לא יכול, אני צריך לעבוד."}],ok:[
+  {m:/\b(no puedo|no se|trabaj|labur|ocupado|dificil|lastima|no voy|no)\b/,es:"Qué lástima. Bueno, la próxima entonces.",he:"חבל. טוב, אז בפעם הבאה."},
+  {m:/\b(dale|obvio|si|claro|voy|vamos|llevo|barbaro|genial|por supuesto|encanta|seguro)\b/,es:"¡Bárbaro! No traigas nada, el nene nomás.",he:"מעולה! אל תביא כלום, רק את הקטן."},
+  {m:/\b(hora|cuando|donde|domingo|mediodia|tarde|temprano)\b/,es:"Al mediodía, en casa. Como siempre.",he:"בצהריים, בבית. כמו תמיד."}]},
+ {es:"¿Y cómo está el tiempo allá?",he:"ואיך מזג האוויר שם?",hints:[{es:"Hace mucho calor.",he:"חם מאוד."},{es:"Está lloviendo y hace frío.",he:"יורד גשם וקר."}],ok:[
+  {m:/\b(calor|sol|lindo|verano|caliente|humedad|caluroso)\b/,es:"Acá también. Una humedad terrible.",he:"פה גם. לחות נוראית."},
+  {m:/\b(frio|lluev|lluvia|lloviendo|viento|nublado|tormenta|invierno)\b/,es:"Uy, abrigate bien. Acá hay sol.",he:"אוי, תתלבש חם. פה יש שמש."},
+  {m:/\b(bien|normal|tranquilo|nada|igual|mas o menos|ni idea|no se)\b/,es:"Bueno, mejor así.",he:"טוב, ככה יותר טוב."}]},
+ {es:"¿Cómo va el castellano? Hablás cada vez mejor.",he:"איך הולך עם הספרדית? אתה מדבר כל פעם יותר טוב.",hints:[{es:"Me cuesta, pero estoy practicando.",he:"קשה לי, אבל אני מתרגל."},{es:"Mejor. Tengo una aplicación.",he:"יותר טוב. יש לי אפליקציה."}],ok:[
+  {m:/\b(cuesta|dificil|mal|poco|despacio|lento|no entiendo|falta)/,es:"Tranquilo, de a poco. Yo te ayudo.",he:"רגוע, לאט לאט. אני אעזור לך."},
+  {m:/\b(bien|mejor|practic|aprend|aplicacion|app|estudi|todos los dias|cada dia|entiendo)/,es:"¡Se nota, hijo! Seguí así.",he:"רואים, בן! תמשיך ככה."},
+  {m:/\b(gracias|vos|hablas|hablar|castellano)\b/,es:"Dale, entonces hablamos en castellano siempre.",he:"יאללה, אז מדברים ספרדית תמיד."}]},
+ {es:"Bueno, te dejo. Un beso grande, hijo.",he:"טוב, אני משאיר אותך. נשיקה גדולה, בן.",hints:[{es:"Chau, pa. Te quiero.",he:"ביי אבא. אוהב אותך."},{es:"Un beso. Nos vemos el domingo.",he:"נשיקה. נתראה ביום ראשון."}],ok:[
+  {m:/\b(chau|beso|quiero|nos vemos|abrazo|hasta|adios|cuidate|gracias|saludos|domingo|pa|viejo)\b/,es:"Chau, hijo. Te quiero mucho.",he:"ביי, בן. אוהב אותך מאוד."}]},
+]},
+{id:"cafe",emo:"☕",title:"בבית קפה",desc:"להזמין מה שאתה רוצה, לשאול, לשלם",them:"המלצר",turns:[
+ {es:"Hola, ¿qué vas a tomar?",he:"היי, מה תשתה?",hints:[{es:"Un café con leche, por favor.",he:"קפה עם חלב, בבקשה."},{es:"Una birra bien fría.",he:"בירה קרה־קרה."}],ok:[
+  {m:/\b(cafe|cortado|lagrima|capuchino|latte|te|mate|chocolatada|submarino|expreso|americano)\b/,es:"Dale, al toque.",he:"סבבה, מיד."},
+  {m:/\b(agua|gaseosa|coca|jugo|limonada|licuado|sprite)\b/,es:"Perfecto, ya te lo traigo.",he:"מושלם, כבר מביא."},
+  {m:/\b(birra|cerveza|vino|fernet|copa|trago)\b/,es:"Bien fría, como corresponde.",he:"קרה־קרה, כמו שצריך."},
+  {m:/\b(nada|todavia|minuto|despues|no se|ver|carta|menu|momento)\b/,es:"Tranqui, acá tenés la carta.",he:"רגוע, הנה התפריט."}]},
+ {es:"¿Algo para comer?",he:"משהו לאכול?",hints:[{es:"Dos medialunas, por favor.",he:"שני קרואסונים, בבקשה."},{es:"No, gracias. Solo el café.",he:"לא, תודה. רק הקפה."}],ok:[
+  {m:/\b(no|nada|solo|nomas|gracias|asi)\b/,es:"Listo, nada más entonces.",he:"סבבה, אז כלום נוסף."},
+  {m:/\b(medialuna|medialunas|tostado|factura|facturas|torta|sandwich|empanada|ensalada|milanesa|pizza|alfajor|budin|tarta|pan|huevos|tortilla|chipa)/,es:"Buena elección. Ya salen.",he:"בחירה טובה. כבר יוצא."},
+  {m:/\b(que tenes|que hay|recomend|rico|dulce|salado|algo)\b/,es:"Las medialunas de acá son lo mejor.",he:"הקרואסונים פה הם הכי טובים."}]},
+ {es:"¿Para acá o para llevar?",he:"לפה או לקחת?",hints:[{es:"Para acá.",he:"לפה."},{es:"Para llevar, por favor.",he:"לקחת, בבקשה."}],ok:[
+  {m:/\b(llevar|voy|apurado|rapido|viaje|me voy)\b/,es:"Dale, te lo preparo para llevar.",he:"יאללה, אני אורז לך."},
+  {m:/\b(aca|aqui|quedo|sentar|mesa|adentro|afuera|tomar)\b/,es:"Sentate donde quieras.",he:"שב איפה שאתה רוצה."}]},
+ {es:"Acá tenés. ¿Todo bien? ¿Necesitás algo más?",he:"הנה. הכול בסדר? צריך עוד משהו?",hints:[{es:"Todo bien, gracias.",he:"הכול טוב, תודה."},{es:"¿Me traés azúcar?",he:"תביא לי סוכר?"}],ok:[
+  {m:/\b(azucar|servilleta|cuchara|agua|sal|edulcorante|otro|otra|mas|traes)\b/,es:"Al toque te lo traigo.",he:"תכף אני מביא."},
+  {m:/\b(frio|mal|no es|equivoc|pedi|falta|no pedi)\b/,es:"Uy, perdoná. Lo cambio ya mismo.",he:"אוי, סליחה. אני מחליף מיד."},
+  {m:/\b(bien|perfecto|gracias|rico|riquisimo|barbaro|joya|nada|todo)\b/,es:"Me alegro. ¡Buen provecho!",he:"שמח. בתיאבון!"}]},
+ {es:"¿Querés la cuenta?",he:"רוצה את החשבון?",hints:[{es:"Sí, la cuenta, por favor.",he:"כן, החשבון בבקשה."},{es:"Todavía no, gracias.",he:"עדיין לא, תודה."}],ok:[
+  {m:/\b(no|todavia|despues|rato|otro|mas|espera)\b/,es:"Tranqui, cuando quieras.",he:"רגוע, כשתרצה."},
+  {m:/\b(si|dale|cuenta|por favor|cuanto|sale|es|pagar|pago)\b/,es:"Acá tenés.",he:"הנה."}]},
+ {es:"¿Efectivo o tarjeta?",he:"מזומן או כרטיס?",hints:[{es:"Con tarjeta, por favor.",he:"בכרטיס, בבקשה."},{es:"Efectivo. ¿Tenés cambio?",he:"מזומן. יש לך עודף?"}],ok:[
+  {m:/\b(tarjeta|debito|credito|mercado pago|celular|qr)\b/,es:"Perfecto, pasá la tarjeta acá.",he:"מושלם, תעביר את הכרטיס פה."},
+  {m:/\b(efectivo|plata|billete|cambio|pesos|dolares|guita)\b/,es:"Bárbaro. Ya te traigo el cambio.",he:"מעולה. כבר מביא עודף."}]},
+ {es:"Listo. ¡Gracias! ¡Que andes bien!",he:"סבבה. תודה! שיהיה לך טוב!",hints:[{es:"Gracias, muy amable. Chau.",he:"תודה, אדיב מאוד. ביי."},{es:"Chau, hasta la próxima.",he:"ביי, עד הפעם הבאה."}],ok:[
+  {m:/\b(gracias|chau|amable|hasta|adios|igualmente|nos vemos|buen dia|buenas|vos)\b/,es:"¡Chau! Volvé cuando quieras.",he:"ביי! תחזור מתי שתרצה."}]},
+]},
+{id:"amigo",emo:"🤝",title:"מכיר מישהו חדש",desc:"מאיפה אתה, במה אתה עובד, ילדים, ושאלת הכדורגל",them:"חבר של אבא",turns:[
+ {es:"Hola, ¿así que vos sos el hijo? ¿De dónde sos?",he:"היי, אז אתה הבן? מאיפה אתה?",hints:[{es:"Soy de Israel. Mi papá es argentino.",he:"אני מישראל. אבא שלי ארגנטינאי."},{es:"Vivo cerca de Tel Aviv.",he:"אני גר ליד תל אביב."}],ok:[
+  {m:/\b(israel|israeli|tel aviv|rejovot|rehovot|jerusalen|haifa|medio oriente)\b/,es:"¡Israel! Qué lejos. ¿Y te gusta venir acá?",he:"ישראל! כמה רחוק. ואתה אוהב לבוא לפה?"},
+  {m:/\b(argentin|buenos aires|aca|papa|viejo|hijo|soy|de)\b/,es:"¡Mirá vos! Igualito al padre.",he:"וואו! בדיוק כמו האבא."}]},
+ {es:"¿Y hablás castellano?",he:"ואתה מדבר ספרדית?",hints:[{es:"Un poco. Entiendo bastante, pero me cuesta hablar.",he:"קצת. אני מבין לא רע, אבל קשה לי לדבר."},{es:"Estoy aprendiendo.",he:"אני לומד."}],ok:[
+  {m:/\b(poco|entiendo|cuesta|aprend|estudi|mas o menos|despacio|practic|bastante)/,es:"¡Hablás re bien! Tranquilo.",he:"אתה מדבר ממש טוב! רגוע."},
+  {m:/\b(no|nada|mal)\b/,es:"¡Pero si me estás entendiendo! Eso ya es mucho.",he:"אבל אתה מבין אותי! זה כבר הרבה."},
+  {m:/\b(si|claro|obvio|bien|hablo|castellano)\b/,es:"Se nota, se nota. Tenés buen acento.",he:"רואים, רואים. יש לך מבטא טוב."}]},
+ {es:"¿Y de qué laburás allá?",he:"ובמה אתה עובד שם?",hints:[{es:"Soy electricista. Tengo mi propia empresa.",he:"אני חשמלאי. יש לי עסק משלי."},{es:"Trabajo mucho, pero me gusta.",he:"אני עובד הרבה, אבל אני אוהב."}],ok:[
+  {m:/\b(electricista|empresa|propia|dueno|trabajo|laburo|negocio|jefe|trabajador|independiente)\b/,es:"¡Qué bueno! Acá hace falta gente que labure bien.",he:"איזה יופי! פה צריך אנשים שעובדים טוב."},
+  {m:/\b(maestro|maestra|profesor|medico|abogado|ingeniero|programador|cocinero|chofer|vendedor|estudiante|contador|arquitecto|enfermer|policia|bombero|mecanico|plomero|carpintero|periodista|soldado|ejercito)/,es:"¡Mirá vos! Un laburo con futuro.",he:"וואו! עבודה עם עתיד."},
+  {m:/\b(nada|busco|desocupado|descans|vacaciones|jubilado)\b/,es:"Bueno, ahora estás de vacaciones, ¡a disfrutar!",he:"טוב, עכשיו אתה בחופש, תיהנה!"}]},
+ {es:"¿Tenés hijos?",he:"יש לך ילדים?",hints:[{es:"Sí, un hijo de cinco años.",he:"כן, בן בן חמש."},{es:"Todavía no.",he:"עדיין לא."}],ok:[
+  {m:/\b(no|todavia|nada|soltero)\b/,es:"Tranquilo, hay tiempo.",he:"רגוע, יש זמן."},
+  {m:/\b(si|uno|un hijo|nene|hija|nena|dos|tres|anos|chico|chica|bebe)\b/,es:"¡Qué lindo! Los chicos son lo mejor.",he:"כמה יפה! הילדים הם הדבר הכי טוב."}]},
+ {es:"¿Y qué te parece Buenos Aires?",he:"ומה אתה חושב על בואנוס איירס?",hints:[{es:"Me encanta. Es enorme.",he:"אני מת עליה. היא ענקית."},{es:"Muy linda, pero hay mucho ruido.",he:"יפה מאוד, אבל יש הרבה רעש."}],ok:[
+  {m:/\b(ruido|transito|quilombo|loco|caro|cansa|humedad|lejos|gente|sucio|peligros)\b/,es:"Jaja, sí, es un quilombo. Pero se quiere igual.",he:"חחח, כן, זה בלגן. אבל אוהבים אותה בכל זאת."},
+  {m:/\b(encanta|gusta|lind|hermos|genial|increible|barbaro|grande|enorme|bien|buena)\b/,es:"¡Esa es la actitud! Esta ciudad tiene algo.",he:"זאת הגישה! לעיר הזאת יש משהו."},
+  {m:/\b(primera vez|recien|llegue|no se|todavia|poco|conozco)\b/,es:"Dale tiempo. Te va a atrapar.",he:"תן לה זמן. היא תתפוס אותך."}]},
+ {es:"Decime una cosa: ¿sos de Boca o de River?",he:"תגיד לי משהו: אתה של בוקה או של ריבר?",hints:[{es:"De Boca, como mi viejo.",he:"של בוקה, כמו אבא שלי."},{es:"Todavía no sé. ¿Vos de cuál sos?",he:"עוד לא יודע. אתה של מי?"}],ok:[
+  {m:/\bboca\b/,es:"¡Bien ahí! Un bostero más en la familia.",he:"יפה! עוד אוהד בוקה במשפחה."},
+  {m:/\briver\b/,es:"Ah, un gallina. Bueno, nadie es perfecto.",he:"אה, 'תרנגולת' (ככה אוהדי בוקה קוראים לריבר). טוב, אף אחד לא מושלם."},
+  {m:/\b(no se|ninguno|todavia|ni idea|no me gusta|futbol|otro|vos|cual|racing|independiente|san lorenzo|maccabi|hapoel)\b/,es:"¡Eso no se dice acá! Pero te perdono.",he:"את זה לא אומרים פה! אבל אני סולח לך."}]},
+ {es:"¿Hasta cuándo te quedás?",he:"עד מתי אתה נשאר?",hints:[{es:"Dos semanas.",he:"שבועיים."},{es:"Hasta el domingo que viene.",he:"עד יום ראשון הבא."}],ok:[
+  {m:/\b(semana|semanas|dia|dias|mes|meses|domingo|lunes|martes|miercoles|jueves|viernes|sabado|hasta|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|poco|mucho|no se|siempre|vuelvo)\b/,es:"Bárbaro. Hay que aprovechar entonces.",he:"מעולה. אז צריך לנצל."}]},
+ {es:"Un gusto, che. Nos vemos en el asado.",he:"היה נעים, אחי. נתראה באסאדו.",hints:[{es:"Igualmente. Nos vemos.",he:"גם לי. נתראה."},{es:"Un gusto. Chau.",he:"נעים מאוד. ביי."}],ok:[
+  {m:/\b(gusto|igualmente|chau|nos vemos|gracias|hasta|encantado|abrazo|dale|asado)\b/,es:"¡Dale! Chau.",he:"יאללה! ביי."}]},
+]},
+];
+const MISS={es:"Perdón, no te entendí. ¿Me lo decís de otra forma?",he:"סליחה, לא הבנתי. תגיד לי את זה אחרת?"};
+/* תיקונים: צורות של ספרד שהדפדפן (או שחף) מחזיר, ומה אומרים בבואנוס איירס */
+const TU={tienes:"tenés",quieres:"querés",puedes:"podés",eres:"sos",sabes:"sabés",vienes:"venís",dices:"decís",haces:"hacés",vives:"vivís",hablas:"hablás",entiendes:"entendés",piensas:"pensás",trabajas:"trabajás",comes:"comés",aqui:"acá",alli:"allá",vale:"dale",coche:"auto",camarero:"mozo",movil:"celular",zumo:"jugo",vosotros:"ustedes",guay:"copado",tio:"che"};
+function tuTips(n){const out=[];n.split(" ").forEach(w=>{if(TU[w]&&!out.some(t=>t.from===w))out.push({from:w,to:TU[w]})});return out}
+const CONVO={c:null,i:0,log:[],miss:0,score:0,tips:0,done:false,asked:0};
+function convoStart(c){CONVO.c=c;CONVO.i=0;CONVO.log=[{who:"them",es:c.turns[0].es,he:c.turns[0].he}];CONVO.miss=0;CONVO.score=0;CONVO.tips=0;CONVO.done=false;CONVO.asked=0;ui.tab="convo";render();speak(c.turns[0].es)}
+function convoAnswer(text){
+  const c=CONVO.c,t=c.turns[CONVO.i];if(!t||CONVO.done)return;
+  const n=norm(text);if(!n){toast("לא שמעתי כלום. נסה שוב.");return}
+  const tips=tuTips(n);CONVO.tips+=tips.length;
+  const rule=t.ok.find(r=>r.m.test(n));
+  CONVO.log.push({who:"me",es:text,tips,miss:!rule});
+  if(rule){
+    CONVO.score++;CONVO.miss=0;bumpDay();
+    CONVO.log.push({who:"them",es:rule.es,he:rule.he});
+    CONVO.i++;const next=c.turns[CONVO.i];
+    if(next){CONVO.log.push({who:"them",es:next.es,he:next.he});render();speak(rule.es,()=>speak(next.es))}
+    else{CONVO.done=true;D.convo[c.id]=(D.convo[c.id]||0)+1;persist();render();speak(rule.es);if(SCENE.burst)SCENE.burst(root.querySelector(".yourturn"))}
+  } else {
+    CONVO.miss++;CONVO.log.push({who:"them",es:MISS.es,he:MISS.he,miss:true});render();speak(MISS.es);
+  }
+}
+function convoSkip(){const c=CONVO.c;CONVO.miss=0;CONVO.i++;const next=c.turns[CONVO.i];
+  if(next){CONVO.log.push({who:"them",es:next.es,he:next.he});render();speak(next.es)}else{CONVO.done=true;render()}}
+views.talk=()=>{
+  let h=hdr("שיחה","לדבר באמת: אתה אומר מה שאתה רוצה, והצד השני עונה.");
+  h+='<h2>💬 שיחה חופשית</h2><div class="hint" style="margin:-4px 0 10px">אם מה שאמרת מסתדר עם השאלה — השיחה ממשיכה. אם לא — תקבל דוגמאות.</div>';
+  h+=CONVOS.map(c=>'<button class="unit" data-convo="'+c.id+'"><div class="emo">'+c.emo+'</div><div class="grow"><div class="t">'+c.title+'</div><div class="d">'+c.desc+'</div></div><span class="pill '+(D.convo[c.id]?"good":"")+'">'+(D.convo[c.id]?"✓ "+D.convo[c.id]:c.turns.length+" שאלות")+'</span></button>').join("");
+  h+='<h2>📖 הסיפור</h2><div class="hint" style="margin:-4px 0 10px">עונה 1: הביקור בבואנוס איירס. אתה מחליט מה להגיד.</div>';
+  h+=EPISODES.map((e,i)=>{const done=!!D.story[e.id];const locked=i>0&&!D.story[EPISODES[i-1].id];return '<button class="unit" data-ep="'+e.id+'" '+(locked?"disabled style='opacity:.5'":"")+'><div class="emo">'+e.emo+'</div><div class="grow"><div class="t">פרק '+(i+1)+': '+e.title+'</div><div class="d">'+e.desc+'</div></div><span class="pill '+(done?"good":"")+'">'+(done?"✓ ראית":locked?"🔒":"חדש")+'</span></button>'}).join("");
+  h+='<h2>🎭 תרגולי שיחה</h2><div class="hint" style="margin:-4px 0 10px">שיחה כתובה מראש: אתה אומר את השורות שלך בקול.</div>'+DIALOGUES.map(d=>'<button class="unit" data-dlg="'+d.id+'"><div class="emo">'+d.emo+'</div><div class="grow"><div class="t">'+d.title+'</div><div class="d">'+d.desc+'</div></div></button>').join("");
+  return h;
+};
+views.convo=()=>{
+  const c=CONVO.c;const t=c.turns[CONVO.i];
+  let h='<div class="topbar"><button class="iconbtn" data-convo-exit aria-label="חזרה">→</button><span class="pill">'+c.emo+' '+c.title+'</span><button class="iconbtn" data-settings aria-label="הגדרות">⚙️</button></div><div class="chat">';
+  CONVO.log.forEach(l=>{
+    if(l.who==="them")h+='<div class="bub them'+(l.miss?" miss":"")+'"><div class="who">'+esc(c.them)+'</div><div class="es" lang="es">'+esc(l.es)+'</div><div class="he">'+esc(l.he)+'</div><button class="btn ghost" data-speak="'+esc(l.es)+'" style="min-height:36px;padding:0 10px;margin-top:6px;font-size:13px">🔊 שוב</button></div>';
+    else h+='<div class="bub me"><div class="who">אתה'+(l.miss?" · לא הסתדר":"")+'</div><div class="es" lang="es">'+esc(l.es)+'</div>'+(l.tips.length?'<div class="tip">💡 בארגנטינה: '+l.tips.map(x=>'<span class="es" lang="es" style="font-weight:700">'+esc(x.to)+'</span> (לא '+esc(x.from)+')').join(" · ")+'</div>':'')+'</div>';
+  });
+  h+='</div>';
+  if(CONVO.done){
+    h+='<div class="yourturn" style="border-style:solid"><div class="lbl">🎉 סיימת את השיחה</div><div class="hint">'+CONVO.score+' תשובות שהסתדרו'+(CONVO.tips?' · '+CONVO.tips+' תיקונים לארגנטינאית':'')+'. כל תשובה נספרה בתרגול של היום.</div><button class="btn primary wide" data-convo-restart style="margin-top:10px">עוד פעם (התשובות יהיו אחרות)</button><button class="btn ghost wide" data-convo-exit style="margin-top:8px">חזרה</button></div>';
+    return h;
+  }
+  h+='<div class="yourturn"><div class="lbl">תורך — תגיד מה שאתה רוצה</div>';
+  h+='<div class="ctrls" style="margin-top:4px"><button class="btn" data-speak="'+esc(t.es)+'">🔊<small>השאלה שוב</small></button><button class="btn primary mic" data-convo-mic>🎤<small class="micl">דבר</small></button></div>';
+  h+='<div class="sendrow"><input class="search" type="text" lang="es" dir="ltr" placeholder="…או להקליד בספרדית" data-convo-text autocomplete="off"><button class="btn" data-convo-send>שלח</button></div>';
+  if(CONVO.miss){
+    h+='<div class="hintbox"><div class="lbl">לא הסתדר עם השאלה. אפשר להגיד למשל:</div>'+t.hints.map(x=>'<div class="row"><div class="grow"><span class="es" lang="es" style="font-weight:700;display:block">'+esc(x.es)+'</span><span class="hint" style="margin:0">'+esc(x.he)+'</span></div><button class="iconbtn" data-speak="'+esc(x.es)+'">🔊</button></div>').join("")+
+       '<button class="btn ghost wide" data-convo-skip style="margin-top:10px;min-height:40px">לדלג על השאלה ←</button></div>';
+  } else h+='<div class="hint" style="margin-top:8px">'+esc(t.he)+'</div>';
+  h+='</div>';return h;
+};
+
+/* --- דף הבית: כניסה מהירה לנושאים, לשיחה ולמבחן בלי סוף --- */
+(function(){const base=views.today;views.today=()=>{let h=base();
+  h+='<div class="card" style="margin-top:12px"><b>בלי הגבלת זמן</b><div class="hint" style="margin-top:2px">כשסיימת את המסלול — יש עוד.</div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">'+
+     '<button class="btn grow" data-go-topics style="min-height:52px">🗺️ נושאים</button><button class="btn grow" data-convo-random style="min-height:52px">💬 שיחה</button><button class="btn grow" data-quiz-all style="min-height:52px">🧠 מבחן</button></div></div>';
+  return h}})();
+
+/* --- האירועים של 4.0 (נקראים אחרי bind, ומחליפים מה שצריך) --- */
+function bind4(){
+  const $=(s)=>root.querySelector(s), $$=(s)=>[...root.querySelectorAll(s)];
+  /* חזרה — עם המסכים החדשים */
+  $$("[data-back]").forEach(b=>b.onclick=()=>{
+    if(ui.tab==="settings"){ui.tab=ui.prev==="settings"?"today":(ui.prev||"today");render();return}
+    if(ui.tab==="story"){STORY.ep=null;try{speechSynthesis.cancel()}catch(e){}ui.tab="talk";render();return}
+    if(ui.tab==="practice"){ui.tab="topics";ui.heard=null;render();return}
+    if(ui.tab==="dlg"){ui.dlg=null;ui.dlgHeard=null;ui.tab="talk";render();return}
+    if(ui.tab==="topic"||ui.tab==="words"||ui.tab==="units"){ui.tab="topics";render();return}
+    if(ui.tab==="learn"){ui.tab=LEARN.topic?"topic":"topics";render();return}
+    if(ui.tab==="convo"){ui.tab="talk";render();return}
+    ui.tab="today";render()});
+  $$("[data-story-exit]").forEach(b=>b.onclick=()=>{STORY.ep=null;try{speechSynthesis.cancel()}catch(e){}ui.tab="talk";render()});
+  const de=$("[data-drive-exit]");if(de)de.onclick=()=>{driveStop();ui.tab="topics";render()};
+  /* נושאים */
+  $$("[data-topic]").forEach(b=>b.onclick=()=>{ui.topic=b.dataset.topic;ui.tab="topic";render()});
+  $$("[data-go-topics]").forEach(b=>b.onclick=()=>{ui.tab="topics";render()});
+  $$("[data-go-words]").forEach(b=>b.onclick=()=>{ui.tab="words";render()});
+  $$("[data-quiz-all],[data-quiz]").forEach(b=>b.onclick=()=>quizStart([],{endless:true,from:"topics"}));
+  $$("[data-quiz-topic]").forEach(b=>b.onclick=()=>{const id=ui.tab==="learn"?LEARN.topic:ui.topic;quizStart([],{endless:true,from:"topic",topic:id})});
+  const lt=$("[data-learn-topic]");if(lt)lt.onclick=()=>learnStart(learnOrder(topicWords(ui.topic)).slice(0,8),ui.topic);
+  /* כרטיסיות */
+  const lp=$("[data-learn-play]");if(lp)lp.onclick=()=>speak(LEARN.list[LEARN.i].es);
+  const lm=$("[data-learn-mic]");if(lm)lm.onclick=()=>{const w=LEARN.list[LEARN.i];listen(alts=>{let best=null;alts.forEach(a=>{w.es.split(" / ").forEach(v=>{const r=compare(v,a);r.raw=a;if(!best||r.pct>best.pct)best=r})});LEARN.heard=best;render();if(best.pct>=60&&SCENE.burst)SCENE.burst(root.querySelector(".heard"))})};
+  $$("[data-learn-rate]").forEach(b=>b.onclick=()=>{const w=LEARN.list[LEARN.i];rateVocab(w.es,b.dataset.learnRate);if(b.dataset.learnRate==="hard"){LEARN.list.push(w);LEARN.again++}LEARN.i++;LEARN.heard=null;render();const n=LEARN.list[LEARN.i];if(n)speak(n.es)});
+  /* המבחן */
+  $$("[data-q4-pick]").forEach(b=>b.onclick=()=>q4Pick(+b.dataset.q4Pick));
+  $$("[data-q4-dunno]").forEach(b=>b.onclick=()=>q4Dunno());
+  const qp=$("[data-q4-play]");if(qp)qp.onclick=()=>speak(Q4.q[Q4.i].es);
+  const qm=$("[data-q4-mic]");if(qm)qm.onclick=()=>{const w=Q4.q[Q4.i];listen(alts=>{let best=null;alts.forEach(a=>{w.es.split(" / ").forEach(v=>{const r=compare(v,a);r.raw=a;if(!best||r.pct>best.pct)best=r})});Q4.said=best;q4Grade(w,best.pct>=60);render();if(best.pct>=60&&SCENE.burst)SCENE.burst(root.querySelector(".heard"))})};
+  const qn=$("[data-q4-next]");if(qn)qn.onclick=()=>q4Next();
+  $$("[data-q4-exit]").forEach(b=>b.onclick=()=>q4Exit());
+  const qmo=$("[data-q4-more]");if(qmo)qmo.onclick=()=>quizStart([],{endless:Q4.endless,from:Q4.from,topic:Q4.topic});
+  const qms=$("[data-q4-missed]");if(qms)qms.onclick=()=>{const ms=Q4.missed.map(es=>VOCAB.find(w=>w.es===es)).filter(Boolean);quizStart(ms,{from:Q4.from,topic:Q4.topic})};
+  /* שיחה חופשית */
+  $$("[data-convo]").forEach(b=>b.onclick=()=>convoStart(CONVOS.find(c=>c.id===b.dataset.convo)));
+  const cr=$("[data-convo-random]");if(cr)cr.onclick=()=>convoStart(CONVOS[Math.floor(Math.random()*CONVOS.length)]);
+  $$("[data-convo-exit]").forEach(b=>b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}ui.tab="talk";render()});
+  const crs=$("[data-convo-restart]");if(crs)crs.onclick=()=>convoStart(CONVO.c);
+  const cm=$("[data-convo-mic]");if(cm)cm.onclick=()=>listen(alts=>{convoAnswer(alts[0]||"")});
+  const ct=$("[data-convo-text]"),cs=$("[data-convo-send]");
+  if(ct&&cs){cs.onclick=()=>convoAnswer(ct.value);ct.onkeydown=e=>{if(e.key==="Enter")convoAnswer(ct.value)}}
+  const csk=$("[data-convo-skip]");if(csk)csk.onclick=()=>convoSkip();
+  $$("[data-speak]").forEach(b=>b.onclick=()=>speak(b.dataset.speak));
 }
 
 /* ============================================================================
