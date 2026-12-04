@@ -779,6 +779,7 @@ function bind(){
   bindPlace();
   bind4();
   bind5();
+  bind6();
   $$("[data-listen-unit]").forEach(b=>b.onclick=()=>{const u=UNITS.find(x=>x.id===b.dataset.listenUnit);listenStart(u.phrases.map(p=>Object.assign({unit:u.id},p)).sort(()=>Math.random()-0.5).slice(0,5))});
   /* בדיקת מיקרופון: קודם מודדים אם בכלל מגיע קול מהמכשיר (3 שניות), ורק אחר כך
      מנסים זיהוי. ב-03/12 התברר שהמיקרופון במחשב של שחף "מושתק" ברמת המערכת —
@@ -4032,6 +4033,169 @@ function bind5(){
   const ds=$("[data-drive-skip]");if(ds)ds.onclick=()=>{clearTimeout(DRIVE.timer);try{speechSynthesis.cancel()}catch(e){}if(listening){try{rec.stop()}catch(e){}}DRIVE.i++;DRIVE.on=true;driveStep()};
   const dp=$("[data-drive-pause]");if(dp)dp.onclick=()=>{if(DRIVE.on){driveStop();render()}else{DRIVE.on=true;driveStep()}};
   const da=$("[data-drive-again]");if(da)da.onclick=()=>{DRIVE.i=0;DRIVE.right=0;DRIVE.wrong=0;DRIVE.retried={};DRIVE.on=true;driveStep()};
+}
+
+
+/* ============================================================================
+   13. גרסה 6.0 — נראות שמושכת, תלת־ממד עשיר יותר, ושיטת מורה
+   ----------------------------------------------------------------------------
+   שחף (04/12/2026): "שיראה יותר טוב, אפילו תלת מימד עם צבעים שמושכים את
+   המשתמש", ו"משהו שיעזור לשפר את הלימוד".
+   עיצוב: הזהות נשארת תכלת של הדגל, אבל כל נושא מקבל צבע משלו (המפה הופכת
+   לשטיח צבעוני), הכפתורים הראשיים בגרדיאנט תכלת→כחול עמוק עם הילה, המספר
+   הגדול בגרדיאנט תכלת→זהב, והכרטיסים מקבלים עומק (קו אור עליון + צל צבעוני).
+   בסצנה: בתי קמיניטו הצבעוניים בחזית, פנסי רחוב לאורך הנהר, עננים ביום,
+   וויניטה עדינה שמרכזת את העין. התקציב: +3 draw calls.
+   לימוד (עקרונות מוכרים מהוראת שפות, לא המצאה שלי): שליפה פעילה בכרטיסיות
+   (קודם מנסים להיזכר, רק אז רואים), מחברת טעויות (המילים שנכשלות הכי הרבה
+   חוזרות בתרגול ייעודי), "תגיד את זה" אחרי טעות במבחן (תיקון בפה, לא בעין),
+   ומילת היום במסך הראשי (שליפה מרווחת קטנה כל יום).
+   ============================================================================ */
+
+/* --- 1. צבע לכל נושא (12 גרדיאנטים, חוזרים) --- */
+const TOPIC_HUES=[204,28,152,268,345,96,186,46,318,230,12,76];
+TOPICS.forEach((t,i)=>{t.hue=TOPIC_HUES[i%TOPIC_HUES.length];t.tl=(t.hue>=35&&t.hue<=190)?30:(t.hue>=190&&t.hue<=215)?42:40});   /* צהוב/ירוק/טורקיז בהירים מטבעם — מכהים כדי שלבן יהיה קריא */
+(function(){const s=document.createElement("style");s.textContent=
+ /* עומק לכרטיסים, גרדיאנט לכפתורים, מספר גדול בגרדיאנט */
+ '.card,.unit,.stat{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.55)}'+
+ ':root[data-theme="dark"] .card,:root[data-theme="dark"] .unit,:root[data-theme="dark"] .stat{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08)}'+
+ '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card,:root:not([data-theme="light"]) .unit,:root:not([data-theme="light"]) .stat{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08)}}'+
+ '.btn.primary{background:linear-gradient(135deg,#2F8BD6 0%,#1F6FB2 55%,#165A92 100%);box-shadow:0 8px 22px rgba(31,111,178,.35),inset 0 1px 0 rgba(255,255,255,.35)}'+
+ '.btn.primary:active{background:linear-gradient(135deg,#1F6FB2,#165A92)}'+
+ '.hero.sky .big{background:linear-gradient(180deg,#FFFFFF 0%,#BFE1F7 60%,#F6C84C 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 18px rgba(0,0,0,.35))}'+
+ ':root:not([data-scene]) .hero.sky .big{background:linear-gradient(135deg,#1F6FB2,#F2B134);-webkit-background-clip:text;background-clip:text;color:transparent;filter:none}'+
+ /* המפה: אריח צבעוני לכל נושא */
+ '.tile{--tc:204;background:linear-gradient(145deg,hsl(var(--tc) 68% var(--tl,40%)) 0%,hsl(calc(var(--tc) + 24) 70% calc(var(--tl,40%) - 10%)) 100%)!important;color:#fff;border:0;box-shadow:0 10px 24px hsl(var(--tc) 60% 40% / .35),inset 0 1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:none!important;backdrop-filter:none!important;position:relative;overflow:hidden}'+
+ '.tile::after{content:"";position:absolute;inset-inline-end:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}'+
+ '.tile .emo{filter:drop-shadow(0 4px 8px rgba(0,0,0,.3));font-size:34px}.tile .t{color:#fff;font-size:16px}.tile .c{color:rgba(255,255,255,.85)}'+
+ '.tile .prog{background:rgba(255,255,255,.25)}.tile .prog i{background:#fff}.tile.done .prog i{background:#FFE08A}.tile.done .t::after{color:#FFE08A}'+
+ '.tile{transition:transform .25s ease,box-shadow .25s ease;transform-style:preserve-3d;will-change:transform}'+
+ /* תשובות במבחן: פס צבע בצד */
+ '.opt{border-inline-start:4px solid transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}.opt.good{border-inline-start-color:var(--good)}.opt.bad{border-inline-start-color:var(--bad)}'+
+ /* קלפי הזיכרון: גרדיאנט ודוגמת "¿?" */
+ '.mcard{background:linear-gradient(145deg,#2F8BD6,#165A92);box-shadow:0 8px 20px rgba(31,111,178,.3),inset 0 1px 0 rgba(255,255,255,.35)}'+
+ /* הסרגל התחתון: הלשונית הפעילה מקבלת כרית */
+ '.tabbar button[aria-selected="true"]{background:var(--card2)}:root[data-scene] .tabbar button[aria-selected="true"]{background:rgba(31,111,178,.14)}'+
+ /* וויניטה מעל הסצנה — מרכזת את העין לתוכן */
+ ':root[data-scene] body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(5,10,25,.35) 100%)}'+
+ '#app{z-index:2}.tabbar{z-index:3}.toast{z-index:4}'+
+ /* מילת היום */
+ '.wotd{background:linear-gradient(135deg,hsl(204 72% 46%),hsl(228 70% 34%));color:#fff;border:0}.wotd .es{font-size:30px;color:#fff}.wotd .pr{color:rgba(255,255,255,.9)}.wotd .pr u{border-bottom-color:#FFE08A}.wotd .hint{color:rgba(255,255,255,.85)}.wotd .btn{background:rgba(255,255,255,.18);color:#fff}'+
+ /* כרטיסיות עם שליפה פעילה */
+ '.recall{min-height:110px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--card2);margin:10px 0;font-size:18px;color:var(--ink2)}'+
+ '.weakrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--sep)}.weakrow:last-child{border-bottom:0}.weakrow .n{min-width:36px;text-align:center;font-weight:900;color:var(--bad-txt);background:var(--bad-bg);border-radius:10px;padding:4px 0}';
+ document.head.appendChild(s)})();
+(function(){const base=views.topics;views.topics=()=>{let h=base();
+  TOPICS.forEach(t=>{const k='data-topic="'+t.id+'"';const i=h.indexOf(k);if(i>=0)h=h.slice(0,i)+k+' style="--tc:'+t.hue+';--tl:'+t.tl+'%"'+h.slice(i+k.length)});
+  return h}})();
+function bindTilt(){
+  root.querySelectorAll(".unit,.tilt,.tile").forEach(el=>{
+    el.onpointermove=e=>{const r=el.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-0.5,py=(e.clientY-r.top)/r.height-0.5;el.style.transform="perspective(700px) rotateX("+(-py*7)+"deg) rotateY("+(px*9)+"deg) translateZ(6px)"};
+    el.onpointerleave=el.onpointerup=()=>{el.style.transform=""};
+  });
+}
+
+/* --- 2. הסצנה: קמיניטו, פנסים, עננים --- */
+function sceneExtras(){
+  if(!SCENE.on||SCENE.extras||!window.THREE)return;const scene=SCENE.scene;
+  /* בתי קמיניטו — קופסאות צבעוניות בחזית מימין, כמו ברחוב בלה בוקה. InstancedMesh אחד = draw call אחד */
+  const cols=[0xF6C84C,0x2F8BD6,0xE34234,0x2EAE6F,0xF08A3C,0x8E5BD6,0x1FB5C9,0xF2D16B];
+  const N=18,g=new THREE.BoxGeometry(1,1,1),mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.75,metalness:0.05});
+  const houses=new THREE.InstancedMesh(g,mat,N);const m=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3();
+  let seed=3;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+  for(let i=0;i<N;i++){const side=i<9?1:-1;const x=side*(14+(i%9)*3.4+rnd()*0.8),h=1.6+rnd()*2.2,w=2.6+rnd()*0.8;
+    p.set(x,h/2,4+rnd()*3);s.set(w,h,2.4);m.compose(p,q,s);houses.setMatrixAt(i,m);houses.setColorAt(i,new THREE.Color(cols[i%cols.length]))}
+  houses.instanceColor.needsUpdate=true;scene.add(houses);
+  /* פנסי רחוב לאורך הנהר — נקודות זוהרות, נדלקות בלילה */
+  const LN=26,lp=new Float32Array(LN*3);for(let i=0;i<LN;i++){lp[i*3]=-62+i*5;lp[i*3+1]=2.6;lp[i*3+2]=18}
+  const lg=new THREE.BufferGeometry();lg.setAttribute("position",new THREE.BufferAttribute(lp,3));
+  const lampM=new THREE.PointsMaterial({color:0xFFC46B,size:2.6,map:glowTexture(64,"rgba(255,210,120,1)","rgba(255,200,100,0)"),transparent:true,opacity:0,depthWrite:false});
+  const lamps=new THREE.Points(lg,lampM);scene.add(lamps);
+  /* עננים — ספרייטים רכים שנעים לאט, רק ביום */
+  const cloudT=glowTexture(128,"rgba(255,255,255,0.95)","rgba(255,255,255,0)");const clouds=[];
+  for(let i=0;i<5;i++){const c=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudT,transparent:true,opacity:0,depthWrite:false}));
+    c.scale.set(30+Math.random()*26,9+Math.random()*4,1);c.position.set(-90+Math.random()*180,38+Math.random()*16,-120-Math.random()*40);c.userData.v=0.01+Math.random()*0.012;clouds.push(c);scene.add(c)}
+  SCENE.extras={houses,lamps,clouds};
+  const tick=()=>{if(!SCENE.on)return;const a=dayAmount();lampM.opacity=Math.max(0,1-a*1.6);clouds.forEach(c=>{c.material.opacity=Math.max(0,(a-0.45)*1.1)*0.85});mat.emissive=mat.emissive||new THREE.Color(0);mat.emissive.setScalar(Math.max(0,0.35-a*0.5));setTimeout(tick,2000)};tick();
+  const drift=()=>{if(!SCENE.on)return;clouds.forEach(c=>{c.position.x+=c.userData.v;if(c.position.x>110)c.position.x=-110});requestAnimationFrame(drift)};drift();
+}
+function startScene(){
+  if(SCENE.on||!wantScene())return;
+  loadThree().then(()=>{buildScene();sceneExtras()}).catch(()=>{SCENE.failed=true;document.documentElement.removeAttribute("data-scene")});
+}
+
+/* --- 3. שיטת מורה: מונה כישלונות למילה (למחברת הטעויות) --- */
+function rateVocab(es,grade){const c=D.vocab[es]||{iv:0,due:todayStr(),n:0};const t=todayStr();
+  if(grade==="hard"){c.iv=0;c.due=t;c.f=(c.f||0)+1}else{c.iv=Math.max(grade==="easy"?3:1,c.iv*(grade==="easy"?3:2));c.due=addDays(t,c.iv)}
+  c.n++;D.vocab[es]=c;D.days[t]=(D.days[t]||0)+1;persist()}
+function weakWords(){return VOCAB.filter(w=>{const c=D.vocab[w.es];return c&&(c.f||0)>=1&&c.iv<=1}).sort((a,b)=>((D.vocab[b.es].f||0)-(D.vocab[a.es].f||0)))}
+
+/* --- 4. כרטיסיות עם שליפה פעילה: קודם העברית, אתה מנסה להגיד — רק אז רואים --- */
+function learnStart(list,topic){LEARN.list=list;LEARN.i=0;LEARN.heard=null;LEARN.topic=topic;LEARN.again=0;LEARN.reveal=false;ui.tab="learn";render()}
+views.learn=()=>{
+  const w=LEARN.list[LEARN.i];const t=TOPICS.find(x=>x.id===LEARN.topic);
+  let h='<div class="topbar"><button class="iconbtn" data-back aria-label="חזרה">→</button><span class="pill">'+(t?t.emo+" "+t.name:"📇 כרטיסיות")+'</span><button class="iconbtn" data-settings aria-label="הגדרות">⚙️</button></div>';
+  if(!w)return h+'<div class="card hero"><div class="big">📇</div><div class="lbl">עברת על '+(LEARN.list.length-LEARN.again)+' מילים</div><div class="hint">עכשיו מבחן קצר ירשום אותן בזיכרון.</div><button class="btn primary wide big" data-quiz-topic style="margin-top:14px">🧠 מבחן על הנושא</button><button class="btn ghost wide" data-back style="margin-top:8px">חזרה</button></div>';
+  const c=D.vocab[w.es];const fresh=!c;
+  h+='<div class="card practice"><div class="row"><span class="pill num">'+(LEARN.i+1)+' / '+LEARN.list.length+'</span>'+(c?'<span class="pill">'+(c.iv>=3?"✓ יודע":"בלמידה")+'</span>':'<span class="pill gold">חדש</span>')+'</div>';
+  h+='<p class="he" style="font-size:28px;font-weight:700;color:var(--ink);margin:10px 0 4px">'+esc(w.he)+'</p>';
+  if(!LEARN.reveal){
+    h+='<div class="recall">'+(fresh?"מילה חדשה — נחש או תראה":"איך אומרים את זה? נסה בקול לפני שאתה מציץ")+'</div>';
+    h+='<div class="ctrls" style="margin-top:0"><button class="btn" data-learn-reveal>👀<small>הראה לי</small></button><button class="btn primary mic" data-learn-mic>🎤<small class="micl">אני אגיד</small></button></div>';
+  } else {
+    h+='<p class="es" lang="es">'+esc(w.es)+'</p>'+(D.settings.showPr?'<p class="pr">'+prHtml(w.pr)+'</p>':'');
+    h+='<div class="hint" style="margin-top:8px"><span class="es" lang="es" style="font-weight:600">'+esc(w.ex)+'</span> — '+esc(w.exhe)+'</div>'+(w.note?'<div class="note">💡 '+esc(w.note)+'</div>':'');
+    h+='<div class="ctrls"><button class="btn" data-learn-play>🔊<small>השמע</small></button><button class="btn primary mic" data-learn-mic>🎤<small class="micl">תגיד את זה</small></button></div>';
+    if(LEARN.heard){const r=LEARN.heard;h+='<div class="heard"><div class="words" lang="es">'+r.words.map((x,i)=>'<span class="'+(r.hit[i]?"ok":"miss")+'">'+esc(x)+'</span>').join(" ")+'</div><div class="score">'+(r.pct>=60?'<span class="pill good">✓ נשמע טוב</span>':'<span class="pill bad">✗ הדפדפן שמע: '+esc(r.raw)+'</span>')+'</div></div>'}
+    h+='<div class="rate" style="grid-template-columns:1fr 1fr"><button class="btn hard" data-learn-rate="hard">😅 עוד לא<br><small>תחזור בהמשך</small></button><button class="btn easy" data-learn-rate="ok">😎 ידעתי</button></div>';
+  }
+  h+='</div>';return h;
+};
+
+/* --- 5. מחברת הטעויות --- */
+views.weak=()=>{
+  const ws=weakWords();
+  let h=hdr("📓 המחברת שלך","המילים שהכי קשה לך לזכור. ככל שתתרגל אותן, הן יוצאות מפה.",true);
+  if(!ws.length)return h+'<div class="card empty">עוד אין פה כלום — טעויות במבחן ובכרטיסיות נרשמות כאן.</div>';
+  h+='<div class="card"><div class="ctrls" style="margin-top:0"><button class="btn primary" data-weak-quiz>🧠<small>מבחן על המחברת</small></button><button class="btn" data-weak-mem>🃏<small>זיכרון</small></button></div></div>';
+  h+='<div class="card" style="padding:6px 16px">'+ws.slice(0,40).map(w=>{const c=D.vocab[w.es];return '<div class="weakrow"><span class="n num">'+(c.f||0)+'✗</span><div class="grow"><span class="es" lang="es" style="display:block;font-size:19px">'+esc(w.es)+'</span><span class="hint" style="margin:0">'+esc(w.he)+'</span></div><button class="iconbtn" data-speak="'+esc(w.es)+'">🔊</button></div>'}).join("")+'</div>';
+  return h;
+};
+Object.assign(TAB_OF,{weak:"topics"});
+
+/* --- 6. מילת היום (אותה מילה כל היום, מתחלפת מחר) + המחברת בדף הבית --- */
+function wordOfDay(){const pool=vocabOpen();if(!pool.length)return null;const s=todayStr();let x=0;for(const ch of s)x=(x*31+ch.charCodeAt(0))%100003;return pool[x%pool.length]}
+(function(){const base=views.today;views.today=()=>{let h=base();
+  const w=wordOfDay();let add="";
+  if(w)add+='<div class="card wotd" style="margin-top:12px"><div class="row"><span class="pill" style="background:rgba(255,255,255,.2);color:#fff">☀️ מילת היום</span><span class="grow"></span><button class="iconbtn" data-speak="'+esc(w.es)+'" style="background:rgba(255,255,255,.18);border:0;color:#fff">🔊</button></div><p class="es" lang="es" style="margin:8px 0 2px">'+esc(w.es)+'</p>'+(D.settings.showPr?'<p class="pr">'+prHtml(w.pr)+'</p>':'')+'<div style="font-size:18px;font-weight:700">'+esc(w.he)+'</div><div class="hint" style="margin-top:6px"><span class="es" lang="es" style="font-weight:600">'+esc(w.ex)+'</span> — '+esc(w.exhe)+'</div><button class="btn wide mic" data-wotd-mic style="margin-top:10px">🎤 <span class="micl">תגיד את זה</span></button></div>';
+  const wk=weakWords();if(wk.length>=3)add+='<div class="card" style="margin-top:12px"><div class="row"><div class="grow"><b>📓 המחברת שלך</b><div class="hint" style="margin-top:2px">'+wk.length+' מילים שחוזרות ונופלות. 3 דקות עליהן שוות יותר מסיבוב שלם.</div></div><button class="btn primary" data-go-weak>לתרגל</button></div></div>';
+  const i=h.indexOf('<div class="stats">');return i>=0?h.slice(0,i)+add+h.slice(i):h+add}})();
+
+/* --- 7. "תגיד את זה" אחרי תשובה במבחן: תיקון בפה --- */
+(function(){const base=views.quiz;views.quiz=()=>{let h=base();const w=Q4.q[Q4.i];
+  if(!w||Q4.done||Q4.kind==="speak"||Q4.picked===null)return h;
+  const k='<button class="btn primary wide" data-q4-next';const i=h.indexOf(k);if(i<0)return h;
+  const said=Q4.sayHeard;const row='<div class="row" style="gap:8px;margin-top:10px"><button class="btn mic grow" data-q4-say>🎤 <span class="micl">תגיד את זה</span></button>'+(said?'<span class="pill '+(said.pct>=60?"good":"bad")+'">'+(said.pct>=60?"✓ נשמע טוב":"✗ "+esc(said.raw))+'</span>':'')+'</div>';
+  return h.slice(0,i)+row+h.slice(i)}})();
+(function(){const base=q4Prep;q4Prep=function(){Q4.sayHeard=null;return base.apply(this,arguments)}})();
+
+/* --- 8. האירועים של 6.0 --- */
+function bind6(){
+  const $=(s)=>root.querySelector(s), $$=(s)=>[...root.querySelectorAll(s)];
+  const cmp=(w,alts)=>{let best=null;alts.forEach(a=>{const r=compare(w.es,a);r.raw=a;if(!best||r.pct>best.pct)best=r});return best};
+  const lr=$("[data-learn-reveal]");if(lr)lr.onclick=()=>{LEARN.reveal=true;render();speak(LEARN.list[LEARN.i].es)};
+  const lm=$("[data-learn-mic]");if(lm)lm.onclick=()=>{const w=LEARN.list[LEARN.i];listen(alts=>{const best=cmp(w,alts);LEARN.heard=best;LEARN.reveal=true;render();if(best.pct>=60&&SCENE.burst)SCENE.burst(root.querySelector(".heard"));else speak(w.es)})};
+  $$("[data-learn-rate]").forEach(b=>b.onclick=()=>{const w=LEARN.list[LEARN.i];rateVocab(w.es,b.dataset.learnRate);if(b.dataset.learnRate==="hard"){LEARN.list.push(w);LEARN.again++}LEARN.i++;LEARN.heard=null;LEARN.reveal=false;render()});
+  const wm=$("[data-wotd-mic]");if(wm)wm.onclick=()=>{const w=wordOfDay();listen(alts=>{const best=cmp(w,alts);if(best.pct>=60){toast("✓ נשמע טוב — "+w.es);rateVocab(w.es,"ok");if(SCENE.burst)SCENE.burst(wm)}else{toast("✗ שמעתי: "+best.raw+" — נסה שוב");speak(w.es)}})};
+  const gw=$("[data-go-weak]");if(gw)gw.onclick=()=>{ui.tab="weak";render()};
+  const wq=$("[data-weak-quiz]");if(wq)wq.onclick=()=>quizStart(weakWords().slice(0,12),{from:"weak"});
+  const wmm=$("[data-weak-mem]");if(wmm)wmm.onclick=()=>{const ws=weakWords();if(ws.length<3){toast("צריך לפחות 3 מילים במחברת");return}
+    MEM.pairs=Math.min(6,ws.length);MEM.topic=null;MEM.from="weak";MEM.open=[];MEM.hits=0;MEM.moves=0;MEM.done=false;MEM.busy=false;MEM.t0=Date.now();
+    MEM.cards=ws.slice(0,MEM.pairs).flatMap(w=>[{w,side:"es",hit:false,open:false},{w,side:"he",hit:false,open:false}]).sort(()=>Math.random()-0.5);ui.tab="memory";render()};
+  const qs=$("[data-q4-say]");if(qs)qs.onclick=()=>{const w=Q4.q[Q4.i];listen(alts=>{const best=cmp(w,alts);Q4.sayHeard=best;render();if(best.pct>=60){if(SCENE.burst)SCENE.burst(root.querySelector("[data-q4-say]"))}else speak(w.es)})};
+  if(ui.tab==="weak")$$("[data-back]").forEach(b=>b.onclick=()=>{ui.tab="today";render()});
+  if(ui.tab==="memory"&&MEM.from==="weak")$$("[data-mem-exit]").forEach(b=>b.onclick=()=>{ui.tab="weak";render()});
+  if(ui.tab==="quiz"&&Q4.from==="weak")$$("[data-q4-exit]").forEach(b=>b.onclick=()=>{ui.tab="weak";render()});
 }
 
 /* ============================================================================
