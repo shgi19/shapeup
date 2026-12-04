@@ -781,6 +781,7 @@ function bind(){
   bind5();
   bind6();
   bind7();
+  bind8();
   $$("[data-listen-unit]").forEach(b=>b.onclick=()=>{const u=UNITS.find(x=>x.id===b.dataset.listenUnit);listenStart(u.phrases.map(p=>Object.assign({unit:u.id},p)).sort(()=>Math.random()-0.5).slice(0,5))});
   /* בדיקת מיקרופון: קודם מודדים אם בכלל מגיע קול מהמכשיר (3 שניות), ורק אחר כך
      מנסים זיהוי. ב-03/12 התברר שהמיקרופון במחשב של שחף "מושתק" ברמת המערכת —
@@ -4233,7 +4234,7 @@ const LPRAISE=["¡Muy bien!","¡Excelente!","¡Perfecto!","¡Genial!","¡Eso es!
 function lesSfx(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t=AC.currentTime;
   const tone=(f,at,len,type)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.value=.0001;o.connect(g);g.connect(AC.destination);g.gain.exponentialRampToValueAtTime(.16,at+.02);g.gain.exponentialRampToValueAtTime(.0001,at+len);o.start(at);o.stop(at+len+.02)};
   if(ok){tone(660,t,.14);tone(880,t+.12,.2)}else{tone(180,t,.22,"square")}}catch(e){}
-  try{if(navigator.vibrate)navigator.vibrate(ok?30:[50,40,50])}catch(e){}}
+  try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(ok?30:[50,40,50])}catch(e){}}
 function lesWords(w){return norm(w).split(" ").filter(Boolean)}
 /* בניית השיעור: ~10 תרגילים מעורבים מתוך מילים (עם משפטי דוגמה) ומשפטי השיעורים */
 function lessonBuild(topic){
@@ -4386,6 +4387,303 @@ function bind7(){
   const nx=$("[data-les-next]");if(nx)nx.onclick=()=>lessonNext();
   $$("[data-speak]").forEach(b=>b.onclick=()=>speak(b.dataset.speak));
 }
+
+
+/* ============================================================================
+   15. גרסה 8.0 — המהפך בסגנון דואולינגו
+   ----------------------------------------------------------------------------
+   שחף (04/12/2026, אחרי פידבק של האחיין בן ה-22: "קשה לשימוש ולא מספיק טובה"):
+   עשרה עקרונות — שיעורים קצרים עם פס התקדמות, מגוון תרגילים, פידבק מיידי,
+   מסך בית בצורת מסלול, גיימיפיקציה (יעד יומי, רצף, XP, לבבות, רמות, הישגים),
+   מסקוט, onboarding של שאלה אחת למסך, עיצוב "תלת-ממדי" עם מינימום הקלדה,
+   חזרה חכמה, ומסך סיום עם חגיגה. ההחלטות שלי (שחף: "סומך עליך"): לבבות — 5,
+   מתמלאים בתרגול חזרה; המסקוט — סול, השמש של מאי; תמונות — אימוג'י; הסצנה
+   התלת-ממדית רק במסך הבית; כל מה שנבנה קודם נשאר מאחורי "תרגול"; הקורס
+   מסודר מהיסודות. כל הנתונים החדשים ב-D.course.
+   ============================================================================ */
+/* --- "תמונות" לתרגילי הבחירה: אימוג'י לכל מילה שאפשר לצייר. מה שאין פה — בלי תרגיל תמונה --- */
+const PIC={
+ perro:"🐶",gato:"🐱",caballo:"🐴",vaca:"🐄",pájaro:"🐦",pez:"🐟",gallina:"🐔",chancho:"🐷",oveja:"🐑",cabra:"🐐",conejo:"🐰",ratón:"🐭",mosquito:"🦟",mosca:"🪰",araña:"🕷️",abeja:"🐝",mariposa:"🦋",tortuga:"🐢",león:"🦁",tigre:"🐯",elefante:"🐘",mono:"🐒",jirafa:"🦒",oso:"🐻",lobo:"🐺",zorro:"🦊",pato:"🦆",paloma:"🕊️",loro:"🦜",víbora:"🐍",rana:"🐸",delfín:"🐬",ballena:"🐳",tiburón:"🦈",pulpo:"🐙",hormiga:"🐜",cachorro:"🐶",pescado:"🐟",
+ "el mar":"🌊",ola:"🌊",arena:"🏖️",sombrilla:"⛱️",toalla:"🧺",malla:"🩳",ojotas:"🩴","protector solar":"🧴",guardavidas:"🛟",bote:"🛶",pescar:"🎣","caña de pescar":"🎣",muelle:"⚓",aguaviva:"🪼",sol:"☀️",viento:"🌬️",surf:"🏄",pileta:"🏊",playa:"🏖️","castillo de arena":"🏰",
+ antiparras:"🥽",bucear:"🤿",trampolín:"🤸",salvavidas:"🛟",ducharse:"🚿",
+ "lavar los platos":"🍽️","lavar la ropa":"🧺",lavarropas:"🧺",planchar:"🧺",barrer:"🧹",escoba:"🧹",aspiradora:"🧹",basura:"🗑️",tacho:"🗑️",esponja:"🧽",balde:"🪣",jabón:"🧼","regar las plantas":"🪴","hacer la cama":"🛏️",
+ "la carta":"📋",mozo:"🧑‍🍳",propina:"💵","la cuenta":"🧾",postre:"🍰",sal:"🧂",tenedor:"🍴",cuchillo:"🔪",cuchara:"🥄",plato:"🍽️",vaso:"🥛",copa:"🍷",servilleta:"🧻",parrilla:"🔥","bife de chorizo":"🥩",chori:"🌭",choripán:"🌭","papas fritas":"🍟",flan:"🍮",cerveza:"🍺",vino:"🍷","agua con gas":"🫧",pizza:"🍕",hamburguesa:"🍔",
+ remera:"👕",camisa:"👔",pantalón:"👖",jean:"👖",pollera:"👗",vestido:"👗",zapatillas:"👟",zapatos:"👞",medias:"🧦",campera:"🧥",abrigo:"🧥",buzo:"🧥",pulóver:"🧶",bufanda:"🧣",gorro:"🧢",gorra:"🧢",cinturón:"👔",guantes:"🧤",anteojos:"👓","anteojos de sol":"🕶️",reloj:"⌚",cartera:"👜",mochila:"🎒",pijama:"🩱",ropa:"👕",
+ rojo:"🔴",azul:"🔵",verde:"🟢",amarillo:"🟡",blanco:"⚪",negro:"⚫",gris:"🩶",marrón:"🟤",naranja:"🟠",rosa:"🩷",violeta:"🟣",corazón:"❤️",redondo:"⭕",cuadrado:"🟦",grande:"🐘",chico:"🐜",
+ olla:"🍲",sartén:"🍳",horno:"🔥",heladera:"🧊",microondas:"📺",freír:"🍳",hervir:"♨️",cortar:"🔪",receta:"📖",aceite:"🫒",cebolla:"🧅",ajo:"🧄",tomate:"🍅",arroz:"🍚",fideos:"🍝",harina:"🌾",manteca:"🧈",sopa:"🍜",asado:"🥩",carbón:"🔥","la pava":"🫖",mate:"🧉",yerba:"🌿",picante:"🌶️",dulce:"🍬",huevo:"🥚",queso:"🧀",papa:"🥔",zanahoria:"🥕",lechuga:"🥬",pimiento:"🫑",limón:"🍋",manzana:"🍎",banana:"🍌",frutilla:"🍓",durazno:"🍑",uva:"🍇",pan:"🍞",café:"☕",leche:"🥛",agua:"💧",helado:"🍦",empanada:"🥟",pollo:"🍗",carne:"🥩",ensalada:"🥗",fruta:"🍎",torta:"🎂",chocolate:"🍫",jugo:"🧃",desayuno:"🥐",medialunas:"🥐",
+ auto:"🚗",nafta:"⛽","estación de servicio":"⛽",semáforo:"🚦",volante:"🛞",goma:"🛞",grúa:"🚛",multa:"🎫",bocina:"📣",motor:"⚙️",taller:"🔧",choque:"💥",colectivo:"🚌",moto:"🏍️",camión:"🚚",bicicleta:"🚲",peatón:"🚶",taxi:"🚕",subte:"🚇",tren:"🚆",avión:"✈️",
+ música:"🎵",canción:"🎶",cantar:"🎤",bailar:"💃",tango:"💃",película:"🎬",cine:"🎬",tele:"📺",guitarra:"🎸",batería:"🥁",piano:"🎹",auriculares:"🎧",radio:"📻",teatro:"🎭",museo:"🏛️",libro:"📖",cartas:"🃏",juego:"🎲",
+ celular:"📱",mensaje:"💬",llamada:"📞",batería:"🔋",cargador:"🔌",wifi:"📶",clave:"🔑",foto:"📷",video:"🎥",pantalla:"🖥️",computadora:"💻",notebook:"💻",teclado:"⌨️",mail:"📧",auriculares:"🎧",
+ campo:"🌾",montaña:"⛰️",río:"🏞️",lago:"🏞️",árbol:"🌳",flor:"🌸",pasto:"🌱",planta:"🪴",bosque:"🌲",cielo:"☁️",estrella:"⭐",luna:"🌙",piedra:"🪨",cascada:"🏞️",glaciar:"🧊",desierto:"🏜️",isla:"🏝️",carpa:"⛺",fogón:"🔥",nieve:"❄️",hielo:"🧊",amanecer:"🌅",atardecer:"🌇",
+ nene:"👦",nena:"👧",bebé:"👶",juguete:"🧸",pañal:"🧷",mamadera:"🍼",chupete:"🍼",cochecito:"🚼",escuela:"🏫",tarea:"📝",dibujar:"🖍️",dibujo:"🎨",cuento:"📚",hamaca:"🎠",tobogán:"🛝",pelota:"⚽",muñeca:"🪆",peluche:"🧸",llorar:"😢",reír:"😂",abrazo:"🤗",beso:"😘",globo:"🎈",dinosaurio:"🦖",autito:"🚗",
+ fiesta:"🎉",cumpleaños:"🎂",regalo:"🎁",vela:"🕯️",casamiento:"💒",novios:"💑",invitación:"💌",brindar:"🥂",brindis:"🥂",Navidad:"🎄",sorpresa:"🎊",globos:"🎈",
+ alto:"🦒",bajo:"🐜",flaco:"🥢",gordo:"🐷",joven:"🧑",viejo:"👴",feo:"👹",inteligente:"🧠",pelo:"💇",rubio:"👱",barba:"🧔",señor:"👨",señora:"👩",hombre:"👨",mujer:"👩",gente:"👥",
+ supermercado:"🛒",changuito:"🛒",caja:"💳",bolsa:"🛍️",kilo:"⚖️",litro:"🥛",docena:"🥚",botella:"🍾",lata:"🥫",frasco:"🫙",lista:"📝",ticket:"🧾",pan:"🍞",yogur:"🥛",galletitas:"🍪","papel higiénico":"🧻",shampoo:"🧴",pañales:"🧷",
+ despertarse:"⏰",levantarse:"🛏️",despertador:"⏰",bañarse:"🛁","cepillarse los dientes":"🪥","cepillo de dientes":"🪥","pasta de dientes":"🪥",afeitarse:"🪒",peinarse:"💇",peine:"💇",desayunar:"🥐",tostadas:"🍞",vestirse:"👕",cenar:"🍽️",acostarse:"🛌",dormirse:"😴",soñar:"💭",roncar:"😴",almohada:"🛏️",sábanas:"🛏️",frazada:"🛏️",espejo:"🪞","ir al baño":"🚽",
+ "¡ayuda!":"🆘",ambulancia:"🚑",policía:"👮",bomberos:"🚒",hospital:"🏥",ladrón:"🥷",peligro:"⚠️",cuidado:"⚠️",accidente:"💥",sangre:"🩸",incendio:"🔥",fuego:"🔥",farmacia:"💊",remedio:"💊",embajada:"🏛️",
+ mamá:"👩",papá:"👨",hijo:"👦",hija:"👧",hermano:"👦",hermana:"👧",abuela:"👵",abuelo:"👴",tío:"👨",tía:"👩",primo:"🧑",bebé:"👶",familia:"👨‍👩‍👦",gemelos:"👯",embarazada:"🤰",
+ casa:"🏠",cocina:"🍳",cama:"🛏️",puerta:"🚪",ventana:"🪟",mesa:"🪑",silla:"🪑",llave:"🔑",departamento:"🏢",living:"🛋️",sillón:"🛋️",balcón:"🏙️",garaje:"🚗",lámpara:"💡",ventilador:"🌀",timbre:"🔔",cerradura:"🔒",edificio:"🏢",sofá:"🛋️",estufa:"🔥",
+ cabeza:"🗣️",mano:"✋",pie:"🦶",pierna:"🦵",brazo:"💪",ojo:"👁️",boca:"👄",nariz:"👃",oreja:"👂",diente:"🦷",corazón:"❤️",hueso:"🦴",fiebre:"🤒",tos:"🤧",pastilla:"💊",inyección:"💉",vacuna:"💉",curita:"🩹",dieta:"🥗",
+ fútbol:"⚽",gimnasio:"🏋️",correr:"🏃",nadar:"🏊",equipo:"👥",cancha:"🏟️",gol:"⚽",caminar:"🚶",pesas:"🏋️",campeón:"🏆",arquero:"🧤",árbitro:"🧑‍⚖️",camiseta:"👕",tenis:"🎾",básquet:"🏀",rugby:"🏉",maratón:"🏃",barra:"🤸",
+ calle:"🛣️",estación:"🚉",barrio:"🏘️",plaza:"🌳",baño:"🚻",puente:"🌉",avenida:"🛣️",ascensor:"🛗",escalera:"🪜",banco:"🏦",correo:"📮",iglesia:"⛪",sinagoga:"🕍",shopping:"🛍️",kiosco:"🏪",obelisco:"🗼",feria:"🎪",ruido:"🔊",
+ aeropuerto:"🛫",valija:"🧳",pasaporte:"🛂",hotel:"🏨",mapa:"🗺️",turista:"📸",equipaje:"🧳",visa:"🛂",recepción:"🛎️",habitación:"🛏️",guía:"🧭",dólares:"💵",Israel:"🇮🇱",argentino:"🇦🇷",
+ llueve:"🌧️",lluvia:"🌧️",nublado:"☁️",tormenta:"⛈️",humedad:"💦","hace calor":"🥵","hace frío":"🥶",verano:"☀️",invierno:"❄️",primavera:"🌸",otoño:"🍂",nube:"☁️",paraguas:"☂️",relámpago:"⚡",trueno:"🌩️",granizo:"🧊",niebla:"🌫️",grados:"🌡️",sombra:"🌳",
+ plata:"💵",comprar:"🛍️",precio:"🏷️",tarjeta:"💳",efectivo:"💵",regalo:"🎁",cajero:"🏧",billete:"💵",moneda:"🪙",oferta:"🏷️",
+ feliz:"😊",contento:"😊",triste:"😢",enojado:"😠",nervioso:"😰",aburrido:"😑",preocupado:"😟",tranquilo:"😌",enfermo:"🤒","tengo sueño":"😴","tengo miedo":"😨","me gusta":"👍","no me gusta":"👎","me encanta":"😍",cansado:"😩",emocionado:"🤩",enamorado:"😍",
+ hoy:"📅",mañana:"🌅",ayer:"⏪",noche:"🌙",hora:"🕐",minuto:"⏱️",semana:"📅",mes:"📆",año:"🗓️",mediodía:"🕛",medianoche:"🌃",calendario:"📆",
+ trabajo:"💼",laburo:"💼",jefe:"👔",empresa:"🏢",reunión:"🤝",sueldo:"💰",oficina:"🏢",universidad:"🎓",examen:"📝",cliente:"🤝",computadora:"💻",
+ maestra:"👩‍🏫",maestro:"👨‍🏫",profesor:"👨‍🏫","maestra jardinera":"👩‍🏫",bombero:"🧑‍🚒",médico:"👨‍⚕️",médica:"👩‍⚕️",enfermera:"👩‍⚕️",abogado:"👨‍💼",cocinero:"👨‍🍳",chofer:"🚖",albañil:"👷",plomero:"🔧",electricista:"⚡",carpintero:"🪚",peluquero:"💇",panadero:"🥖",contador:"🧮",ingeniero:"👷",programador:"💻",vendedor:"🛍️",estudiante:"🎓",taxista:"🚕",mecánico:"🔧",dentista:"🦷",veterinario:"🐾",arquitecto:"📐",periodista:"📰",futbolista:"⚽",cantante:"🎤",piloto:"✈️",científico:"🔬",artista:"🎨",fotógrafo:"📷",soldado:"🪖",rabino:"🕍",pintor:"🎨",jardinero:"🌱",policía:"👮",
+ uno:"1️⃣",dos:"2️⃣",tres:"3️⃣",cuatro:"4️⃣",cinco:"5️⃣",seis:"6️⃣",siete:"7️⃣",ocho:"8️⃣",nueve:"9️⃣",diez:"🔟",cien:"💯",
+ hablar:"🗣️",comer:"🍽️",dormir:"😴",ver:"👀",escuchar:"👂",cocinar:"🍳",manejar:"🚗",jugar:"⚽",leer:"📖",escribir:"✍️",pensar:"🤔",viajar:"✈️",llamar:"📞",pagar:"💳",volar:"✈️",cantar:"🎤",
+ hola:"👋",chau:"👋",gracias:"🙏","¡salud!":"🥂","buenas noches":"🌙","buen día":"🌅","buen provecho":"🍽️"
+};
+
+D.course=D.course||{};const CR=D.course;
+CR.done=CR.done||{};CR.xp=CR.xp||0;CR.xpDay=CR.xpDay||{};CR.goal=CR.goal||20;CR.hearts=CR.hearts===undefined?5:CR.hearts;CR.heartsDay=CR.heartsDay||"";CR.ach=CR.ach||{};CR.lessons=CR.lessons||0;CR.perfect=CR.perfect||0;
+if(D.placed===undefined)D.placed=null;   /* מבחן הרמה הישן לא קופץ לבד — ה-onboarding מציע אותו */
+/* לבבות: מתמלאים לחמישה בכל יום חדש */
+(function(){const t=todayStr();if(CR.heartsDay!==t){CR.hearts=5;CR.heartsDay=t;persist()}})();
+
+/* --- 1. הקורס: יחידות מסודרות מהיסודות, כל יחידה עד 20 מילים = 4 שיעורים + חזרה --- */
+const COURSE_ORDER=["greet","ask","family","food","num","time","city","feel","home","rest","shop","people","colors","clothes","verbs","weather","body","work","jobs","travel","car","phone","morning","chores","animals","kids","party","music","super","cook","nature","sea","swim","sport","help","talk"];
+const UNIT_SIZE=20,LESSON_SIZE=5;
+const COURSE=[];
+COURSE_ORDER.forEach(tid=>{const t=TOPICS.find(x=>x.id===tid);if(!t)return;
+  const ws=topicWords(tid).filter(w=>w.ex).slice().sort((a,b)=>a.lvl-b.lvl);
+  const parts=Math.max(1,Math.ceil(ws.length/UNIT_SIZE));
+  for(let p=0;p<parts;p++){const chunk=ws.slice(p*UNIT_SIZE,(p+1)*UNIT_SIZE);if(chunk.length<4)continue;
+    const lessons=[];for(let i=0;i<chunk.length;i+=LESSON_SIZE)lessons.push({words:chunk.slice(i,i+LESSON_SIZE)});
+    lessons.push({review:true,words:chunk});
+    COURSE.push({id:tid+(parts>1?"-"+(p+1):""),topic:tid,emo:t.emo,hue:t.hue,name:t.name+(parts>1?" "+(p+1):""),desc:t.desc,lessons})}});
+function unitDone(u){return u.lessons.every((l,i)=>CR.done[u.id+"/"+i])}
+function lessonDone(u,i){return !!CR.done[u.id+"/"+i]}
+function currentPos(){for(let ui_=0;ui_<COURSE.length;ui_++){const u=COURSE[ui_];for(let i=0;i<u.lessons.length;i++)if(!lessonDone(u,i))return {u:ui_,l:i}}return {u:COURSE.length-1,l:COURSE[COURSE.length-1].lessons.length-1,end:true}}
+function isUnlocked(ui_,li){const c=currentPos();return ui_<c.u||(ui_===c.u&&li<=c.l)}
+
+/* --- 2. XP, רמות, הישגים --- */
+function addXp(n){const t=todayStr();CR.xp+=n;CR.xpDay[t]=(CR.xpDay[t]||0)+n;persist()}
+function xpToday(){return CR.xpDay[todayStr()]||0}
+const LEVEL_XP=[0,100,250,500,900,1400,2000,2800,3800,5000,6500,8500];
+function xpLevel(){let l=1;LEVEL_XP.forEach((x,i)=>{if(CR.xp>=x)l=i+1});return l}
+function xpNext(){const l=xpLevel();return LEVEL_XP[l]||null}
+const ACH=[
+ {id:"first",emo:"🌱",name:"צעד ראשון",desc:"סיימת שיעור ראשון",test:()=>CR.lessons>=1},
+ {id:"perfect",emo:"💯",name:"מושלם",desc:"שיעור בלי אף טעות",test:()=>CR.perfect>=1},
+ {id:"streak3",emo:"🔥",name:"שלושה ימים",desc:"רצף של 3 ימים",test:()=>streak()>=3},
+ {id:"streak7",emo:"🔥",name:"שבוע שלם",desc:"רצף של 7 ימים",test:()=>streak()>=7},
+ {id:"streak30",emo:"🏆",name:"חודש",desc:"רצף של 30 ימים",test:()=>streak()>=30},
+ {id:"words50",emo:"📚",name:"50 מילים",desc:"50 מילים שאתה יודע",test:()=>VOCAB.filter(wordKnown).length>=50},
+ {id:"words200",emo:"📖",name:"200 מילים",desc:"200 מילים שאתה יודע",test:()=>VOCAB.filter(wordKnown).length>=200},
+ {id:"unit1",emo:"🎯",name:"יחידה ראשונה",desc:"סיימת יחידה שלמה",test:()=>COURSE.some(unitDone)},
+ {id:"unit5",emo:"🗺️",name:"חמש יחידות",desc:"סיימת 5 יחידות",test:()=>COURSE.filter(unitDone).length>=5},
+ {id:"xp500",emo:"⭐",name:"500 XP",desc:"צברת 500 נקודות",test:()=>CR.xp>=500},
+ {id:"lvl5",emo:"🏅",name:"רמה 5",desc:"הגעת לרמה 5",test:()=>xpLevel()>=5},
+ {id:"lessons25",emo:"🎓",name:"25 שיעורים",desc:"סיימת 25 שיעורים",test:()=>CR.lessons>=25},
+];
+function checkAch(){const n=[];ACH.forEach(a=>{if(!CR.ach[a.id]&&a.test()){CR.ach[a.id]=todayStr();n.push(a)}});if(n.length)persist();return n}
+
+/* --- 3. סול — המסקוט (SVG, עם הבעות) --- */
+function solSvg(mood,size){size=size||72;mood=mood||"happy";
+  const eyes={happy:'<circle cx="40" cy="46" r="4"/><circle cx="60" cy="46" r="4"/>',cheer:'<path d="M35 47q5-7 10 0M55 47q5-7 10 0" fill="none" stroke="#5a3a00" stroke-width="3" stroke-linecap="round"/>',sad:'<circle cx="40" cy="47" r="3.5"/><circle cx="60" cy="47" r="3.5"/><path d="M33 40l9 4M67 40l-9 4" stroke="#5a3a00" stroke-width="3" stroke-linecap="round"/>',wow:'<circle cx="40" cy="46" r="5"/><circle cx="60" cy="46" r="5"/>',think:'<circle cx="40" cy="47" r="4"/><circle cx="60" cy="45" r="4"/><path d="M53 36l12-3" stroke="#5a3a00" stroke-width="3" stroke-linecap="round"/>',idle:'<circle cx="40" cy="46" r="4"/><circle cx="60" cy="46" r="4"/>'}[mood];
+  const mouth={happy:'<path d="M40 58q10 10 20 0" fill="none" stroke="#5a3a00" stroke-width="3.5" stroke-linecap="round"/>',cheer:'<path d="M38 56q12 16 24 0z" fill="#5a3a00"/><path d="M43 60q7 6 14 0z" fill="#ff8a8a"/>',sad:'<path d="M40 64q10-8 20 0" fill="none" stroke="#5a3a00" stroke-width="3.5" stroke-linecap="round"/>',wow:'<ellipse cx="50" cy="61" rx="6" ry="8" fill="#5a3a00"/>',think:'<path d="M42 61h16" stroke="#5a3a00" stroke-width="3.5" stroke-linecap="round"/>',idle:'<path d="M42 59q8 6 16 0" fill="none" stroke="#5a3a00" stroke-width="3.5" stroke-linecap="round"/>'}[mood];
+  let rays="";for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r1=34,r2=i%2?44:48;rays+='<line x1="'+(50+Math.cos(a)*r1).toFixed(1)+'" y1="'+(50+Math.sin(a)*r1).toFixed(1)+'" x2="'+(50+Math.cos(a)*r2).toFixed(1)+'" y2="'+(50+Math.sin(a)*r2).toFixed(1)+'" stroke="#F6A81C" stroke-width="5" stroke-linecap="round"/>'}
+  return '<svg class="sol sol-'+mood+'" viewBox="0 0 100 100" width="'+size+'" height="'+size+'" aria-hidden="true"><g class="sol-rays">'+rays+'</g><circle cx="50" cy="50" r="32" fill="#FFC93C" stroke="#E89B0C" stroke-width="3"/><g fill="#5a3a00">'+eyes+'</g>'+mouth+'<circle cx="31" cy="56" r="5" fill="#FF9A6A" opacity=".7"/><circle cx="69" cy="56" r="5" fill="#FF9A6A" opacity=".7"/></svg>';
+}
+const SOL_SAY={happy:["¡Dale!","¡Vamos!","¡Che, qué bien!"],cheer:["¡Bárbaro!","¡Genial!","¡Sos un capo!","¡Excelente!"],sad:["Casi…","No pasa nada.","La próxima."],think:["Mmm…","A ver…"],wow:["¡Wow!","¡Qué rápido!"]};
+function solLine(mood){const a=SOL_SAY[mood]||SOL_SAY.happy;return a[Math.floor(Math.random()*a.length)]}
+
+/* --- 4. מסך הבית: המסלול --- */
+views.path=()=>{
+  const cur=currentPos();const s=streak();const xd=xpToday();
+  let h='<div class="ptop"><div class="pstat"><span class="pico">🔥</span><b class="num">'+s+'</b></div><div class="pstat"><span class="pico">⭐</span><b class="num">'+CR.xp+'</b></div><div class="pstat hearts"><span class="pico">❤️</span><b class="num">'+CR.hearts+'</b></div><button class="iconbtn" data-settings aria-label="הגדרות">⚙️</button></div>';
+  const pct=Math.min(100,Math.round(100*xd/CR.goal));
+  h+='<div class="card goalcard"><div class="row"><div class="gring" style="--p:'+pct+'"><span class="num">'+pct+'%</span></div><div class="grow"><b>היעד של היום</b><div class="hint" style="margin-top:2px">'+(xd>=CR.goal?"✅ עמדת ביעד! כל שיעור נוסף זה בונוס.":xd+" מתוך "+CR.goal+" XP · שיעור אחד ≈ "+Math.min(CR.goal,60)+" XP")+'</div></div></div>'+
+     '<button class="btn go wide big" data-path-start style="margin-top:12px">'+(cur.end?"🏆 סיימת את הקורס — תרגול חופשי":"▶ "+(cur.l===COURSE[cur.u].lessons.length-1?"שיעור חזרה":"שיעור "+(cur.l+1))+" · "+COURSE[cur.u].name)+'</button></div>';
+  if(!D.micOK&&SR)h+='<div class="card miccard"><div class="row"><div class="grow"><b>🎤 מיקרופון — פעם אחת</b><div class="hint" style="margin-top:2px">אישור אחד, וכל התרגילים עם דיבור עובדים.</div></div><button class="btn primary" data-mic-once>לאשר</button></div></div>';
+  h+='<div class="solhome">'+solSvg(s>=3?"cheer":"happy",84)+'<div class="lbub">'+(s===0?"יאללה, מתחילים? ¡Dale!":s===1?"יום אחד ברצף. מחר יהיו שניים.":"🔥 "+s+" ימים ברצף. ¡Sos un capo!")+'</div></div>';
+  /* המסלול */
+  h+='<div class="path">';
+  COURSE.forEach((u,ui_)=>{const ud=unitDone(u);const act=ui_===cur.u;
+    h+='<div class="unithead" style="--tc:'+u.hue+';--tl:'+(TOPICS.find(t=>t.id===u.topic)||{tl:40}).tl+'%"><div class="emo">'+u.emo+'</div><div class="grow"><div class="t">יחידה '+(ui_+1)+' · '+u.name+'</div><div class="d">'+u.desc+'</div></div>'+(ud?'<span class="pill" style="background:rgba(255,255,255,.25);color:#fff">✓</span>':'')+'</div>';
+    h+='<div class="nodes">'+u.lessons.map((l,i)=>{const done=lessonDone(u,i);const open=isUnlocked(ui_,i);const now=act&&i===cur.l&&!cur.end;const off=[0,36,56,36,0,-36,-56,-36][i%8];
+      return '<button class="node'+(done?" done":now?" now":open?" open":" lock")+(l.review?" rev":"")+'" style="margin-inline-start:'+(off+60)+'px" data-path-lesson="'+ui_+'/'+i+'" '+(open?"":"disabled")+'>'+(done?"✓":l.review?"📚":now?"★":open?(i+1):"🔒")+(now?'<span class="start">התחל</span>':'')+'</button>'}).join("")+'</div>'});
+  h+='</div>';return h;
+};
+views.today=views.path;
+
+/* --- 5. השיעור (גרסה 2): קודם לומדים, אז מתרגלים; תמונות; לבבות; XP --- */
+function pathLessonStart(ui_,li){
+  const u=COURSE[ui_],l=u.lessons[li];if(!u||!l)return;
+  if(CR.hearts<=0&&!l.review){ui.tab="nohearts";render();return}
+  const neu=l.review?[]:l.words.filter(w=>!D.vocab[w.es]);
+  const pool=l.review?l.words.slice().sort(()=>Math.random()-0.5).slice(0,8).concat(weakWords().slice(0,4)):l.words;
+  const steps=[];
+  neu.forEach(w=>steps.push({k:"teach",w}));
+  const ws=[...new Set(pool)];
+  const seq=l.review?["pick","pairs","build","pickimg","hear","build","pairs","repeat","pick","build","pickimg","hear"]:["pickimg","pick","pairs","build","pickimg","hear","repeat","build","pick","pairs","build","repeat"];
+  let wi=0;seq.slice(0,neu.length?10:12).forEach(k=>{
+    if(k==="pairs"){const g=[];for(let j=0;j<Math.min(5,ws.length);j++)g.push(ws[(wi+j)%ws.length]);steps.push({k,ws:g});wi=(wi+5)%ws.length;return}
+    let w=ws[wi%ws.length];wi++;
+    if(k==="pickimg"&&!PIC[w.es]){const alt=ws.find(x=>PIC[x.es]);if(alt)w=alt;else k="pick"}
+    if(k==="repeat"&&!SR)k="build";
+    steps.push({k,w})});
+  Object.assign(LES,{steps,i:0,phase:"answer",ok:null,combo:0,right:0,wrong:0,stars:0,topic:null,from:"path",bonus:false,done:false,unit:ui_,lesson:li,review:!!l.review,t0:Date.now(),xp:0,lost:0});
+  try{lesSfx(true)}catch(e){}ui.tab="lesson";lessonPrep();render();lessonSpeakPrompt();
+}
+(function(){const base=lessonPrep;lessonPrep=function(){base();const s=LES.steps[LES.i];if(!s)return;
+  if(s.k==="pickimg"){const others=VOCAB.filter(x=>x!==s.w&&PIC[x.es]&&PIC[x.es]!==PIC[s.w.es]&&x.he!==s.w.he);const same=others.filter(x=>wordTops(x).some(t=>wordTops(s.w).includes(t)));
+    const pool=(same.length>=3?same:others).sort(()=>Math.random()-0.5);const picked=[];const seen=new Set([PIC[s.w.es]]);for(const x of pool){if(seen.has(PIC[x.es]))continue;seen.add(PIC[x.es]);picked.push(x);if(picked.length>=3)break}
+    LES.opts=[s.w,...picked].sort(()=>Math.random()-0.5)}}})();
+(function(){const base=lessonSpeakPrompt;lessonSpeakPrompt=function(){const s=LES.steps[LES.i];if(s&&(s.k==="teach"||s.k==="pickimg")){speak(s.w.es);return}base()}})();
+(function(){const base=lessonCheck;lessonCheck=function(){const s=LES.steps[LES.i];if(s&&s.k==="pickimg"){if(LES.phase!=="answer")return;lessonGrade(LES.sel!==null&&LES.opts[LES.sel].es===s.w.es);return}base()}})();
+/* ציון: XP ולבבות על גבי הציון של 7.0 */
+(function(){const base=lessonGrade;lessonGrade=function(ok){base(ok);const s=LES.steps[LES.i];
+  if(ok){const n=s.k==="teach"?0:10;LES.xp=(LES.xp||0)+n;addXp(n)}
+  else if(LES.from==="path"&&!LES.review){CR.hearts=Math.max(0,CR.hearts-1);LES.lost=(LES.lost||0)+1;persist();if(CR.hearts<=0){LES.phase="checked";LES.outOfHearts=true;render()}}
+  render()}})();
+(function(){const base=lessonNext;lessonNext=function(){
+  if(LES.outOfHearts){LES.outOfHearts=false;ui.tab="nohearts";render();return}
+  const s=LES.steps[LES.i];
+  if(s&&s.k==="teach"&&LES.phase==="answer"){LES.i++;if(LES.i>=LES.steps.length){lessonFinish();return}lessonPrep();render();lessonSpeakPrompt();return}
+  const wasLast=LES.i>=LES.steps.length-1&&LES.phase==="checked";
+  if(wasLast){lessonFinish();return}
+  base()}})();
+function lessonFinish(){
+  LES.done=true;const sec=Math.round((Date.now()-(LES.t0||Date.now()))/1000);LES.sec=sec;
+  const perfect=LES.wrong===0;const bonus=perfect?15:LES.right>=LES.steps.length-2?5:0;LES.xp=(LES.xp||0)+bonus;if(bonus)addXp(bonus);
+  if(LES.from==="path"&&LES.unit!==undefined){CR.done[COURSE[LES.unit].id+"/"+LES.lesson]=todayStr();if(LES.review&&CR.hearts<5)CR.hearts++}
+  CR.lessons++;if(perfect)CR.perfect++;pathDone("vocab");bumpDay();LES.newAch=checkAch();persist();
+  render();lesSfx(true);speak("¡Terminamos! "+solLine("cheer"));if(SCENE.burst)SCENE.burst(root.querySelector(".lfin .big"));
+}
+/* שכבות חדשות במסך השיעור: לימוד מילה, בחירה מתמונה, לבבות למעלה, סיום חגיגי */
+(function(){const base=views.lesson;views.lesson=()=>{
+  const s=LES.steps[LES.i];
+  if(LES.done){
+    const acc=Math.round(100*LES.right/Math.max(1,LES.right+LES.wrong));const m=Math.floor((LES.sec||0)/60),sc=(LES.sec||0)%60;
+    let h='<div class="lfin"><div class="big">'+solSvg("cheer",120)+'</div><h1 style="text-align:center">'+(LES.wrong===0?"שיעור מושלם!":"סיימת את השיעור!")+'</h1><div class="lbub" style="margin:0 auto 14px;width:max-content;max-width:100%">'+esc(solLine("cheer"))+'</div>';
+    h+='<div class="fin3"><div class="finbox xp"><div class="l">XP</div><div class="v num">+'+(LES.xp||0)+'</div></div><div class="finbox acc"><div class="l">דיוק</div><div class="v num">'+acc+'%</div></div><div class="finbox time"><div class="l">זמן</div><div class="v num">'+m+':'+String(sc).padStart(2,"0")+'</div></div></div>';
+    if(LES.newAch&&LES.newAch.length)h+='<div class="card" style="margin-top:12px;text-align:center"><b>🏅 הישג חדש!</b>'+LES.newAch.map(a=>'<div style="margin-top:6px"><span style="font-size:28px">'+a.emo+'</span> <b>'+a.name+'</b> — '+a.desc+'</div>').join("")+'</div>';
+    const xd=xpToday();h+='<div class="hint" style="text-align:center;margin-top:10px">'+(xd>=CR.goal?"✅ היעד של היום הושג":"היעד של היום: "+xd+" / "+CR.goal+" XP")+'</div>';
+    h+='<button class="btn go wide big" data-les-exit style="margin-top:14px">המשך</button></div>';return h;
+  }
+  if(s&&s.k==="teach"){
+    const n=LES.steps.length,pct=Math.round(100*LES.i/n);
+    let h='<div class="lhead"><button class="iconbtn" data-les-exit aria-label="יציאה">✕</button><div class="lbar"><i style="width:'+pct+'%"></i></div><span class="lheart num">❤️ '+CR.hearts+'</span></div>';
+    h+='<h2 class="ltitle">מילה חדשה</h2><div class="card lcard teach"><div class="tpic">'+(PIC[s.w.es]||(TOPICS.find(t=>t.id===s.w.top)||{}).emo||"✨")+'</div><div class="es" lang="es" style="font-size:36px;text-align:center">'+esc(s.w.es)+'</div>'+(D.settings.showPr?'<div class="pr" style="text-align:center">'+prHtml(s.w.pr)+'</div>':'')+'<div style="font-size:22px;font-weight:700;text-align:center;margin-top:4px">'+esc(s.w.he)+'</div><div class="hint" style="text-align:center"><span class="es" lang="es" style="font-weight:600">'+esc(s.w.ex)+'</span><br>'+esc(s.w.exhe)+'</div>'+(s.w.note?'<div class="note" style="margin-top:10px">💡 '+esc(s.w.note)+'</div>':'')+'<div class="row" style="justify-content:center;gap:10px;margin-top:12px"><button class="btn" data-speak="'+esc(s.w.es)+'">🔊 שוב</button>'+(SR?'<button class="btn mic" data-les-say>🎤 <span class="micl">נסה להגיד</span></button>':'')+'</div></div>';
+    h+='<div class="lfoot"><button class="btn go wide big" data-les-next>הבנתי, הלאה</button></div>';return h;
+  }
+  let h=base();
+  if(s&&s.k==="pickimg"&&!LES.done){
+    /* מחליפים את גוף התרגיל של pick בתמונות */
+    const start=h.indexOf('<div class="card lcard">'),end=h.indexOf('</div>',start);
+    const body='<div class="card lcard"><div class="lchar">'+solSvg("think",56)+'<div class="lbub" lang="es" dir="ltr"><button class="iconbtn lspk" data-speak="'+esc(s.w.es)+'">🔊</button> '+esc(s.w.es)+'</div></div>'+
+      '<div class="imgrid">'+LES.opts.map((o,i)=>'<button class="imgopt'+(LES.sel===i?" sel":"")+(LES.phase==="checked"?(o.es===s.w.es?" good":(i===LES.sel?" bad":"")):"")+'" data-les-opt="'+i+'" '+(LES.phase!=="answer"?"disabled":"")+'><span class="pic">'+PIC[o.es]+'</span><span class="cap">'+esc(o.he.split(" / ")[0])+'</span></button>').join("")+'</div></div>';
+    if(start>=0&&end>start)h=h.slice(0,start)+body+h.slice(end+6);if(LES.sel!==null&&LES.phase==="answer")h=h.replace("data-les-check disabled","data-les-check");
+  }
+  /* הכותרת העליונה: לבבות במקום כוכבים, וסול במקום האימוג'י */
+  h=h.replace(/<span class="lstar num">⭐ \d+<\/span>/,'<span class="lheart num">❤️ '+CR.hearts+'</span>');
+  h=h.split('<div class="lava">☀️</div>').join('<div class="lava">'+solSvg(LES.phase==="checked"?(LES.ok?"cheer":"sad"):"happy",56)+'</div>');
+  if(s&&s.k==="pickimg")h=h.replace('<h2 class="ltitle">undefined','<h2 class="ltitle">איזו תמונה מתאימה?');
+  return h}})();
+views.nohearts=()=>'<div class="card hero" style="margin-top:40px">'+solSvg("sad",110)+'<div class="lbl" style="font-size:22px;font-weight:900;margin-top:8px">נגמרו הלבבות</div><div class="hint">כל טעות עולה לב. הלבבות מתמלאים מחר בבוקר — או עכשיו, בתרגול חזרה (כל שיעור חזרה = לב אחד).</div><button class="btn go wide big" data-hearts-review style="margin-top:14px">💪 תרגול חזרה (+1 ❤️)</button><button class="btn ghost wide" data-go-path style="margin-top:8px">חזרה למסלול</button></div>';
+function reviewLessonStart(){
+  const weak=weakWords();const t=todayStr();const due=VOCAB.filter(w=>{const c=D.vocab[w.es];return c&&c.due<=t&&w.ex});
+  const pool=[...new Set([...weak,...due.sort(()=>Math.random()-0.5)])].filter(w=>w.ex).slice(0,10);
+  if(pool.length<4){toast("עוד אין מספיק מילים לחזרה — תעשה קודם שיעור במסלול");return}
+  const ws=pool;const steps=[];const seq=["pick","pairs","build","pickimg","hear","pairs","build","pick","repeat","build"];let wi=0;
+  seq.forEach(k=>{if(k==="pairs"){const g=[];for(let j=0;j<Math.min(5,ws.length);j++)g.push(ws[(wi+j)%ws.length]);steps.push({k,ws:g});wi=(wi+5)%ws.length;return}
+    let w=ws[wi%ws.length];wi++;if(k==="pickimg"&&!PIC[w.es])k="pick";if(k==="repeat"&&!SR)k="build";steps.push({k,w})});
+  Object.assign(LES,{steps,i:0,phase:"answer",ok:null,combo:0,right:0,wrong:0,stars:0,topic:null,from:"path",bonus:false,done:false,unit:undefined,lesson:undefined,review:true,t0:Date.now(),xp:0,lost:0});
+  ui.tab="lesson";lessonPrep();render();lessonSpeakPrompt();
+}
+
+/* --- 6. תרגול ופרופיל --- */
+views.practice=()=>{
+  const wk=weakWords().length;
+  let h=hdr("תרגול","חזרה חכמה על מה שקשה, ועוד דרכים לתרגל.");
+  h+='<div class="card"><div class="row"><div class="grow"><b>📓 חזרה חכמה</b><div class="hint" style="margin-top:2px">'+(wk?wk+" מילים שנפלו חוזרות פה עד שיושבות.":"מילים שתטעה בהן יחזרו כאן.")+' מחזיר לב ❤️</div></div><button class="btn go" data-hearts-review>▶</button></div></div>';
+  const tile=(d,emo,t,sub)=>'<button class="unit" data-prac="'+d+'"><div class="emo">'+emo+'</div><div class="grow"><div class="t">'+t+'</div><div class="d">'+sub+'</div></div><span style="opacity:.5">←</span></button>';
+  h+='<h2>משחקים ותרגולים</h2>'+tile("memory","🃏","משחק זיכרון","זוגות של ספרדית ועברית")+tile("drive","🚗","נסיעה בלי ידיים","שומע, אומר, בלי לגעת")+tile("quiz","🧠","מבחן בלי סוף","ארבע תשובות, מסיחים קשים")+tile("weak","📓","המחברת שלי","המילים שהכי קשה לי");
+  h+='<h2>לדבר</h2>'+tile("talk","💬","שיחה חופשית וסיפור","אבא, בית קפה, הסיפור בהמשכים")+tile("units","🗣️","תרגולי משפטים","הקרא, חזור, השווה");
+  h+='<h2>עוד</h2>'+tile("topics","🗺️","מפת הנושאים","36 נושאים, 1,600 מילים")+tile("words","📶","מילים לפי רמה","")+tile("slang","🧉","סלנג ארגנטינאי","")+tile("rules","📐","כללים","vos, ההגייה של בואנוס איירס");
+  return h;
+};
+views.profile=()=>{
+  const s=streak(),l=xpLevel(),nx=xpNext();const known=VOCAB.filter(wordKnown).length;
+  let h=hdr("הפרופיל שלי","");
+  h+='<div class="card" style="text-align:center">'+solSvg(s>=7?"cheer":"happy",96)+'<div style="font-size:22px;font-weight:900;margin-top:6px">רמה '+l+'</div><div class="prog" style="height:10px;border-radius:5px;background:var(--card2);margin:10px 0 4px;overflow:hidden"><i style="display:block;height:100%;width:'+(nx?Math.round(100*(CR.xp-LEVEL_XP[l-1])/(nx-LEVEL_XP[l-1])):100)+'%;background:linear-gradient(90deg,#58CC02,#89E219)"></i></div><div class="hint" style="margin:0">'+(nx?CR.xp+' / '+nx+' XP לרמה '+(l+1):CR.xp+' XP · הרמה הגבוהה')+'</div></div>';
+  h+='<div class="stats"><div class="stat"><div class="v num">🔥 '+s+'</div><div class="l">ימים ברצף</div></div><div class="stat"><div class="v num">'+CR.xp+'</div><div class="l">XP</div></div><div class="stat"><div class="v num">'+known+'</div><div class="l">מילים</div></div></div>';
+  h+='<div class="card" style="margin-top:12px"><div class="row"><div class="grow"><b>🎯 יעד יומי</b><div class="hint" style="margin-top:2px">כמה XP ביום</div></div><div class="seg" data-seg="goal">'+[10,20,30,50].map(g=>'<button data-val="'+g+'" aria-selected="'+(CR.goal===g)+'">'+g+'</button>').join("")+'</div></div></div>';
+  h+='<h2>🏅 הישגים</h2><div class="achgrid">'+ACH.map(a=>'<div class="ach'+(CR.ach[a.id]?" on":"")+'"><div class="e">'+a.emo+'</div><div class="n">'+a.name+'</div><div class="d">'+a.desc+'</div></div>').join("")+'</div>';
+  h+='<div class="card" style="margin-top:14px"><button class="btn wide" data-settings>⚙️ הגדרות (קול, מהירות, תעתיק, מבחן רמה)</button></div>';
+  return h;
+};
+
+/* --- 7. Onboarding: שאלה אחת בכל מסך --- */
+const OB=[{q:"למה ספרדית?",k:"why",opts:[["👨‍👩‍👦","לדבר עם המשפחה"],["✈️","טיול לארגנטינה"],["💼","לעבודה"],["🎉","בשביל הכיף"]]},
+          {q:"כמה ספרדית אתה כבר יודע?",k:"lvl",opts:[["🌱","כלום, מתחיל מאפס"],["🌿","מבין קצת, מדבר שבור"],["🌳","מדבר, רוצה להשתפר"]]},
+          {q:"כמה דקות ביום?",k:"min",opts:[["⏱️","5 דקות (10 XP)",10],["⏰","10 דקות (20 XP)",20],["🕐","15 דקות (30 XP)",30],["🔥","20+ דקות (50 XP)",50]]},
+          {q:"רוצה מבחן רמה קצר?",k:"place",opts:[["🧪","כן, 2 דקות"],["🚀","לא, מתחיל מההתחלה"]]}];
+views.onboard=()=>{
+  const i=CR.obStep||0;const st=OB[i];const moods=["happy","think","idle","cheer"];
+  let h='<div class="obhead"><div class="lbar"><i style="width:'+Math.round(100*i/OB.length)+'%"></i></div></div>';
+  h+='<div class="solhome" style="margin-top:20px">'+solSvg(moods[i],96)+'<div class="lbub">'+(i===0?"¡Hola! אני סול. ארבע שאלות קצרות ומתחילים.":st.q)+'</div></div>';
+  if(i===0)h+='<h2 class="obq">'+st.q+'</h2>';
+  h+='<div class="obopts">'+st.opts.map((o,j)=>'<button class="obopt" data-ob="'+j+'"><span class="e">'+o[0]+'</span>'+o[1]+'</button>').join("")+'</div>';
+  return h;
+};
+function obAnswer(j){const i=CR.obStep||0;const st=OB[i];const o=st.opts[j];CR.ob=CR.ob||{};CR.ob[st.k]=o[1];
+  if(st.k==="min")CR.goal=o[2];
+  if(i>=OB.length-1){CR.onboard=todayStr();persist();if(j===0&&st.k==="place"){D.placed=undefined;placeStart()}else{ui.tab="path";render()}return}
+  CR.obStep=i+1;persist();render()}
+
+/* --- 8. לשוניות, סצנה רק בבית, הודעות פשוטות --- */
+TABS.splice(0,TABS.length,["path","🏠","מסלול"],["practice","💪","תרגול"],["profile","👤","פרופיל"]);
+Object.assign(TAB_OF,{today:"path",lesson:"path",nohearts:"path",onboard:"path",place:"path",settings:"profile",
+  units:"practice",practice:"practice",drive:"practice",quiz:"practice",words:"practice",topic:"practice",topics:"practice",learn:"practice",dlg:"practice",story:"practice",convo:"practice",talk:"practice",slang:"practice",rules:"practice",memory:"practice",weak:"practice",listen:"practice"});
+delete TAB_OF.practice;
+(function(){const base=render;render=function(){
+  document.documentElement.toggleAttribute("data-flat",ui.tab!=="path"&&ui.tab!=="today");
+  base()}})();
+(function(){const base=toast;const MAP=[["ההקשבה נגמרה בלי תוצאה","לא שמעתי. נסה שוב, ודבר ברור יותר."],["המיקרופון לא נפתח","המיקרופון לא נפתח — בדוק שהוא מאושר לאתר"],["ההקשבה נכשלה","לא הצלחתי לשמוע, נסה שוב"],["צריך לאשר לדפדפן","צריך לאשר למיקרופון"],["ההקשבה צריכה אינטרנט","אין אינטרנט — הדיבור צריך רשת"]];
+  toast=function(msg){const m=MAP.find(p=>String(msg).startsWith(p[0]));base(m?m[1]:msg)}})();
+(function(){const s=document.createElement("style");s.textContent=
+ ':root[data-flat] #bg,:root[data-flat] body::after{display:none!important}:root[data-flat] .card,:root[data-flat] .unit,:root[data-flat] .stat,:root[data-flat] .tabbar,:root[data-flat] .tile{background:var(--card);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}:root[data-flat] .wrap>h1,:root[data-flat] .wrap>h2,:root[data-flat] .wrap>.sub,:root[data-flat] .wrap>.hint{color:var(--ink);text-shadow:none}:root[data-flat] .tile{background:linear-gradient(145deg,hsl(var(--tc) 68% var(--tl,40%)) 0%,hsl(calc(var(--tc) + 24) 70% calc(var(--tl,40%) - 10%)) 100%)!important}'+
+ '.ptop{display:flex;align-items:center;gap:8px;margin-bottom:12px}.pstat{display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:12px;background:var(--card);border:1px solid var(--brd);font-size:16px}.pstat .pico{font-size:18px}.ptop .iconbtn{margin-inline-start:auto}:root[data-scene="night"] .pstat{background:var(--glass)}'+
+ '.gring{--p:0;width:64px;height:64px;border-radius:50%;background:conic-gradient(#58CC02 calc(var(--p)*1%),var(--card2) 0);display:flex;align-items:center;justify-content:center;flex:none}.gring span{width:48px;height:48px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}'+
+ '.solhome{display:flex;align-items:center;gap:12px;margin:14px 0}.solhome .lbub{font-size:17px}.sol-rays{transform-origin:50% 50%;animation:solspin 24s linear infinite}@keyframes solspin{to{transform:rotate(360deg)}}.sol-cheer{animation:solbounce .6s ease-in-out infinite alternate}@keyframes solbounce{from{transform:translateY(0)}to{transform:translateY(-6px)}}'+
+ '.path{position:relative;padding:4px 0 20px}.unithead{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;margin:18px 0 10px;background:linear-gradient(145deg,hsl(var(--tc) 68% var(--tl,40%)),hsl(calc(var(--tc) + 24) 70% calc(var(--tl,40%) - 10%)));color:#fff;box-shadow:0 8px 20px hsl(var(--tc) 60% 40% / .35),inset 0 1px 0 rgba(255,255,255,.3)}.unithead .emo{font-size:30px}.unithead .t{font-weight:900;font-size:17px}.unithead .d{font-size:13px;opacity:.9}'+
+ '.nodes{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding-inline-start:calc(50% - 94px)}.node{position:relative;width:68px;height:68px;border-radius:50%;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;background:var(--card2);color:var(--ink3);box-shadow:0 6px 0 var(--brd);transition:transform .12s}.node:active{transform:translateY(4px);box-shadow:0 2px 0 var(--brd)}'+
+ '.node.open{background:linear-gradient(180deg,#1CB0F6,#1899D6);color:#fff;box-shadow:0 6px 0 #1484B8}.node.done{background:linear-gradient(180deg,#FFC800,#E5A800);color:#7a4a00;box-shadow:0 6px 0 #C48F00}.node.now{background:linear-gradient(180deg,#58CC02,#46A302);color:#fff;box-shadow:0 6px 0 #3A8A00,0 0 0 8px rgba(88,204,2,.25);animation:nodepulse 1.6s ease-in-out infinite}.node.rev.open,.node.rev.now{font-size:28px}.node.lock{opacity:.6}'+
+ '.node .start{position:absolute;top:-30px;inset-inline-start:50%;transform:translateX(50%);background:#fff;color:#58CC02;font-size:12px;font-weight:900;padding:4px 10px;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,.15);white-space:nowrap}:root[dir="rtl"] .node .start{transform:translateX(50%)}'+
+ '@keyframes nodepulse{0%,100%{box-shadow:0 6px 0 #3A8A00,0 0 0 6px rgba(88,204,2,.25)}50%{box-shadow:0 6px 0 #3A8A00,0 0 0 14px rgba(88,204,2,.08)}}'+
+ '.lheart{font-weight:900;color:#FF4B4B}.teach .tpic{font-size:84px;text-align:center;line-height:1.1;margin:4px 0 8px}'+
+ '.imgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.imgopt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:120px;border-radius:16px;background:var(--card);border:2px solid var(--brd);box-shadow:0 4px 0 var(--brd);transition:transform .12s}.imgopt .pic{font-size:52px;line-height:1}.imgopt .cap{font-weight:700;font-size:14px;color:var(--ink2)}.imgopt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brd)}.imgopt.sel{border-color:#1CB0F6;background:rgba(28,176,246,.12);box-shadow:0 4px 0 #1CB0F6}.imgopt.good{border-color:#58CC02;background:rgba(88,204,2,.14);box-shadow:0 4px 0 #58CC02}.imgopt.bad{border-color:#FF4B4B;background:rgba(255,75,75,.12);box-shadow:0 4px 0 #FF4B4B}'+
+ '.lfin{text-align:center;padding-top:10px}.lfin .big{display:flex;justify-content:center}.fin3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px}.finbox{border-radius:16px;padding:10px 6px;color:#fff;animation:lpop .4s both}.finbox:nth-child(2){animation-delay:.15s}.finbox:nth-child(3){animation-delay:.3s}.finbox .l{font-size:12px;font-weight:700;opacity:.9}.finbox .v{font-size:26px;font-weight:900}.finbox.xp{background:linear-gradient(180deg,#FFC800,#E5A800)}.finbox.acc{background:linear-gradient(180deg,#58CC02,#46A302)}.finbox.time{background:linear-gradient(180deg,#1CB0F6,#1899D6)}'+
+ '.achgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.ach{text-align:center;padding:12px 6px;border-radius:16px;background:var(--card);border:1px solid var(--brd);opacity:.45;filter:grayscale(1)}.ach.on{opacity:1;filter:none;box-shadow:0 6px 16px rgba(242,177,52,.25)}.ach .e{font-size:30px}.ach .n{font-weight:800;font-size:13px;margin-top:4px}.ach .d{font-size:11px;color:var(--ink2)}'+
+ '.obhead{padding:8px 0}.obq{text-align:center;font-size:24px;font-weight:900;margin:8px 0 14px}.obopts{display:flex;flex-direction:column;gap:12px;margin-top:16px}.obopt{display:flex;align-items:center;gap:14px;min-height:64px;padding:0 18px;border-radius:18px;background:var(--card);border:2px solid var(--brd);box-shadow:0 5px 0 var(--brd);font-size:18px;font-weight:800;text-align:start;transition:transform .12s}.obopt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--brd)}.obopt .e{font-size:28px}'+
+ '.goalcard{padding:16px}';
+ document.head.appendChild(s)})();
+function bind8(){
+  const $=(s)=>root.querySelector(s), $$=(s)=>[...root.querySelectorAll(s)];
+  const ps=$("[data-path-start]");if(ps)ps.onclick=()=>{const c=currentPos();if(c.end){reviewLessonStart();return}pathLessonStart(c.u,c.l)};
+  $$("[data-path-lesson]").forEach(b=>b.onclick=()=>{const [u,l]=b.dataset.pathLesson.split("/").map(Number);pathLessonStart(u,l)});
+  $$("[data-hearts-review]").forEach(b=>b.onclick=reviewLessonStart);
+  $$("[data-go-path]").forEach(b=>b.onclick=()=>{ui.tab="path";render()});
+  $$("[data-ob]").forEach(b=>b.onclick=()=>obAnswer(+b.dataset.ob));
+  $$("[data-prac]").forEach(b=>b.onclick=()=>{const d=b.dataset.prac;if(d==="memory"){memStart(null,"practice");return}if(d==="drive"){driveStart(driveWordsList(null));return}if(d==="quiz"){quizStart([],{endless:true,from:"practice"});return}ui.tab=d;render()});
+  const seg=$('[data-seg="goal"]');if(seg)seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{CR.goal=+b.dataset.val;persist();render()});
+  if(ui.tab==="lesson"){
+    $$("[data-les-exit]").forEach(b=>b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}ui.tab=LES.from==="path"?"path":LES.from;render()});
+    const sy=$("[data-les-say]");if(sy)sy.onclick=()=>{const s=LES.steps[LES.i];listen(alts=>{let best=null;alts.forEach(a=>{const r=compare(s.w.es,a);r.raw=a;if(!best||r.pct>best.pct)best=r});if(best.pct>=60){toast("✓ "+solLine("cheer"));lesSfx(true);if(SCENE.burst)SCENE.burst(sy)}else{toast("שמעתי: "+best.raw+" — עוד פעם?");speak(s.w.es)}})};
+    const la=$("[data-les-again]");if(la)la.onclick=()=>{if(LES.from==="path"){ui.tab="path";render()}else lessonStart(LES.topic,LES.from)};
+  }
+  /* חזרה מהמסכים הישנים — ל"תרגול" */
+  if(["topics","talk","slang","rules","words","units","weak","topic"].includes(ui.tab))$$("[data-back]").forEach(b=>b.onclick=()=>{ui.tab=ui.tab==="topic"?"topics":"practice";render()});
+  $$("[data-q4-exit],[data-mem-exit],[data-drive-exit],[data-convo-exit],[data-story-exit]").forEach(b=>{const o=b.onclick;b.onclick=()=>{o&&o();if(["quiz","memory","drive","topics","talk","today"].includes(ui.tab)&&ui.tab!=="topics"){ui.tab=ui.tab==="today"?"path":ui.tab;render()}}});
+}
+/* הפתיחה: onboarding למי שעוד לא עבר אותו, אחרת המסלול */
+ui.tab=CR.onboard?"path":"onboard";
 
 /* ============================================================================
    7. אתחול
