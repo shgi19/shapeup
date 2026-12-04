@@ -4179,6 +4179,20 @@ function wordOfDay(){const pool=vocabOpen();if(!pool.length)return null;const s=
   return h.slice(0,i)+row+h.slice(i)}})();
 (function(){const base=q4Prep;q4Prep=function(){Q4.sayHeard=null;return base.apply(this,arguments)}})();
 
+/* --- 9. בשיחה המסך לא קופץ לראש הדף (שחף 04/12: "צריך שזה יהיה זורם") ---
+   render() תמיד גולל למעלה. במסכי שיחה (שיחה חופשית, תרגול שיחה, הסיפור)
+   זה מכריח לגלול אחרי כל תשובה. עכשיו: באותו מסך — נשארים על התור שלך. */
+const CHAT_TABS=new Set(["convo","dlg","story"]);
+function render(){
+  const v=views[ui.tab]||views.today;const same=render.lastTab===ui.tab;render.lastTab=ui.tab;
+  root.innerHTML='<div class="wrap">'+v()+'</div>';
+  document.getElementById("tabbar").innerHTML=TABS.map(([id,ic,l])=>'<button data-tab="'+id+'" aria-selected="'+(ui.tab===id||TAB_OF[ui.tab]===id)+'"><span>'+ic+'</span>'+l+'</button>').join("");
+  if(CHAT_TABS.has(ui.tab)&&same){const el=root.querySelector(".yourturn")||root.querySelector(".chat");
+    setTimeout(()=>{const r=el?el.getBoundingClientRect():null;window.scrollTo(0,r?scrollY+r.bottom-innerHeight+120:document.body.scrollHeight)},0)}
+  else window.scrollTo(0,0);
+  bind();
+}
+
 /* --- 8. האירועים של 6.0 --- */
 function bind6(){
   const $=(s)=>root.querySelector(s), $$=(s)=>[...root.querySelectorAll(s)];
