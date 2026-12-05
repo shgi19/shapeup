@@ -782,6 +782,7 @@ function bind(){
   bind6();
   bind7();
   bind8();
+  bind9();
   $$("[data-listen-unit]").forEach(b=>b.onclick=()=>{const u=UNITS.find(x=>x.id===b.dataset.listenUnit);listenStart(u.phrases.map(p=>Object.assign({unit:u.id},p)).sort(()=>Math.random()-0.5).slice(0,5))});
   /* בדיקת מיקרופון: קודם מודדים אם בכלל מגיע קול מהמכשיר (3 שניות), ורק אחר כך
      מנסים זיהוי. ב-03/12 התברר שהמיקרופון במחשב של שחף "מושתק" ברמת המערכת —
@@ -4442,7 +4443,7 @@ D.course=D.course||{};const CR=D.course;
 CR.done=CR.done||{};CR.xp=CR.xp||0;CR.xpDay=CR.xpDay||{};CR.goal=CR.goal||20;CR.hearts=CR.hearts===undefined?5:CR.hearts;CR.heartsDay=CR.heartsDay||"";CR.ach=CR.ach||{};CR.lessons=CR.lessons||0;CR.perfect=CR.perfect||0;
 if(D.placed===undefined)D.placed=null;   /* מבחן הרמה הישן לא קופץ לבד — ה-onboarding מציע אותו */
 /* לבבות: מתמלאים לחמישה בכל יום חדש */
-(function(){const t=todayStr();if(CR.heartsDay!==t){CR.hearts=5;CR.heartsDay=t;persist()}})();
+(function(){const t=todayStr();if(CR.heartsDay!==t){CR.hearts=Math.max(5,Math.min(6,CR.hearts));CR.heartsDay=t;persist()}})();
 
 /* --- 1. הקורס: יחידות מסודרות מהיסודות, כל יחידה עד 20 מילים = 4 שיעורים + חזרה --- */
 const COURSE_ORDER=["greet","ask","family","food","num","time","city","feel","home","rest","shop","people","colors","clothes","verbs","weather","body","work","jobs","travel","car","phone","morning","chores","animals","kids","party","music","super","cook","nature","sea","swim","sport","help","talk"];
@@ -4738,6 +4739,261 @@ const BRAND_SLOGAN="ספרדית של הבית — בלי לשבור את הרא
  '.bslog{font-size:13px;font-weight:700;color:var(--ink2);margin-top:3px}'+
  '.obbrand{text-align:center;margin:10px 0 4px}.obbrand .sol{margin:0 auto}.bname.big{font-size:44px;margin-top:4px}.obbrand .bslog{font-size:15px}';
  document.head.appendChild(s)})();
+
+
+/* ============================================================================
+   17. גרסה 8.2 — עשרה משחקים קצרים שמחזירים לבבות
+   ----------------------------------------------------------------------------
+   שחף (05/12/2026): "אם נגמרו הלבבות שיהיה אפשר לאסוף עוד (עד 6, כל פעם 1)
+   בעזרת משחק קצר", "משהו עם המילים שהוא נפל בהן כל פעם", ועל עשר ההצעות:
+   "כולם טובים", ו"במסך הבית האופציה של עוד לבבות".
+   כל משחק: חצי דקה עד דקה, המילים — קודם מה שנפלת בו, אחר כך מה שבלמידה,
+   אחר כך מה שכבר נפתח במסלול. ניצחון = +1 ❤️ (עד 6) ו-5 XP.
+   הטיימרים נרשמים ב-G.timers ונעצרים ביציאה מהמסך.
+   ============================================================================ */
+const GAMES=[
+ {id:"bal",emo:"🎈",name:"בלונים",desc:"פוצץ את הבלון הנכון לפני שהוא בורח",hue:345},
+ {id:"tf",emo:"⚡",name:"נכון או לא",desc:"30 שניות, כמה שיותר נכונות",hue:46},
+ {id:"fall",emo:"🌧️",name:"מילים נופלות",desc:"תפוס את התרגום לפני הרצפה",hue:204},
+ {id:"scr",emo:"🔤",name:"אותיות מבולבלות",desc:"סדר את האותיות למילה",hue:268},
+ {id:"mq",emo:"🃏",name:"זיכרון מהיר",desc:"4 זוגות ב-45 שניות",hue:152},
+ {id:"hc",emo:"🎧",name:"שמע ותפוס",desc:"שומעים מילה — איזו זו?",hue:186},
+ {id:"pic",emo:"🖼️",name:"תמונה מהירה",desc:"איזו מילה מתאימה לתמונה?",hue:28},
+ {id:"sm",emo:"⏱️",name:"התאמה נגד השעון",desc:"5 זוגות ב-25 שניות",hue:318},
+ {id:"hang",emo:"🎡",name:"גלגל האותיות",desc:"נחש את המילה אות אחרי אות",hue:96},
+ {id:"say",emo:"🗣️",name:"שלוש ברצף",desc:"אמור בקול 3 מילים קשות",hue:12,sr:true}];
+GAMES.forEach(g=>{g.tl=(g.hue>=35&&g.hue<=190)?30:40});
+const G={id:null,from:"hearts",done:false,won:false,timers:[],used:[]};
+function gT(fn,ms){const id=setTimeout(fn,ms);G.timers.push(id);return id}
+function gI(fn,ms){const id=setInterval(fn,ms);G.timers.push(id);return id}
+function gameStop(){G.timers.forEach(id=>{clearTimeout(id);clearInterval(id)});G.timers=[];G.ticking=false}
+function he1(w){return w.he.split(" / ")[0]}
+function gamePool(f){f=f||(()=>true);const seen=new Set(),out=[];const add=w=>{if(w&&!seen.has(w.es)&&f(w)){seen.add(w.es);out.push(w)}};
+  weakWords().forEach(add);
+  VOCAB.filter(w=>D.vocab[w.es]).sort((a,b)=>D.vocab[a.es].iv-D.vocab[b.es].iv).forEach(add);
+  const c=currentPos();COURSE.slice(0,c.u+1).forEach(u=>u.lessons.forEach(l=>l.words.forEach(add)));
+  vocabOpen().forEach(add);VOCAB.forEach(add);return out}
+function gameWords(n,f){const p=gamePool(f);return p.slice(0,Math.min(p.length,n*2)).sort(()=>Math.random()-0.5).slice(0,n)}
+function gOpts(w,k,kind,f){Q4.kind=kind||"es2he";const hs=new Set([he1(w)]),out=[];
+  for(const x of distractors(w,k*4)){if(f&&!f(x))continue;if(hs.has(he1(x)))continue;hs.add(he1(x));out.push(x);if(out.length>=k)break}
+  if(out.length<k)for(const x of VOCAB.slice().sort(()=>Math.random()-0.5)){if(x===w||hs.has(he1(x))||(f&&!f(x)))continue;hs.add(he1(x));out.push(x);if(out.length>=k)break}
+  return out}
+function gUse(w){if(w&&!G.used.includes(w))G.used.push(w)}
+function gGood(w){lesSfx(true);if(w){rateVocab(w.es,"ok");gUse(w)}}
+function gBad(w){lesSfx(false);if(w){rateVocab(w.es,"hard");gUse(w)}}
+function gBar(p){const b=document.getElementById("gbar");if(b)b.style.width=Math.max(0,Math.min(100,p))+"%";G.prog=p}
+function gClock(limit,onEnd){if(G.ticking)return;G.ticking=true;G.limit=limit;G.tEnd=Date.now()+limit*1000;
+  gI(()=>{const left=Math.max(0,(G.tEnd-Date.now())/1000);const el=document.getElementById("gtime");if(el)el.textContent=Math.ceil(left);gBar(100*left/G.limit);if(left<=0){onEnd()}},200)}
+
+const GSETUP={},GVIEW={},GMOUNT={};
+function gameStart(id,from){gameStop();Object.assign(G,{id,from:from||G.from||"hearts",done:false,won:false,used:[],prog:0,score:0,miss:0,round:0,i:0,mounted:null});
+  if(GSETUP[id]()===false)return;ui.tab="game";render()}
+function gameEnd(won){if(G.done)return;gameStop();G.done=true;G.won=won;G.gotHeart=false;
+  if(won){if(CR.hearts<6){CR.hearts++;G.gotHeart=true}addXp(5);bumpDay()}
+  persist();render();lesSfx(won);if(won){speak(solLine("cheer"));if(SCENE.burst)SCENE.burst(root.querySelector(".gend .sol"))}}
+function gNext(fn,ms){gT(()=>{if(!G.done){fn();render()}},ms||450)}
+
+/* --- 1. בלונים --- */
+GSETUP.bal=()=>{G.words=gameWords(8);G.need=6;G.maxMiss=3};
+GVIEW.bal=()=>{const w=G.words[G.round];return '<div class="gtarget">'+esc(he1(w))+'</div><div class="gsky" id="gsky"></div><div class="gstat"><span>✓ '+G.score+' / '+G.need+'</span><span>✗ '+G.miss+' / '+G.maxMiss+'</span></div>'};
+GMOUNT.bal=()=>{const w=G.words[G.round];const sky=document.getElementById("gsky");if(!sky||G.mounted===G.round)return;G.mounted=G.round;
+  const opts=[w,...gOpts(w,3)].sort(()=>Math.random()-0.5);const H=sky.clientHeight;const dur=Math.max(4.2,6.6-G.round*0.3);
+  const cols=["#FF4B4B","#1CB0F6","#58CC02","#FF9600","#CE82FF"];let resolved=false;
+  const nextRound=()=>{G.round++;if(G.score>=G.need)return gameEnd(true);if(G.miss>=G.maxMiss||G.round>=G.words.length)return gameEnd(false);render()};
+  opts.forEach((o,i)=>{const b=document.createElement("button");b.className="balloon";b.lang="es";b.textContent=o.es;
+    b.style.insetInlineStart=(4+i*24)+"%";b.style.background=cols[(i+G.round)%cols.length];b.style.setProperty("--rise",-(H+140)+"px");
+    b.style.setProperty("--d",dur+"s");b.style.setProperty("--dl",(i*0.35+Math.random()*0.4)+"s");
+    b.onclick=()=>{if(resolved||G.done)return;if(o===w){resolved=true;b.classList.add("popped");G.score++;gGood(w);speak(w.es);gT(nextRound,450)}else{b.classList.add("wrong");b.disabled=true;G.miss++;gBad(w);const st=root.querySelector(".gstat");if(st)st.lastChild.textContent="✗ "+G.miss+" / "+G.maxMiss;if(G.miss>=G.maxMiss){resolved=true;gT(()=>gameEnd(false),500)}}};
+    if(o===w)b.addEventListener("animationend",()=>{if(resolved||G.done)return;resolved=true;G.miss++;gBad(w);toast("ברח! זה היה "+w.es);gT(nextRound,500)});
+    sky.appendChild(b)});
+  gBar(100*G.round/G.words.length)};
+
+/* --- 2. נכון או לא --- */
+GSETUP.tf=()=>{G.pool=gameWords(24);G.need=10;tfNext()};
+function tfNext(){const w=G.pool[Math.floor(Math.random()*G.pool.length)];const truth=Math.random()<0.5;G.cur={w,truth,shown:truth?he1(w):he1(gOpts(w,1)[0])};G.flash=null}
+GVIEW.tf=()=>{const c=G.cur;return '<div class="gstat"><span>⏱️ <b id="gtime" class="num">'+Math.ceil(Math.max(0,((G.tEnd||Date.now()+30000)-Date.now())/1000))+'</b></span><span>✓ '+G.score+' / '+G.need+'</span></div>'+
+  '<div class="card tfcard'+(G.flash?" "+G.flash:"")+'"><div class="es" lang="es" style="font-size:34px;text-align:center">'+esc(c.w.es)+'</div><div style="font-size:22px;opacity:.6;margin:6px 0">=</div><div style="font-size:26px;font-weight:800">'+esc(c.shown)+'</div></div>'+
+  '<div class="tfrow"><button class="tfbtn no" data-tf="0">✗</button><button class="tfbtn yes" data-tf="1">✓</button></div><div class="hint" style="text-align:center">טעות מורידה 2 שניות</div>'};
+GMOUNT.tf=()=>{gClock(30,()=>gameEnd(G.score>=G.need))};
+function tfAnswer(v){const c=G.cur;const ok=(v===1)===c.truth;if(ok){G.score++;gGood(c.w);G.flash="good"}else{G.miss++;gBad(c.w);G.tEnd-=2000;G.flash="bad"}
+  const f=G.flash;tfNext();G.flash=f;render();if(G.score>=G.need)gT(()=>gameEnd(true),300)}
+
+/* --- 3. מילים נופלות --- */
+GSETUP.fall=()=>{G.words=gameWords(10);G.lives=3;G.speed=6500;fallPrep()};
+function fallPrep(){const w=G.words[G.i];G.opts=[w,...gOpts(w,2)].sort(()=>Math.random()-0.5)}
+GVIEW.fall=()=>{const w=G.words[G.i];return '<div class="gstat"><span>'+"❤️".repeat(G.lives)+"🤍".repeat(3-G.lives)+'</span><span>'+(G.i+1)+' / '+G.words.length+'</span></div><div class="gfield" id="gfield"><div class="fword" id="fword" lang="es">'+esc(w.es)+'</div></div>'+
+  '<div class="lopts" style="margin-top:12px">'+G.opts.map((o,i)=>'<button class="lopt" data-fall="'+i+'">'+esc(he1(o))+'</button>').join("")+'</div>'};
+GMOUNT.fall=()=>{if(G.mounted===G.i)return;G.mounted=G.i;const f=document.getElementById("fword"),fld=document.getElementById("gfield");if(!f||!fld)return;
+  const H=fld.clientHeight-f.offsetHeight-8;f.style.transition="none";f.style.transform="translate(-50%,0)";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition="transform "+G.speed+"ms linear";f.style.transform="translate(-50%,"+H+"px)"}));
+  gT(()=>{if(G.done)return;fallMiss(true)},G.speed+60);gBar(100*G.i/G.words.length)};
+function fallMiss(landed){const w=G.words[G.i];G.lives--;gBad(w);if(landed)toast("נחת! "+w.es+" = "+he1(w));gameStop();if(G.lives<=0)return gameEnd(false);G.i++;if(G.i>=G.words.length)return gameEnd(true);fallPrep();render()}
+function fallAnswer(i){const w=G.words[G.i];if(G.opts[i]===w){gGood(w);G.score++;gameStop();G.i++;G.speed=Math.max(2600,G.speed-350);if(G.i>=G.words.length)return gameEnd(true);fallPrep();render()}else fallMiss(false)}
+
+/* --- 4. אותיות מבולבלות --- */
+const SCR_OK=w=>/^[a-záéíóúñü]{3,9}$/i.test(w.es);
+GSETUP.scr=()=>{G.words=gameWords(5,SCR_OK);G.need=4;scrPrep()};
+function scrPrep(){const w=G.words[G.i];const L=[...w.es];let sh;do{sh=L.map((c,k)=>({c,k})).sort(()=>Math.random()-0.5)}while(sh.map(x=>x.c).join("")===w.es&&L.length>1&&new Set(L).size>1);G.tiles=sh;G.pick=[];G.state=null;G.tries=0}
+GVIEW.scr=()=>{const w=G.words[G.i];return '<div class="gstat"><span>'+(G.i+1)+' / '+G.words.length+'</span><span>✓ '+G.score+'</span></div>'+
+  '<div class="card" style="text-align:center"><div style="font-size:26px;font-weight:800">'+esc(he1(w))+'</div><button class="btn" data-speak="'+esc(w.es)+'" style="margin-top:8px;min-height:40px">🔊 השמע</button>'+
+  '<div class="slots'+(G.state?" "+G.state:"")+'">'+[...w.es].map((c,k)=>'<span class="slot">'+(G.pick[k]!==undefined?esc(G.tiles[G.pick[k]].c):"")+'</span>').join("")+'</div>'+
+  '<div class="lbank" dir="ltr">'+G.tiles.map((t,k)=>'<button class="ltile'+(G.pick.includes(k)?" used":"")+'" data-scr="'+k+'" '+(G.pick.includes(k)||G.state?"disabled":"")+'>'+esc(t.c)+'</button>').join("")+'</div>'+
+  '<div class="row" style="justify-content:center;gap:10px;margin-top:12px"><button class="btn ghost" data-scr-del style="min-height:40px">⌫ מחק</button><button class="btn ghost" data-scr-skip style="min-height:40px">דלג</button></div></div>'};
+function scrTap(k){const w=G.words[G.i];if(G.state)return;G.pick.push(k);if(G.pick.length<w.es.length){render();return}
+  const got=G.pick.map(x=>G.tiles[x].c).join("");
+  if(norm(got)===norm(w.es)){G.state="good";G.score++;gGood(w);speak(w.es);render();gNext(scrAdvance,700)}
+  else{G.state="bad";G.tries++;lesSfx(false);render();gT(()=>{if(G.done)return;if(G.tries>=2){gBad(w);toast("זה היה: "+w.es);scrAdvance();render()}else{G.pick=[];G.state=null;render()}},700)}}
+function scrAdvance(){G.i++;if(G.i>=G.words.length){gameEnd(G.score>=G.need);return}scrPrep();gBar(100*G.i/G.words.length)}
+
+/* --- 5. זיכרון מהיר --- */
+GSETUP.mq=()=>{const ws=gameWords(4,w=>w.es.length<=14);G.pairs=ws.length;G.cards=ws.flatMap(w=>[{w,side:"es"},{w,side:"he"}]).sort(()=>Math.random()-0.5);G.open=[];G.hit=0;G.busy=false};
+GVIEW.mq=()=>'<div class="gstat"><span>⏱️ <b id="gtime" class="num">45</b></span><span>'+G.hit+' / '+G.pairs+' זוגות</span></div><div class="mgrid" style="grid-template-columns:repeat(4,1fr)">'+G.cards.map((c,i)=>{const show=c.open||c.hit;return '<button class="mcard'+(show?" open":"")+(c.hit?" hit":"")+'" data-mq="'+i+'" '+(c.hit?"disabled":"")+(c.side==="es"&&show?' lang="es" dir="ltr"':'')+' style="min-height:96px;font-size:14px">'+(show?esc(c.side==="es"?c.w.es:he1(c.w)):'<span class="q">?</span>')+'</button>'}).join("")+'</div>';
+GMOUNT.mq=()=>{gClock(45,()=>gameEnd(false))};
+function mqFlip(i){const c=G.cards[i];if(G.busy||c.hit||c.open)return;c.open=true;G.open.push(i);if(c.side==="es")speak(c.w.es);
+  if(G.open.length<2){render();return}const [a,b]=G.open.map(k=>G.cards[k]);
+  if(a.w===b.w){a.hit=b.hit=true;G.open=[];G.hit++;gGood(a.w);render();if(G.hit>=G.pairs)gT(()=>gameEnd(true),300)}
+  else{G.busy=true;render();gT(()=>{a.open=b.open=false;G.open=[];G.busy=false;render()},800)}}
+
+/* --- 6. שמע ותפוס --- */
+GSETUP.hc=()=>{G.words=gameWords(8);G.need=6;hcPrep()};
+function hcPrep(){const w=G.words[G.i];G.opts=[w,...gOpts(w,3,"he2es")].sort(()=>Math.random()-0.5);G.sel=null;G.spoken=false}
+GVIEW.hc=()=>{const w=G.words[G.i];return '<div class="gstat"><span>'+(G.i+1)+' / '+G.words.length+'</span><span>✓ '+G.score+' / '+G.need+'</span></div>'+
+  '<div style="text-align:center"><button class="lmic" data-hc-play style="width:120px;height:120px;font-size:44px">🔊<small>שוב</small></button></div>'+
+  '<div class="lopts">'+G.opts.map((o,i)=>'<button class="lopt'+(G.sel!==null?(o===w?" good":(i===G.sel?" bad":"")):"")+'" data-hc="'+i+'" '+(G.sel!==null?"disabled":"")+' lang="es" dir="ltr" style="justify-content:center">'+esc(o.es)+'</button>').join("")+'</div>'+
+  (G.sel!==null?'<div class="hint" style="text-align:center">'+esc(w.es)+' = '+esc(he1(w))+'</div>':'')};
+GMOUNT.hc=()=>{if(!G.spoken){G.spoken=true;gT(()=>speak(G.words[G.i].es),250)}};
+function hcAnswer(i){const w=G.words[G.i];if(G.sel!==null)return;G.sel=i;if(G.opts[i]===w){G.score++;gGood(w)}else{G.miss++;gBad(w);speak(w.es)}render();
+  gNext(()=>{G.i++;if(G.score>=G.need)return gameEnd(true);if(G.i>=G.words.length||G.miss>G.words.length-G.need)return gameEnd(false);hcPrep();gBar(100*G.i/G.words.length)},900)}
+
+/* --- 7. תמונה מהירה --- */
+GSETUP.pic=()=>{G.words=gameWords(8,w=>!!PIC[w.es]);if(G.words.length<6){toast("אין מספיק מילים עם תמונה");return false}G.need=6;picPrep()};
+function picPrep(){const w=G.words[G.i];G.opts=[w,...gOpts(w,3,"he2es",x=>PIC[x.es]!==PIC[w.es])].sort(()=>Math.random()-0.5);G.sel=null}
+GVIEW.pic=()=>{const w=G.words[G.i];return '<div class="gstat"><span>⏱️ <b id="gtime" class="num">40</b></span><span>✓ '+G.score+' / '+G.need+'</span></div>'+
+  '<div class="card" style="text-align:center"><div style="font-size:96px;line-height:1.1">'+PIC[w.es]+'</div></div>'+
+  '<div class="imgrid" style="margin-top:12px">'+G.opts.map((o,i)=>'<button class="imgopt'+(G.sel!==null?(o===w?" good":(i===G.sel?" bad":"")):"")+'" data-pic="'+i+'" '+(G.sel!==null?"disabled":"")+' style="min-height:70px"><span class="cap es" lang="es" style="font-size:18px;color:var(--ink)">'+esc(o.es)+'</span></button>').join("")+'</div>'};
+GMOUNT.pic=()=>{gClock(40,()=>gameEnd(G.score>=G.need))};
+function picAnswer(i){const w=G.words[G.i];if(G.sel!==null)return;G.sel=i;if(G.opts[i]===w){G.score++;gGood(w);speak(w.es)}else{G.miss++;gBad(w)}render();
+  gNext(()=>{G.i++;if(G.score>=G.need)return gameEnd(true);if(G.i>=G.words.length)return gameEnd(false);picPrep()},650)}
+
+/* --- 8. התאמה נגד השעון --- */
+GSETUP.sm=()=>{const ws=gameWords(5,w=>w.es.length<=16);G.left=ws.slice().sort(()=>Math.random()-0.5);G.right=ws.slice().sort(()=>Math.random()-0.5);G.hits=new Set();G.a=null;G.b=null;G.shake=false};
+GVIEW.sm=()=>'<div class="gstat"><span>⏱️ <b id="gtime" class="num">25</b></span><span>'+G.hits.size+' / '+G.left.length+'</span></div><div class="lpairs"><div class="lcol" dir="ltr">'+G.left.map((w,i)=>'<button class="lpair'+(G.hits.has(w.es)?" hit":"")+(G.a===i?(G.shake?" bad":" sel"):"")+'" data-sma="'+i+'" '+(G.hits.has(w.es)?"disabled":"")+' lang="es">'+esc(w.es)+'</button>').join("")+'</div><div class="lcol">'+G.right.map((w,i)=>'<button class="lpair'+(G.hits.has(w.es)?" hit":"")+(G.b===i?(G.shake?" bad":" sel"):"")+'" data-smb="'+i+'" '+(G.hits.has(w.es)?"disabled":"")+'>'+esc(he1(w))+'</button>').join("")+'</div></div>';
+GMOUNT.sm=()=>{gClock(25,()=>gameEnd(false))};
+function smTap(side,i){if(G.shake)return;const w=side==="a"?G.left[i]:G.right[i];if(G.hits.has(w.es))return;if(side==="a"){G.a=G.a===i?null:i;speak(w.es)}else G.b=G.b===i?null:i;
+  if(G.a!==null&&G.b!==null){const l=G.left[G.a];if(l===G.right[G.b]){G.hits.add(l.es);G.a=G.b=null;gGood(l);render();if(G.hits.size>=G.left.length)gT(()=>gameEnd(true),300);return}
+    G.shake=true;gBad(l);render();gT(()=>{G.a=G.b=null;G.shake=false;render()},550);return}
+  render()}
+
+/* --- 9. גלגל האותיות --- */
+const HANG_OK=w=>/^[a-záéíóúñü ]{3,13}$/i.test(w.es)&&w.es.replace(/ /g,"").length>=3;
+const KB="qwertyuiopasdfghjklñzxcvbnm".split("");
+function base1(c){return c.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()}
+GSETUP.hang=()=>{G.words=gameWords(3,HANG_OK);G.need=2;hangPrep()};
+function hangPrep(){G.guess=new Set();G.wrong=0;G.solved=false}
+GVIEW.hang=()=>{const w=G.words[G.i];const letters=[...w.es];
+  return '<div class="gstat"><span>מילה '+(G.i+1)+' / '+G.words.length+'</span><span>טעויות: '+"✗".repeat(G.wrong)+"·".repeat(5-G.wrong)+'</span></div>'+
+  '<div class="card" style="text-align:center"><div class="lchar" style="justify-content:center;margin:0 0 8px">'+solSvg(G.wrong>=4?"sad":G.solved?"cheer":"think",54)+'<div class="lbub">'+esc(he1(w))+'</div></div>'+
+  '<div class="slots">'+letters.map(c=>c===" "?'<span class="slot sp"></span>':'<span class="slot">'+((G.guess.has(base1(c))||G.wrong>=5)?esc(c):"")+'</span>').join("")+'</div></div>'+
+  '<div class="kb">'+KB.map(k=>{const used=G.guess.has(k);const inw=[...w.es].some(c=>base1(c)===k);return '<button data-hang="'+k+'" class="'+(used?(inw?"hit":"miss"):"")+'" '+(used||G.solved||G.wrong>=5?"disabled":"")+'>'+k+'</button>'}).join("")+'</div>'};
+function hangTap(k){const w=G.words[G.i];if(G.solved||G.wrong>=5)return;G.guess.add(k);const inw=[...w.es].some(c=>base1(c)===k);
+  if(!inw){G.wrong++;lesSfx(false)}
+  const done=[...w.es].every(c=>c===" "||G.guess.has(base1(c)));
+  if(done){G.solved=true;G.score++;gGood(w);speak(w.es)}else if(G.wrong>=5){gBad(w);toast("זה היה: "+w.es)}
+  render();
+  if(done||G.wrong>=5)gNext(()=>{G.i++;if(G.score>=G.need)return gameEnd(true);if(G.i>=G.words.length)return gameEnd(false);hangPrep();gBar(100*G.i/G.words.length)},1100)}
+
+/* --- 10. שלוש ברצף (דיבור) --- */
+GSETUP.say=()=>{if(!SR){toast("המשחק הזה צריך מיקרופון — בספארי באייפון זה עובד");return false}G.words=gameWords(3);G.need=2;G.tries=0;G.hint=false;G.heard=null};
+GVIEW.say=()=>{const w=G.words[G.i];return '<div class="gstat"><span>'+(G.i+1)+' / 3</span><span>✓ '+G.score+' / '+G.need+'</span></div>'+
+  '<div class="card" style="text-align:center"><div style="font-size:28px;font-weight:800">'+esc(he1(w))+'</div>'+(G.hint?'<div class="es" lang="es" style="font-size:26px;margin-top:6px;text-align:center">'+esc(w.es)+'</div>':'<div class="hint">איך אומרים את זה בספרדית?</div>')+
+  '<div style="margin-top:10px"><button class="lmic mic" data-say-mic>🎤<small class="micl">לחץ ודבר</small></button></div>'+
+  (G.heard?'<div class="hint">שמעתי: <span lang="es">'+esc(G.heard.raw)+'</span> · ניסיון '+G.tries+' / 3</div>':'')+
+  (G.hint?'':'<button class="btn ghost" data-say-hint style="min-height:40px;margin-top:8px">💡 רמז</button>')+'</div>'};
+function sayHeard(alts){const w=G.words[G.i];let best=null;alts.forEach(a=>{const r=compare(w.es,a);r.raw=a;if(!best||r.pct>best.pct)best=r});G.heard=best;G.tries++;
+  const adv=()=>{G.i++;G.tries=0;G.hint=false;G.heard=null;if(G.score>=G.need&&G.i>=3)return gameEnd(true);if(G.i>=3)return gameEnd(G.score>=G.need);gBar(100*G.i/3)};
+  if(best.pct>=60){G.score++;gGood(w);render();gNext(adv,800)}else if(G.tries>=3){gBad(w);G.hint=true;render();speak(w.es);gNext(adv,1600)}else{lesSfx(false);render();speak(w.es)}}
+
+/* --- המסכים --- */
+function gEndHtml(gm){const ws=G.used.slice(0,8);
+  let h='<div class="gend card" style="text-align:center">'+solSvg(G.won?"cheer":"sad",100)+'<div style="font-size:24px;font-weight:900;margin-top:6px">'+(G.won?(G.gotHeart?"ניצחת! +1 ❤️":"ניצחת! (הלבבות מלאים)"):"כמעט!")+'</div>'+
+    '<div class="hearts6" style="margin-top:8px">'+[0,1,2,3,4,5].map(i=>'<span class="'+(i<CR.hearts?"on":"")+(G.gotHeart&&i===CR.hearts-1?" new":"")+'">'+(i<CR.hearts?"❤️":"🤍")+'</span>').join("")+'</div>';
+  if(!G.won)h+='<div class="hint">עוד ניסיון — המילים כבר יותר מוכרות.</div>';
+  if(ws.length)h+='<div style="text-align:start;margin-top:12px"><div class="hint" style="margin:0 0 4px">המילים של המשחק:</div>'+ws.map(w=>'<div class="row" style="margin-top:4px"><span class="es grow" lang="es" style="font-weight:700">'+esc(w.es)+'</span><span class="hint" style="margin:0">'+esc(he1(w))+'</span><button class="iconbtn" data-speak="'+esc(w.es)+'" style="min-width:36px;min-height:36px">🔊</button></div>').join("")+'</div>';
+  h+='<button class="btn go wide big" data-g-again style="margin-top:14px">'+(G.won?"עוד סיבוב":"שוב")+'</button><button class="btn ghost wide" data-g-other style="margin-top:8px">משחק אחר</button>';
+  if(CR.hearts>0)h+='<button class="btn ghost wide" data-go-path style="margin-top:8px">חזרה למסלול</button>';
+  return h+'</div>'}
+views.game=()=>{const gm=GAMES.find(g=>g.id===G.id);
+  let h='<div class="lhead"><button class="iconbtn" data-g-exit aria-label="יציאה">✕</button><div class="lbar"><i id="gbar" style="width:'+(G.done?100:(G.prog||0))+'%"></i></div><span class="lheart num">❤️ '+CR.hearts+'</span></div>';
+  h+='<h2 class="ltitle">'+gm.emo+' '+gm.name+'</h2>';
+  return h+(G.done?gEndHtml(gm):GVIEW[G.id]())};
+views.hearts=()=>{
+  let h=hdr("❤️ עוד לבבות","כל משחק שמנצחים = לב אחד, עד 6. המשחקים משתמשים קודם במילים שנפלת בהן.",true);
+  h+='<div class="card" style="text-align:center"><div class="hearts6">'+[0,1,2,3,4,5].map(i=>'<span class="'+(i<CR.hearts?"on":"")+'">'+(i<CR.hearts?"❤️":"🤍")+'</span>').join("")+'</div><div class="hint">'+(CR.hearts>=6?"מלא! אפשר לשחק בשביל התרגול.":"עוד "+(6-CR.hearts)+" עד המקסימום · כל יום בבוקר מתמלא ל-5")+'</div></div>';
+  h+='<div class="ggrid">'+GAMES.filter(g=>!g.sr||SR).map(g=>'<button class="gtile" style="--tc:'+g.hue+';--tl:'+g.tl+'%" data-game="'+g.id+'"><div class="emo">'+g.emo+'</div><div class="t">'+g.name+'</div><div class="d">'+g.desc+'</div><span class="plus">+1 ❤️</span></button>').join("")+'</div>';
+  return h};
+Object.assign(TAB_OF,{hearts:"path",game:"path"});
+
+/* --- כניסות: מסך הבית, נגמרו הלבבות, תרגול --- */
+(function(){const base=views.path;views.path=()=>{let h=base();
+  h=h.replace(/<div class="pstat hearts">([\s\S]*?)<\/div>/,(m,inner)=>'<button class="pstat hearts" data-go-hearts aria-label="עוד לבבות">'+inner+'<span class="hplus">+</span></button>');
+  const card='<div class="card heartcard"><div class="row"><div class="grow"><b>'+(CR.hearts>=6?"❤️ לבבות מלאים":"❤️ עוד לבבות")+'</b><div class="h6">'+[0,1,2,3,4,5].map(i=>i<CR.hearts?"❤️":"🤍").join("")+'</div><div class="hint" style="margin:2px 0 0">'+(CR.hearts>=6?"משחקים קצרים — בשביל התרגול":"משחק של דקה = לב אחד (עד 6)")+'</div></div><button class="btn go" data-go-hearts>🎮 שחק</button></div></div>';
+  const k='<div class="solhome">';const i=h.indexOf(k);return i>=0?h.slice(0,i)+card+h.slice(i):h+card};views.today=views.path})();
+(function(){const base=views.nohearts;views.nohearts=()=>{let h=base();const k='<button class="btn go wide big" data-hearts-review';const i=h.indexOf(k);
+  const b='<button class="btn go wide big" data-go-hearts style="margin-top:14px">🎮 משחק קצר = +1 ❤️</button>';
+  if(i>=0)h=h.slice(0,i)+b+h.slice(i).replace('class="btn go wide big" data-hearts-review style="margin-top:14px"','class="btn wide big" data-hearts-review style="margin-top:10px"');return h}})();
+(function(){const base=views.practice;views.practice=()=>{let h=base();const k='<h2>משחקים ותרגולים</h2>';const i=h.indexOf(k);
+  const c='<div class="card heartcard" style="margin-top:12px"><div class="row"><div class="grow"><b>🎮 10 משחקים קצרים</b><div class="hint" style="margin:2px 0 0">בלונים, מילים נופלות, גלגל האותיות… ניצחון = ❤️</div></div><button class="btn go" data-go-hearts>▶</button></div></div>';
+  return i>=0?h.slice(0,i)+c+h.slice(i):h+c}})();
+
+/* עוצרים טיימרים כשיוצאים ממסך המשחק */
+(function(){const base=render;render=function(){if(ui.tab!=="game")gameStop();base()}})();
+
+(function(){const s=document.createElement("style");s.textContent=
+ '.pstat.hearts{cursor:pointer;position:relative}.hplus{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#58CC02;color:#fff;font-size:14px;font-weight:900;margin-inline-start:2px}'+
+ '.heartcard .h6{font-size:17px;letter-spacing:1px;direction:ltr;text-align:start;margin-top:4px}.gend .lbub,.card .lchar .lbub{background:var(--card2)}.hearts6{font-size:30px;letter-spacing:2px;direction:ltr}.hearts6 .new{display:inline-block;animation:lchest .7s cubic-bezier(.3,1.6,.4,1)}'+
+ '.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.gtile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:start;padding:14px;min-height:126px;border-radius:18px;color:#fff;background:linear-gradient(145deg,hsl(var(--tc) 68% var(--tl)),hsl(calc(var(--tc) + 24) 70% calc(var(--tl) - 10%)));box-shadow:0 6px 0 hsl(var(--tc) 60% 22%),0 10px 22px hsl(var(--tc) 60% 40% / .3);transition:transform .12s}.gtile:active{transform:translateY(4px);box-shadow:0 2px 0 hsl(var(--tc) 60% 22%)}.gtile .emo{font-size:34px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}.gtile .t{font-weight:900;font-size:16px}.gtile .d{font-size:12px;opacity:.9;line-height:1.3}.gtile .plus{position:absolute;top:10px;inset-inline-end:10px;font-size:12px;font-weight:900;background:rgba(255,255,255,.22);padding:2px 8px;border-radius:999px}'+
+ '.gstat{display:flex;justify-content:space-between;font-weight:800;margin:0 2px 10px;font-size:16px}'+
+ '.gtarget{text-align:center;font-size:26px;font-weight:900;padding:12px;border-radius:16px;background:var(--card);border:2px solid var(--brd);box-shadow:0 4px 0 var(--brd);margin-bottom:10px}'+
+ '.gsky,.gfield{position:relative;height:46vh;min-height:300px;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#9FD6FF,#E8F5FF);border:2px solid var(--brd)}'+
+ '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gsky,:root:not([data-theme="light"]) .gfield{background:linear-gradient(180deg,#0F2440,#1B3A63)}}:root[data-theme="dark"] .gsky,:root[data-theme="dark"] .gfield{background:linear-gradient(180deg,#0F2440,#1B3A63)}'+
+ '.gfield::after{content:"";position:absolute;inset-inline:0;bottom:0;height:8px;background:repeating-linear-gradient(90deg,#FF4B4B 0 14px,#FFC800 14px 28px)}'+
+ '.balloon{position:absolute;bottom:-110px;width:22%;aspect-ratio:3/3.5;border-radius:50% 50% 48% 48%/56% 56% 44% 44%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;line-height:1.15;padding:6px;text-align:center;word-break:break-word;animation:grise var(--d,6s) linear var(--dl,0s) forwards;box-shadow:inset -6px -9px 0 rgba(0,0,0,.14),inset 5px 6px 0 rgba(255,255,255,.25);transition:scale .25s,opacity .25s}'+
+ '.balloon::after{content:"";position:absolute;top:100%;left:50%;width:1.5px;height:30px;background:rgba(0,0,0,.35)}.balloon.popped{scale:1.7;opacity:0;animation-play-state:paused}.balloon.wrong{opacity:.3;filter:grayscale(1)}'+
+ '@keyframes grise{from{transform:translateY(0)}to{transform:translateY(var(--rise,-500px))}}'+
+ '.fword{position:absolute;top:0;left:50%;padding:10px 16px;border-radius:14px;background:#fff;color:#1A5FA8;font-weight:900;font-size:24px;box-shadow:0 6px 0 rgba(0,0,0,.14);white-space:nowrap;direction:ltr}'+
+ '.tfcard{text-align:center;padding:24px;transition:background .2s}.tfcard.good{background:rgba(88,204,2,.18)!important}.tfcard.bad{background:rgba(255,75,75,.16)!important;animation:lshake .4s}'+
+ '.tfrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.tfbtn{min-height:86px;font-size:38px;font-weight:900;border-radius:20px;color:#fff;transition:transform .1s}.tfbtn:active{transform:translateY(4px)}.tfbtn.no{background:linear-gradient(180deg,#FF4B4B,#E63B3B);box-shadow:0 6px 0 #C42A2A}.tfbtn.yes{background:linear-gradient(180deg,#58CC02,#4CAF02);box-shadow:0 6px 0 #3E9A00}'+
+ '.slots{display:flex;justify-content:center;gap:5px;direction:ltr;margin:14px 0;flex-wrap:wrap}.slot{width:34px;height:44px;border-radius:10px;border-bottom:3px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;background:var(--card2)}.slot.sp{background:transparent;border:0;width:14px}.slots.good .slot{background:rgba(88,204,2,.2)}.slots.bad .slot{background:rgba(255,75,75,.18);animation:lshake .4s}'+
+ '.kb{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;direction:ltr;margin-top:12px}.kb button{min-height:44px;border-radius:10px;background:var(--card);border:2px solid var(--brd);box-shadow:0 3px 0 var(--brd);font-weight:800;font-size:17px;text-transform:uppercase}.kb button:active{transform:translateY(2px)}.kb button.hit{background:rgba(88,204,2,.2);border-color:#58CC02}.kb button.miss{opacity:.3}'+
+ '.gend .sol{margin:0 auto}';
+ document.head.appendChild(s)})();
+
+function bind9(){
+  const $=(s)=>root.querySelector(s), $$=(s)=>[...root.querySelectorAll(s)];
+  $$("[data-go-hearts]").forEach(b=>b.onclick=()=>{G.from=ui.tab==="nohearts"?"path":ui.tab;ui.tab="hearts";render()});
+  $$("[data-game]").forEach(b=>b.onclick=()=>{try{lesSfx(true)}catch(e){}gameStart(b.dataset.game,"hearts")});
+  if(ui.tab==="hearts")$$("[data-back]").forEach(b=>b.onclick=()=>{ui.tab=(G.from&&G.from!=="hearts"&&G.from!=="game")?G.from:"path";render()});
+  if(ui.tab!=="game")return;
+  $$("[data-g-exit],[data-g-other]").forEach(b=>b.onclick=()=>{gameStop();try{speechSynthesis.cancel()}catch(e){}ui.tab="hearts";render()});
+  const ga=$("[data-g-again]");if(ga)ga.onclick=()=>gameStart(G.id,G.from);
+  $$("[data-go-path]").forEach(b=>b.onclick=()=>{gameStop();ui.tab="path";render()});
+  $$("[data-tf]").forEach(b=>b.onclick=()=>tfAnswer(+b.dataset.tf));
+  $$("[data-fall]").forEach(b=>b.onclick=()=>fallAnswer(+b.dataset.fall));
+  $$("[data-scr]").forEach(b=>b.onclick=()=>scrTap(+b.dataset.scr));
+  const sd=$("[data-scr-del]");if(sd)sd.onclick=()=>{if(!G.state){G.pick.pop();render()}};
+  const ss=$("[data-scr-skip]");if(ss)ss.onclick=()=>{if(G.state)return;const w=G.words[G.i];gBad(w);toast("זה היה: "+w.es);scrAdvance();if(!G.done)render()};
+  $$("[data-mq]").forEach(b=>b.onclick=()=>mqFlip(+b.dataset.mq));
+  $$("[data-hc]").forEach(b=>b.onclick=()=>hcAnswer(+b.dataset.hc));
+  const hp=$("[data-hc-play]");if(hp)hp.onclick=()=>speak(G.words[G.i].es);
+  $$("[data-pic]").forEach(b=>b.onclick=()=>picAnswer(+b.dataset.pic));
+  $$("[data-sma]").forEach(b=>b.onclick=()=>smTap("a",+b.dataset.sma));
+  $$("[data-smb]").forEach(b=>b.onclick=()=>smTap("b",+b.dataset.smb));
+  $$("[data-hang]").forEach(b=>b.onclick=()=>hangTap(b.dataset.hang));
+  const sm=$("[data-say-mic]");if(sm)sm.onclick=()=>listen(alts=>sayHeard(alts));
+  const sh=$("[data-say-hint]");if(sh)sh.onclick=()=>{G.hint=true;render();speak(G.words[G.i].es)};
+  $$("[data-speak]").forEach(b=>b.onclick=()=>speak(b.dataset.speak));
+  if(!G.done&&GMOUNT[G.id])GMOUNT[G.id]();
+}
 
 /* ============================================================================
    7. אתחול
